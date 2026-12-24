@@ -5,4 +5,4 @@ import base from '../playwright.config';
 /** Only the preview: the pictures need no Worker. */
 const preview = [base.webServer].flat()[0]!;
 
-export default { ...base, testDir: '.', testMatch: 'firework-shots.spec.ts', testIgnore: [], workers: 3, webServer: { ...preview, cwd: '..' } };
+export default { ...base, testDir: '.', testMatch: 'firework-shots*.spec.ts', testIgnore: [], workers: 3, webServer: { ...preview, cwd: '..' } };

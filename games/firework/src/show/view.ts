@@ -115,7 +115,9 @@ export function createShow(options: ShowOptions) {
   function layout(dpr: number) {
     const w = air.width;
     const h = air.height;
-    const horizon = h - Math.max(118, (h / dpr) * 0.19) * dpr;
+    // your own sky ends with one more row of buttons, so its ground stands higher
+    const foot = zone !== null && options.order()?.zone === zone ? 40 : 0;
+    const horizon = h - (Math.max(118, (h / dpr) * 0.19) + foot) * dpr;
     return { cx: w / 2, cy: horizon / 2, r: 0, ground: horizon, unit: dpr * 1.3 };
   }
 

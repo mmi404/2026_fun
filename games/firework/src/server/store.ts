@@ -5,8 +5,8 @@
  *
  * The brake: there are no accounts and no addresses are read, so all that can be capped is the
  * whole order book. The free plan writes 100,000 rows a day for all five games together; orders
- * may use a fifth of that, 10,000 a day (20,000 rows), and 120 in any minute, so that a script
- * needs well over an hour to use up a day. The day's count is the numbers given out since the
+ * may use half of that, 25,000 a day (50,000 rows), and 400 in any minute: room for a busy New
+ * Year's Eve, while a script still needs an hour to use up a day. The day's count is the numbers given out since the
  * day's first, one extra row a day, and it survives a restart; the minute's is in memory.
  */
 import { seededRandom, stableHash } from '../../../../shared/random';
@@ -43,7 +43,7 @@ export interface Limits {
   day: number;
 }
 
-export const LIMITS: Limits = { minute: 120, day: 10_000 };
+export const LIMITS: Limits = { minute: 400, day: 25_000 };
 
 /** A fair pick of at most `max`, each as likely as any other, the same every time it is asked. */
 export function sample<T>(list: readonly T[], max: number, seed: number): T[] {

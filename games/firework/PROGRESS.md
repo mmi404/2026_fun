@@ -1,6 +1,6 @@
 # Progress
 
-**Now:** Part 6, card and launch files. Parts 1 to 5 reviewed and wired into the Worker.
+**Now:** all six parts reviewed. To launch: `node scripts/go-live.mjs firework`, then push. Owner: run the rehearsal below before Dec 31.
 
 | Part | Status | Commit | Notes |
 |---|---|---|---|
@@ -9,7 +9,7 @@
 | 3 | done | | 37 offsets, clock correction, world line; no server |
 | 4 | done | | order slip, 12 messages, numbered by one Durable Object, unnumbered fallback |
 | 5 | done | | programme of ~90 s, sparse skies, replay, river reflections; finale of 60 at 4x throttle: 16.7-21 ms mean |
-| 6 | not started | | |
+| 6 | code done, not deployed | | calendar, share picture, preview, table object, spam brake, rehearsal, after Jan 1 |
 
 ## Decisions
 - 2026-12-24: visual direction and parts fixed after design research (see DESIGN.md).
@@ -52,3 +52,33 @@
 - Weak points: no rate limit (a script with fresh tokens can spend the day's 100,000 row writes, i.e. 50,000 orders, or crowd the draw); clearing storage allows a second order; the Cache API does nothing on workers.dev.
 - Part 6: a rehearsal with a test midnight needs a server-side clock or a separate object, and a new `localStorage` order key afterwards.
 - Not run under `wrangler dev` (no wiring here); the lead should check the object in the real runtime.
+
+## Part 6 (2026-12-24)
+Decisions
+- Reminder: "Add to calendar" makes an .ics on the phone (UTC instant, alarm 5 minutes before); "Google Calendar" beside it, smaller, sends only title, time and site address, and only when tapped. No link back unless `SITE_URL` or `shared/site.ts` has an address.
+- Share picture: a sheet shows it first, so "Send" calls the share sheet inside its own tap; "Save picture" is the fallback. `src/card/compose.ts` decides the words (tested): no number without one from the book, no total without a frozen list. Loaded on demand.
+- Same palette and type. New: a vermilion rehearsal strip, the boxed button for the picture, the sheet. The table object uses a kraft brown for the paper shell (art only) and a trimmed Bangla font (`fonts/table-bn.woff2`).
+- No counters. Order + sky is 2 requests; a beacon per visit would make 4 over the two visits of a play, and the order book already holds the number that matters.
+- Spam brake (`src/server/store.ts`): 25,000 orders a UTC day (50,000 of the shared 100,000 row writes, half; the other games write about one or two rows a play) and 400 a minute. Raised by the lead from 10,000 and 120: on New Year's Eve turning away real people is worse than what a script could do. Over it: 429, nothing written, the page says "unnumbered: it opens in your own sky" and offers the order again on a later visit. Repeats and skies are still served. One extra row a day.
+- Brake limits, honestly: a script can fill a day in about an hour, and then real players are unnumbered until 00:00 UTC (6 AM Dhaka). Its orders show in totals and the drawn sample. Refused requests still use Worker and object requests; only a Cloudflare rate-limiting rule stops that. The minute count restarts with the object. Cleared storage still allows a second order.
+- After the last midnight: no order button, "Watch the skies again", all 37 skies in the list.
+- The handler now uses `server/http.ts`.
+
+Rehearsal: the owner's steps (any day before Dec 31, on the live site)
+1. On your phone open `https://<site>/firework/#rehearsal`. A red "Rehearsal / মহড়া" strip must show on top. Turn sound on.
+2. Tap "Order this shell", pick a message, place it. A one-minute countdown starts.
+3. Within that minute: "Add to calendar" (the entry should read midnight, 1 January, your time; delete it afterwards), try "Google Calendar", then "Send this plate" and send it to yourself.
+4. Wait. The page should turn to sky by itself and play about 90 seconds with a thump. At the end tap "Send your sky".
+5. Reload to run it again. Remove `#rehearsal`: your real plate, if any, is as it was.
+It runs on the phone alone, so it does not test the server. To check that, place one real order (it stays in the book).
+
+For the lead
+- Launch: `node scripts/go-live.mjs firework` (checked on a copy: build and unit tests pass, `home` and `server` e2e pass with main's home spec).
+- No new binding or migration.
+- Optional, `scripts/licenses.mjs` (then run it), Noto Serif Bengali line: "A language switch and this game's object on the home page use further trimmed copies."
+- Art: `node scripts/firework-art.mjs` (preview and table picture); fonts: `node scripts/firework-fonts.mjs`; pictures: `SHOTS=<dir> E2E_PORT=4332 npx playwright test -c scripts/firework-shots.config.ts shots6`.
+
+Lessons and weak points
+- A transparent grainy webp was 177 KB; painted on its own paper it is 43 KB.
+- First load, raw bytes: EN 139 KB, BN 276 KB. The home page was already over 300 KB with Trial's object and reaches EN 399, BN 412 with this one.
+- Not checked on a real phone: .ics from iOS Safari and Android, the share sheet with a file, sound. Bangla needs a native read.

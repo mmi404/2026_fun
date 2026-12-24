@@ -1,4 +1,5 @@
-Noto Serif Bengali, trimmed to the one word on the language switch (switch-bn.woff2).
+Noto Serif Bengali, trimmed to the one word on the language switch (switch-bn.woff2)
+and to the words of the home table's object (table-bn.woff2).
 
 Copyright 2025 The Noto Project Authors (https://github.com/notofonts/bengali)
 

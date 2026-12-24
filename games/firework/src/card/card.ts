@@ -69,12 +69,18 @@ function write(
   // Bangla is never slanted
   ctx.font = `${italic && lang === 'en' ? 'italic ' : ''}${weight} ${size}px ${family(lang)}`;
   ctx.fillStyle = colour;
-  const lines: string[] = [];
-  for (const word of text.split(' ')) {
-    const joined = lines.length ? `${lines[lines.length - 1]} ${word}` : word;
-    if (lines.length && ctx.measureText(joined).width <= width) lines[lines.length - 1] = joined;
-    else lines.push(word);
-  }
+  const wrap = (limit: number) => {
+    const lines: string[] = [];
+    for (const word of text.split(' ')) {
+      const joined = lines.length ? `${lines[lines.length - 1]} ${word}` : word;
+      if (lines.length && ctx.measureText(joined).width <= limit) lines[lines.length - 1] = joined;
+      else lines.push(word);
+    }
+    return lines;
+  };
+  // lines of like length, so no word is left alone at the end
+  let lines = wrap(width);
+  for (let limit = width - 40; lines.length > 1 && wrap(limit).length === lines.length; limit -= 40) lines = wrap(limit);
   const lead = Math.round(size * (lang === 'bn' ? 1.5 : 1.35));
   lines.forEach((line, i) => ctx.fillText(line, x, y + i * lead));
   return y + (lines.length - 1) * lead;
@@ -129,7 +135,7 @@ function paintPlate(ctx: CanvasRenderingContext2D, card: PlateCard): void {
   ctx.globalAlpha = 1;
 
   ctx.textAlign = 'left';
-  write(ctx, card.heading, 252, lang === 'bn' ? 40 : 34, { lang, x: 88, width: 600 });
+  write(ctx, card.heading, 252, lang === 'bn' ? 46 : 42, { lang, x: 88, width: 600 });
   ctx.textAlign = 'center';
   if (card.stamp) {
     ctx.font = `700 58px ${family(lang)}`;
@@ -147,14 +153,16 @@ function paintPlate(ctx: CanvasRenderingContext2D, card: PlateCard): void {
   ctx.globalAlpha = 1;
   rule(ctx, 1266, INDIGO);
 
-  let y = write(ctx, card.message, 1346, 60, { lang, weight: 700 });
-  y = write(ctx, card.name, y + 80, 36, { lang });
-  write(ctx, card.opens, y + 66, 46, { lang, weight: 700, colour: VERMILION });
-  write(ctx, card.date, y + 122, 32, { lang });
+  let y = write(ctx, card.message, 1342, 70, { lang, weight: 700, width: 900 });
+  // a message on two lines leaves less room below it
+  const tight = y > 1342 ? 0.78 : 1;
+  y = write(ctx, card.name, y + 86 * tight, 44, { lang });
+  write(ctx, card.opens, y + 72 * tight, 52, { lang, weight: 700, colour: VERMILION, width: 940 });
+  write(ctx, card.date, y + 138 * tight, 38, { lang });
 
   rule(ctx, 1622, INDIGO);
-  write(ctx, card.invite, card.address ? 1678 : 1696, 42, { lang, weight: 700 });
-  write(ctx, card.address, 1728, 30, { lang: 'en' });
+  write(ctx, card.invite, card.address ? 1674 : 1696, 50, { lang, weight: 700 });
+  write(ctx, card.address, 1732, 32, { lang: 'en' });
   if (card.mark) stamped(ctx, card.mark, WIDTH / 2, 800, 80, lang, -12, 'rgba(234,223,198,0.9)');
 }
 
@@ -176,18 +184,19 @@ function paintSky(ctx: CanvasRenderingContext2D, card: SkyCard): void {
     const image = sprite(SHELLS[shell]!, WHOLE, r, card.travel, Math.max(1, r / 55));
     ctx.globalAlpha = alpha;
     ctx.drawImage(image, Math.round(x - image.width / 2), Math.round(y - image.height / 2));
-    reflect(ctx, image, x, y, image.width, ground, alpha * 0.8);
+    // faint, for the words are printed over the water
+    reflect(ctx, image, x, y, image.width, ground, alpha * 0.4);
     ctx.globalAlpha = 1;
   };
   card.others.slice(0, SPOTS.length).forEach((shell, i) => hang(shell, ...SPOTS[i]!, 0.85));
   hang(SHELLS.indexOf(card.shell), WIDTH / 2, 850, 330, 1);
 
   write(ctx, card.title, 270, 84, { lang, weight: 700, colour: PAPER });
-  write(ctx, card.total, 362, 42, { lang, colour: GOLD });
-  write(ctx, card.who, 1450, 38, { lang, colour: PAPER });
-  write(ctx, card.message, 1532, 56, { lang, weight: 700, colour: PAPER, italic: true });
+  write(ctx, card.total, 366, 46, { lang, colour: GOLD });
+  write(ctx, card.who, 1446, 42, { lang, colour: PAPER });
+  write(ctx, card.message, 1532, 62, { lang, weight: 700, colour: PAPER, italic: true, width: 920 });
   rule(ctx, 1622, PAPER, 200, WIDTH - 200, 0.6);
-  write(ctx, card.invite, card.address ? 1678 : 1700, 42, { lang, colour: PAPER });
+  write(ctx, card.invite, card.address ? 1678 : 1702, 48, { lang, colour: PAPER });
   write(ctx, card.address, 1732, 30, { lang: 'en', colour: PAPER });
   if (card.mark) stamped(ctx, card.mark, WIDTH / 2, 1250, 62, lang, -8, INDIGO);
 }

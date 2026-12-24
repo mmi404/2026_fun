@@ -380,6 +380,9 @@ button:disabled {
   font-size: 12.5px;
   margin-top: 2px;
 }
+.actions .watch.primary {
+  text-decoration: none;
+}
 .calendar {
   min-height: 34px;
   text-decoration: underline;

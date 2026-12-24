@@ -6,7 +6,7 @@ import './style.css';
 import { createI18n } from '../../../shared/i18n';
 import { createSound } from '../../../shared/sound';
 import { siteAddress, siteUrl } from '../../../shared/site';
-import type { Card } from './card/card';
+import { bookShut, composeCard } from './card/compose';
 import { inkColor, inkCount } from './colour';
 import { type Kept, keepOrder, keepSky, keptOrder, keptSky, playerToken, rehearse } from './keep';
 import { download, googleLink, ics, type Reminder } from './remind';
@@ -29,6 +29,9 @@ import { thump } from './thump';
 import { LIFE, STILL_LIFE } from './timeline';
 import { drawRule, worldText } from './worldline';
 import { type Key, strings } from './strings';
+
+/** Set by the build (vite.config.ts); see shared/site.ts. */
+declare const __SITE_URL__: string | undefined;
 
 const $ = <T extends Element = HTMLElement>(selector: string) => document.querySelector<T & HTMLElement>(selector)!;
 
@@ -180,7 +183,8 @@ function renderCaption(): void {
   const zone = offered();
   const watch = $('.watch');
   watch.hidden = zone === null;
-  watch.classList.toggle('primary', passed());
+  // one boxed button at a time: a player's own is the one that sends the picture
+  watch.classList.toggle('primary', passed() && !own);
   if (zone !== null)
     watch.textContent = passed()
       ? i18n.t('watchAll')
@@ -343,55 +347,12 @@ function reminder(kept: Kept): Reminder {
   };
 }
 
-/** The picture of the plate before its midnight, or of the sky after it. */
-async function composeCard(kept: Kept, lang: typeof i18n.lang): Promise<Card> {
-  const place = placeOf(kept.zone, lang);
-  const common = {
-    lang,
-    shell: kept.shell,
-    invite: i18n.t(passedAll() ? 'cardClosed' : 'cardInvite'),
-    address: siteAddress('/firework'),
-    mark: rehearsal ? i18n.t('rehearsal') : '',
-  };
-  const stamp = kept.number === null ? '' : `${i18n.t('stampNo')} ${count(kept.number, lang)}`;
-  const message = messages[lang][kept.message];
-  if (midnightOf(kept.zone) > now())
-    return {
-      ...common,
-      kind: 'plate',
-      heading: i18n.t('cardTitle'),
-      stamp,
-      message,
-      name: i18n.t(kept.shell),
-      opens: fill('cardOpens', { place }),
-      date: i18n.t('cardDate'),
-    };
-  const data = await load(kept.zone);
-  // only a count the order book gave; a rehearsal has none
-  const total = !rehearsal && data?.total ? data.total : 0;
-  const mine = !!total && kept.number !== null;
-  const one = total === 1;
-  return {
-    ...common,
-    kind: 'sky',
-    title: fill('showTitle', { place }),
-    total: total ? fill(mine ? (one ? 'countMineOne' : 'countMine') : one ? 'countOtherOne' : 'countOther', { n: count(total, lang) }) : '',
-    who: kept.number === null ? i18n.t('noLine') : [i18n.t('yourLine'), stamp, place].join(' · '),
-    message,
-    others: rehearsal ? [] : (data?.draw ?? []).filter(([n]) => n !== kept.number).map(([, shell]) => shell),
-    travel: travelAt(midnightOf(kept.zone), list),
-  };
-}
-
-/** No one anywhere can order any more. */
-const passedAll = () => openZone(ZONE_IDS[0]!, now()) === null;
-
 async function sharePicture(): Promise<void> {
   const kept = order;
   if (!kept) return;
   const lang = i18n.lang;
   const after = midnightOf(kept.zone) <= now();
-  const key = !after ? 'shareText' : passedAll() ? 'shareTextClosed' : 'shareTextAfter';
+  const key = !after ? 'shareText' : bookShut(now()) ? 'shareTextClosed' : 'shareTextAfter';
   const text = `${fill(key, { place: placeOf(kept.zone, lang) })} ${SITE || location.origin}/firework/`;
   const words = {
     label: i18n.t('sheetLabel'),
@@ -404,7 +365,13 @@ async function sharePicture(): Promise<void> {
     retry: i18n.t('retry'),
   };
   const { openSheet } = await import('./card/sheet');
-  openSheet(() => composeCard(kept, lang), text, words);
+  const card = async () => {
+    const at = now();
+    // the true total comes from the midnight's own list, asked for once and kept
+    const data = midnightOf(kept.zone) <= at ? await load(kept.zone) : null;
+    return composeCard({ kept, lang, now: at, data, rehearsal, address: siteAddress('/firework') });
+  };
+  openSheet(card, text, words);
 }
 
 /** Zones whose midnight this page has seen coming: only those open by themselves. */

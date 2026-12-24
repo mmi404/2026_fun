@@ -1,0 +1,55 @@
+/* only the letters this object prints (scripts/firework-fonts.mjs) */
+@font-face {
+  font-family: 'Firework Table';
+  src: url('../fonts/table-bn.woff2') format('woff2');
+  font-weight: 500;
+  font-display: swap;
+}
+/* a paper cover sewn down its left side with red thread */
+.thing-firework {
+  background: #eadfc6;
+  color: #0e1a33;
+  padding: 12px 12px 14px 36px;
+  rotate: 1.6deg;
+}
+.thing-firework::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 23px;
+  /* four stitches round the spine, and the thread that runs through them */
+  background:
+    linear-gradient(#c93a2b 0 0) 0 9% / 18px 2.5px no-repeat,
+    linear-gradient(#c93a2b 0 0) 0 36% / 18px 2.5px no-repeat,
+    linear-gradient(#c93a2b 0 0) 0 64% / 18px 2.5px no-repeat,
+    linear-gradient(#c93a2b 0 0) 0 91% / 18px 2.5px no-repeat,
+    linear-gradient(#c93a2b 0 0) 16px 0 / 2.5px 100% no-repeat,
+    linear-gradient(#0e1a33 0 0) 23px 0 / 1px 100% no-repeat,
+    rgb(14 26 51 / 0.08);
+}
+.thing-firework .label {
+  display: block;
+  text-align: center;
+  padding-top: 9px;
+}
+.thing-firework h2 {
+  font: 500 23px/1.3 'Shippori Mincho', serif;
+  text-wrap: balance;
+}
+:root[lang='bn'] .thing-firework h2 {
+  font-family: 'Firework Table', serif;
+  font-size: 21px;
+  line-height: 1.5;
+}
+.thing-firework p {
+  font: 500 14px/1.5 'Shippori Mincho', serif;
+  border-top: 1px solid rgb(14 26 51 / 0.5);
+  margin-top: 4px;
+  padding-top: 5px;
+  text-wrap: balance;
+}
+:root[lang='bn'] .thing-firework p {
+  font-family: 'Firework Table', serif;
+}

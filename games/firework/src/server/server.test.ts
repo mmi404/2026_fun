@@ -125,18 +125,18 @@ describe('ordering', () => {
 describe('the brake', () => {
   const start = Date.parse('2026-12-30T10:00:00Z');
 
-  test('120 a minute: the next is turned away politely and writes nothing', async () => {
+  test('400 a minute: the next is turned away politely and writes nothing', async () => {
     const s = server(start, LIMITS);
-    const replies = await Promise.all(Array.from({ length: 125 }, (_, i) => s.order(i + 1)));
-    expect(replies.filter((r) => r.status === 200)).toHaveLength(120);
+    const replies = await Promise.all(Array.from({ length: 405 }, (_, i) => s.order(i + 1)));
+    expect(replies.filter((r) => r.status === 200)).toHaveLength(400);
     const late = replies.at(-1)!;
     expect([late.status, late.body.error, late.headers.get('Retry-After')]).toEqual([429, 'busy', '60']);
-    expect(s.storage.writes()).toBe(241);
+    expect(s.storage.writes()).toBe(801);
     // what is already in the book is still answered and still shown
     expect((await s.order(1)).body).toMatchObject({ number: 1, repeat: true });
-    expect((await s.call('sky/360')).body.total).toBe(120);
+    expect((await s.call('sky/360')).body.total).toBe(400);
     s.clock.now += 60_000;
-    expect((await s.order(125)).body.number).toBe(121);
+    expect((await s.order(405)).body.number).toBe(401);
   });
 
   test('a day’s cap holds across a restart and lifts at 00:00 UTC', async () => {
@@ -152,8 +152,8 @@ describe('the brake', () => {
   });
 
   test('the shares of the free plan it promises', () => {
-    // orders at most a fifth of the 100,000 rows, and a script needs over an hour to fill a day
-    expect(LIMITS.day * 2).toBeLessThanOrEqual(20_000);
+    // orders at most half of the 100,000 rows, and a script needs an hour to fill a day
+    expect(LIMITS.day * 2).toBeLessThanOrEqual(50_000);
     expect(LIMITS.day / LIMITS.minute).toBeGreaterThan(60);
   });
 });
