@@ -37,8 +37,22 @@ body {
     var(--cloth);
 }
 
+.top { align-self: stretch; display: flex; justify-content: space-between; align-items: center; }
+.mute {
+  font: 400 13px/1 var(--latin);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--cream);
+  background: none;
+  border: 0;
+  min-height: 44px;
+  padding: 0 4px;
+  opacity: 0.65;
+  cursor: pointer;
+}
+:lang(bn) .mute { font-family: var(--bangla); font-size: 15px; letter-spacing: 0; }
 .lang {
-  align-self: flex-end;
+  margin-left: auto;
   display: flex;
   align-items: center;
   color: var(--cream);
@@ -172,15 +186,16 @@ body {
 .survived { margin-top: calc(7px * var(--s)); }
 
 /* Bangla hangs from its headline: no tracking, a little more room, no slant. */
-:lang(bn) .name, :lang(bn) .dates dt, :lang(bn) .label, :lang(bn) .arrange { letter-spacing: 0; }
+:lang(bn) .name, :lang(bn) .dates dt, :lang(bn) .label, :lang(bn) .arrange, :lang(bn) .link, :lang(bn) .send { letter-spacing: 0; }
 :lang(bn) .name { line-height: 1.45; }
 :lang(bn) .dates dt, :lang(bn) .label { font-size: calc(11px * var(--s)); }
 :lang(bn) .dates dd, :lang(bn) .cause, :lang(bn) .survived { line-height: 1.5; }
 :lang(bn) .epitaph { font-style: normal; line-height: 1.55; }
 :lang(bn) .cause, :lang(bn) .epitaph, :lang(bn) .survived { margin-top: calc(4px * var(--s)); }
 
-.foot { width: 100%; text-align: center; padding: 6px 0 4px; }
-.arrange {
+.foot { width: 100%; max-width: 372px; display: flex; flex-wrap: wrap; justify-content: center; align-items: center; column-gap: 22px; padding: 10px 0 2px; text-align: center; }
+.foot > [hidden] { display: none; }
+.arrange, .link {
   font: 400 14px/1.4 var(--latin);
   letter-spacing: 0.18em;
   text-transform: uppercase;
@@ -195,16 +210,145 @@ body {
   padding: 0 6px;
   cursor: pointer;
 }
-:lang(bn) .arrange { font-family: var(--bangla); font-size: 16px; }
+:lang(bn) .arrange, :lang(bn) .link { font-family: var(--bangla); font-size: 16px; }
 
 button:focus-visible { outline: 1px solid var(--cream); outline-offset: 2px; }
 
-/* The plain page: for kind words only. No cloth, no black, no card. */
+/* after the service: send it, keep it, or arrange another */
+.send {
+  font: 400 14px/1.4 var(--latin);
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--black);
+  background: var(--cream);
+  border: 0;
+  outline: 1px solid var(--silver);
+  outline-offset: 2.5px;
+  min-height: 44px;
+  width: calc(100% - 8px);
+  margin-top: 2px;
+  cursor: pointer;
+}
+.send:focus-visible { outline: 2px solid var(--cream); outline-offset: 4px; }
+.foot .link { font-size: 12px; letter-spacing: 0.1em; text-underline-offset: 6px; padding: 0 2px; }
+.status { width: 100%; color: var(--cream); font-size: 13px; line-height: 1.4; }
+.status:empty { display: none; }
+.address { width: 100%; font: 13px/1.4 var(--latin); padding: 8px; background: var(--cream); border: 0; }
+:lang(bn) .send { font-family: var(--bangla); font-size: 16px; letter-spacing: 0; }
+:lang(bn) .foot .link { font-size: 15px; letter-spacing: 0; }
+
+/* Only the view in hand is shown. The plain pages have no cloth, no black, no card. */
 [hidden] { display: none !important; }
-.ground[data-view='note'] { background: #fbf7ef; color: #2b2622; }
-[data-view='note'] .lang { color: #2b2622; }
-[data-view='note'] .lang button:focus-visible { outline-color: #2b2622; }
-[data-view='note'] .card { display: none; }
-.note { width: 100%; max-width: 30em; margin: 0 auto; padding: 0 12px; }
 .note-text { font-size: 19px; line-height: 1.6; }
 :lang(bn) .note-text { font-size: 19px; line-height: 1.8; }
+
+/* ---------- the undertaker's form, on plain card stock ---------- */
+.ground[data-view='form'] { height: auto; }
+.sheet { display: flex; margin: auto 0; padding: 6px; background: var(--black); border-radius: 2px; box-shadow: 0 1px 1px #000a, 3px 7px 10px #0007, 10px 22px 34px #0006; }
+.sheet .rules { padding: 18px 16px 14px; }
+.form-title { font-weight: 400; font-size: 17px; letter-spacing: 0.14em; text-transform: uppercase; line-height: 1.4; text-wrap: balance; }
+.blank-label { align-self: flex-start; margin-top: 18px; font-size: 11px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--faded); }
+.blank {
+  display: block;
+  width: 100%;
+  font: italic 400 19px/32px var(--latin);
+  color: var(--black);
+  border: 0;
+  border-radius: 0;
+  resize: none;
+  padding: 0;
+  height: 96px;
+  background: repeating-linear-gradient(#0000 0 30px, #8a857a 30px 31px, #0000 31px 32px);
+  background-attachment: local;
+  caret-color: var(--black);
+}
+.blank:focus { outline: 0; }
+.blank:focus-visible { background-color: #fffdf4; }
+.warn { min-height: 20px; margin-top: 4px; font-size: 14px; font-style: italic; line-height: 1.4; }
+.proceed {
+  font: 400 14px/1.4 var(--latin);
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--cream);
+  background: var(--black);
+  border: 0;
+  outline: 1px solid var(--black);
+  outline-offset: 2.5px;
+  min-height: 48px;
+  width: calc(100% - 6px);
+  margin-top: 6px;
+  cursor: pointer;
+}
+.proceed:focus-visible { outline: 2px solid var(--black); outline-offset: 4px; }
+.examples { width: 100%; margin-top: 18px; border-top: 1px solid var(--silver); padding-top: 10px; }
+.examples .label { font-size: 11px; }
+:lang(bn) .examples .label { font-size: 14px; }
+.examples ul { list-style: none; }
+.examples button { font: italic 400 15px/1.35 var(--latin); color: var(--black); background: none; border: 0; min-height: 44px; width: 100%; cursor: pointer; text-wrap: balance; }
+.examples li + li { border-top: 1px dotted var(--silver); }
+.quiet { margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--silver); width: 100%; font-size: 13px; line-height: 1.45; color: var(--faded); text-wrap: balance; }
+:lang(bn) .form-title, :lang(bn) .blank-label, :lang(bn) .proceed { letter-spacing: 0; }
+:lang(bn) .form-title { font-size: 20px; }
+:lang(bn) .blank-label { font-size: 14px; }
+:lang(bn) .blank { font-family: var(--bangla); font-style: normal; }
+:lang(bn) .proceed { font-family: var(--bangla); font-size: 17px; }
+:lang(bn) .examples button { font-family: var(--bangla); font-style: normal; font-size: 16px; }
+:lang(bn) .warn { font-style: normal; }
+:lang(bn) .quiet { font-size: 14px; line-height: 1.65; }
+@media (max-height: 640px) {
+  .sheet .rules { padding: 10px 14px 8px; }
+  .blank { height: 64px; }
+  .blank-label { margin-top: 8px; }
+  .examples { margin-top: 10px; padding-top: 6px; }
+}
+
+/* ---------- the plain pages: the kind notes and the question ---------- */
+.ground[data-view='note'], .ground[data-view='ask'] { background: #fbf7ef; color: #2b2622; height: auto; }
+:is([data-view='note'], [data-view='ask']) :is(.lang, .mute) { color: #2b2622; }
+:is([data-view='note'], [data-view='ask']) button:focus-visible { outline: 2px solid #2b2622; outline-offset: 3px; }
+[data-view='note'] .mute, [data-view='ask'] .mute { display: none; }
+.note, .ask { width: 100%; max-width: 30em; margin: 0 auto; padding: 0 12px; }
+.ask-text { font-size: 21px; line-height: 1.55; text-wrap: pretty; }
+.ask-note { margin-top: 12px; font-size: 16px; color: #5a544b; }
+.answers { display: grid; grid-template-columns: 1fr 1fr; grid-auto-rows: 1fr; gap: 12px; margin-top: 28px; }
+.plain { font: 400 16px/1.35 var(--latin); color: #2b2622; background: none; border: 1px solid #6d665d; border-radius: 3px; min-height: 52px; padding: 8px 10px; cursor: pointer; }
+.rewrite { margin-top: 28px; }
+:lang(bn) .plain { font-family: var(--bangla); font-size: 17px; }
+:lang(bn) .ask-text { line-height: 1.8; }
+:lang(bn) .ask-note { font-size: 17px; }
+
+/* ---------- the service: laid down, pressed, inked. About three and a half seconds. ---------- */
+.card.pressing { animation: lay 0.6s cubic-bezier(0.2, 0.7, 0.2, 1) both, impress 0.5s 0.75s ease-out; }
+.card.pressing .paper { position: relative; overflow: hidden; }
+.card.pressing .paper::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(105deg, #0000 22%, #6b5a3840 40%, #ffffffe6 52%, #0000 68%);
+  animation: rake 1.5s 0.7s cubic-bezier(0.4, 0, 0.5, 1) both;
+}
+.card.pressing .shade, .card.pressing .lit { animation: raise 0.9s 0.75s ease-out both; }
+.card.pressing .face { animation: surface 0.5s 0.65s ease-out both; }
+.card.pressing .rules > :not(.emboss) { animation: ink 0.5s calc(1.5s + var(--line) * 0.3s) cubic-bezier(0.3, 0, 0.4, 1) both; }
+.card.pressing .opening { --line: 0; }
+.card.pressing .name { --line: 1; }
+.card.pressing .dates { --line: 2; }
+.card.pressing .cause { --line: 3; }
+.card.pressing .epitaph { --line: 4; }
+.card.pressing .survived { --line: 5; }
+.pressing-on .foot { visibility: hidden; }
+@keyframes lay { from { opacity: 0; transform: translateY(-22px) rotate(-1.2deg) scale(1.04); box-shadow: 14px 40px 50px #0007; } }
+@keyframes impress { 40% { transform: scale(0.988); } }
+@keyframes rake { from { transform: translateX(-100%); } to { transform: translateX(100%); } }
+/* a low light first: long shadows that shorten as the lamp comes up and the die goes home */
+@keyframes raise { from { transform: translate(calc(var(--x) * 4), calc(var(--y) * 1.5)); opacity: 0; } to { transform: translate(var(--x), var(--y)); } }
+@keyframes surface { from { opacity: 0; } }
+@keyframes ink { from { clip-path: inset(-10% 100% -10% 0); opacity: 0.35; } to { clip-path: inset(-10% 0 -10% 0); } }
+
+/* narrow phones: the three smaller actions still share one line, so the card keeps its height */
+@media (max-width: 340px) {
+  .foot { column-gap: 12px; padding-top: 7px; }
+  .foot .link { font-size: 11px; letter-spacing: 0.05em; }
+  :lang(bn) .foot .link { font-size: 13px; letter-spacing: 0; }
+}

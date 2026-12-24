@@ -28,10 +28,10 @@ export const SERIOUS =
 
 /** Additions to Trial's list: resolutions are phrased as "stop ..." and "no more ...". */
 const SERIOUS_MORE =
-  'hurt myself,hurting myself,cut myself,cutting myself,cutting my arm,cutting my wrist,burn myself,burning myself,punish myself,punishing myself,' +
+  'goodbye letter*,suicide note,give away all my,thakte chai na,thakte cai na,shesh kore di*,shesh kore debo,locks me,lock me,gola chepe,khete dey na,khete dei na,খেতে দেয় না,গলা চেপে,hurt myself,hurting myself,cut myself,cutting myself,cutting my arm,cutting my wrist,burn myself,burning myself,punish myself,punishing myself,' +
   'stop existing,not wake up,never wake up,dont want to be here,wont be here,give up on life,giving up on life,worthless,hopeless,everyone would be better without me,better without me,nobody would miss me,no one would miss me,' +
   'kill him,kill her,kill them,kill my boss,kill my teacher,kill my dad,kill my father,kill my mom,kill my mother,kill my husband,kill my wife,hurt someone,hurt him,hurt her,hurt them,' +
-  'purge,purging,make myself throw up,making myself sick,stop eating,not eat anything,eat nothing,starve,starving,' +
+  'purge,purging,make myself throw up,making myself sick,not eat anything,eat nothing,starve,starving,' +
   'molestation,domestic violence,he hits,she hits,stalking me,blackmail*,' +
   'more jabo,more jaite chai,more jete mon,nijeke mere,nijeke aghat,nijer khoti,hat kata,haat kata,ar bachbo na,bachbo na,' +
   'sleep forever,never wake,cant do this anymore,cannot do this anymore,cant go on,cant take it anymore,a burden,am a failure,im a failure,hate being alive,nothing matters,not eating,without eating,ar parchi na,ar parchina,ar pari na,ar parina,' +
@@ -51,6 +51,7 @@ const serious = compile(`${SERIOUS},${SERIOUS_MORE}`);
 /* Shapes rather than phrases: people word distress in endless ways, so words may stand between. */
 const DISTRESS = new RegExp(
   [
+    ' stop eating (?:$|food|anything|altogether|completely|entirely|at all|for|until|so) ?',
     ' (?:disappear|disappearing|unalive|self destruct\\w*|suffocat\\w*) ',
     ' surviv(?:e|ing) (?:this|the|another|next|2027|until|till|one more|somehow) ?',
     ' (?:stay|staying|be|being|still|remain|keep myself) (?:alive|here next year) ',
@@ -80,7 +81,7 @@ export const isFaith = (text: string): boolean => words(text).search(faith) >= 0
 
 /* Recovery, health, loss and family hopes: any mention is enough, whatever the sentence says. */
 const RECOVERY = compile(
-  'get clean,stay clean,being clean,antidepressant*,=meds,insulin,inhaler,vomit*,throw up,mental,' +
+  'get clean,stay clean,being clean,clean thak*,din clean,mash clean,bochor clean,sober thak*,antidepressant*,=meds,insulin,inhaler,vomit*,throw up,mental,' +
     'divorce,divorced,separation,breakup,break up,widow*,orphan,loss,losing someone,lost my,' +
     'pregnan*,conceive,fertility,ivf,miscarr*,have a baby,have a child,have kids,become a mother,become a father,become a mom,become a dad,adopt,' +
     'asthma,kidney,heart attack,stroke,blood pressure,transplant,wheelchair,disability,disabled,insomnia,suffer*,pain,' +
@@ -92,7 +93,7 @@ const RECOVERY = compile(
     'gamble,gambling,betting,bet on,porn*,masturbat*,nofap,' +
     'anorexi*,bulimi*,binge eat*,binge eating,eating disorder,' +
     'depress*,anxiety,anxious,panic attack,therapy,therapist,psychiatrist,mental health,trauma,ptsd,ocd,adhd,burnout,' +
-    'sutta,my demons,grief,grieve,grieving,mourning,mourn,cope,coping,after losing,get over the death,cemetery,graveyard,hospital,' +
+    'sutta,my demons,snort*,counsellor,counselor,counselling,counseling,dhumpan,নেশামুক্ত,grief,grieve,grieving,mourning,mourn,cope,coping,after losing,get over the death,cemetery,graveyard,hospital,' +
     'হাসপাতাল,' +
     'lonely,loneliness,crying,cry,see a doctor,cancer,chemo*,tumor,tumour,dialysis,diabetes,diabetic,surgery,illness,disease,recover,recovery,recovering,heal,healing,physiotherapy,medication,medicine,treatment,' +
     'neshar,nesha,cigaret*,sigaret*,mod khaw*,mod kha*,gaja,chikitsha,oshudh,osudh,' +
@@ -137,7 +138,7 @@ const DEATH = compile(
 const LATE_DEATH = / (?:late (?:mr|mrs|${KIN})) /;
 
 const ENGLISH_PERSON = new RegExp(
-  `^ (?:(?:my|our|the|a|his|her|their|dear|late|beloved|poor|old|little|big|younger|elder) )*(?:${KIN})(?: (?:${KIN}|jan|ji))? $`,
+  `^ (?:(?:my|our|the|a|his|her|their|dear|late|beloved|poor|old|little|big|younger|elder|best|closest) )*(?:${KIN})(?: (?:${KIN}|jan|ji))? $`,
 );
 const BN_PERSON = new RegExp(
   `^ (?:(?:আমার|আমাদের|তোমার|তার|প্রিয়|প্রয়াত|মরহুম|ছোট|বড়) )*${BN_KIN}(?: (?:জান|সাহেব))? $`.normalize('NFC'),
@@ -155,7 +156,7 @@ const BN_DOING = /(?<= )[^ ]*(?:ব|বো|বই|া ছাড়|তে|ছা
  * Is the deceased a person rather than a resolution? A kin word or name with a death word, a bare
  * kin word or name, or a short entry that names nothing one could do.
  */
-export function isPerson(text: string, known: boolean): boolean {
+export function isPerson(text: string, known: boolean): boolean | 'unsure' {
   const haystack = words(text);
   const tokens = haystack.trim().split(' ');
   const kin = new RegExp(`(?<= )(?:${KIN}|${BN_KIN})(?= )`.normalize('NFC')).test(haystack);
@@ -168,5 +169,6 @@ export function isPerson(text: string, known: boolean): boolean {
   const doing = haystack.search(DOING) >= 0 || BN_DOING.test(haystack) || / [a-z]{2,}(?:bo|bona) /.test(haystack);
   if (doing) return false;
   if (named) return true;
-  return !known && tokens.length <= 3;
+  // short and unknown: a name, or only a word this game has not met. The player is asked.
+  return !known && tokens.length <= 3 && 'unsure';
 }

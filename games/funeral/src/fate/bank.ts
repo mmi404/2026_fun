@@ -19,7 +19,7 @@ export const BANK: Record<Category, readonly Entry[]> = {
   gym: [
     e(
       ['Took one wrong turn, towards the tea stall', 'It set out with great purpose and came home with a warm paratha.', 'one pair of shoes, very clean'],
-      ['ভুল মোড় নিয়ে চায়ের দোকানে', 'দৃঢ় পায়ে বেরিয়েছিল। ফিরেছিল গরম পরোটা হাতে।', 'একজোড়া জুতো, এখনও ঝকঝকে'],
+      ['ভুল মোড় নিয়ে চায়ের দোকানে', 'দৃঢ় পায়ে বেরিয়েছিল। ফিরেছিল গরম পরোটা হাতে।', 'একজোড়া জুতা, এখনও ঝকঝকে'],
       'run,running,jog,jogging,marathon,walk,walking,দৌড়,হাঁট,dour,hata,hatte',
     ),
     e(
@@ -34,7 +34,7 @@ export const BANK: Record<Category, readonly Entry[]> = {
     ),
     e(
       ['Sudden exposure to leg day', 'It went bravely into the second set and was carried home on the stairs.', 'a protein tub, three quarters full'],
-      ['দ্বিতীয় দিনের গা-ব্যথা', 'বীরের মতো শুরু করেছিল। সিঁড়ি দিয়ে নামতে গিয়ে সব বলে গেল।', 'ব্যথানাশক মলমের একটি টিউব'],
+      ['দ্বিতীয় দিনের গা-ব্যথা', 'বীরের মতো শুরু করেছিল। ফিরতে হলো সিঁড়িতে, অন্যের কাঁধে।', 'ব্যথানাশক মলমের একটি টিউব'],
       'weights,lift,abs,squat,gym,workout,jim,জিম,ওয়ার্কআউট',
     ),
     e(
@@ -47,7 +47,7 @@ export const BANK: Record<Category, readonly Entry[]> = {
     ),
     e(
       ['Searching for the other sock', 'It was ready in every respect but one. It is under the bed, resting.', 'one sock, widowed'],
-      ['অন্য মোজাটা খুঁজতে গিয়ে', 'সবদিক থেকেই তৈরি ছিল, একটা ছাড়া। সেটা খাটের নিচে, বিশ্রামে।', 'সঙ্গীহারা একটি মোজা'],
+      ['অন্য মোজাটা খুঁজতে গিয়ে', 'সবই তৈরি ছিল, একটা জিনিস ছাড়া। সেটা খাটের নিচে, বিশ্রামে।', 'সঙ্গীহারা একটি মোজা'],
     ),
     e(
       ['Held back until the right playlist was ready', 'It spent the whole hour choosing the music. The music was superb.', 'a playlist of great courage'],
@@ -57,12 +57,12 @@ export const BANK: Record<Category, readonly Entry[]> = {
   sleep: [
     e(
       ['A short rest of the eyes, after the alarm', 'It saw one sunrise, and spoke of it often.', 'the snooze button, in excellent health'],
-      ['অ্যালার্মের পর চোখের সামান্য বিশ্রাম', 'একটি সূর্যোদয় দেখেছিল, বহুবার সে গল্প করেছে।', 'স্নুজ বোতাম, সম্পূর্ণ সুস্থ অবস্থায়'],
+      ['অ্যালার্মের পর চোখের সামান্য বিশ্রাম', 'একবার সূর্যোদয় দেখেছিল, সে গল্প প্রায়ই করত।', 'স্নুজ বোতাম, সম্পূর্ণ সুস্থ অবস্থায়'],
       'wake,waking,early,alarm,5am,6am,4am,morning,ভোর,সকাল,উঠ,ওঠ,uthbo,vor,bhore',
     ),
     e(
       ['One more episode', 'It meant to be in bed by eleven. It was in bed by eleven, wide awake.', 'a glowing screen under a quilt'],
-      ['আর মাত্র একটা পর্ব', 'এগারোটায় বিছানায় যাওয়ার কথা ছিল। গিয়েছিলও। শুধু চোখ বোজেনি।', 'কাঁথার নিচে জ্বলতে থাকা একটি পর্দা'],
+      ['আর মাত্র একটা পর্ব', 'এগারোটায় বিছানায় যাওয়ার কথা ছিল। গিয়েছিলও। শুধু চোখ বোজেনি।', 'কাঁথার নিচে জ্বলজ্বলে একটি মোবাইল'],
       'sleep early,early sleep,bedtime,stay up,staying up,rat jaga,রাত,তাড়াতাড়ি ঘুম',
     ),
     e(
@@ -95,7 +95,7 @@ export const BANK: Record<Category, readonly Entry[]> = {
   study: [
     e(
       ['Syllabus found to be longer than described', 'It opened chapter one with a fresh highlighter. Chapter one is very bright.', 'eleven chapters, untouched'],
-      ['সিলেবাস শোনার চেয়ে অনেক বড় বেরোল', 'নতুন হাইলাইটার দিয়ে প্রথম অধ্যায় খুলেছিল। প্রথম অধ্যায় এখন খুব রঙিন।', 'এগারোটি অস্পর্শিত অধ্যায়'],
+      ['সিলেবাস শোনার চেয়ে অনেক বড় বের হলো', 'নতুন হাইলাইটার দিয়ে প্রথম অধ্যায় খুলেছিল। প্রথম অধ্যায় এখন খুব রঙিন।', 'এগারোটি অস্পর্শিত অধ্যায়'],
       'exam,syllabus,semester,result,cgpa,gpa,chapter,পরীক্ষা,সিলেবাস,porikkha',
     ),
     e(
@@ -122,7 +122,7 @@ export const BANK: Record<Category, readonly Entry[]> = {
     ),
     e(
       ['It decided to begin properly from a round number', 'At 7:07 it chose to start at 7:30. At 7:34 it chose eight.', 'a pen with its cap still on'],
-      ['ঠিক ঘণ্টা থেকে শুরু করার সিদ্ধান্ত', 'সাতটা সাতে ঠিক হল সাড়ে সাতটা। সাড়ে সাতটা চারে ঠিক হল আটটা।', 'ঢাকনা না খোলা একটি কলম'],
+      ['ঘড়ির কাঁটা ঠিক ঘরে এলে শুরু হবে', 'সাতটা সাতে ঠিক হলো সাড়ে সাতটায়। সাতটা চৌত্রিশে ঠিক হলো আটটায়।', 'ঢাকনা না খোলা একটি কলম'],
     ),
     e(
       ['A video on how to study better', 'It learned seven excellent methods and was too tired to try one.', 'a method with a Japanese name'],
@@ -213,12 +213,12 @@ export const BANK: Record<Category, readonly Entry[]> = {
     ),
     e(
       ['Somebody else ordered and there was plenty', 'It could refuse a menu. It could not refuse a shared plate.', 'the last fry, offered and accepted'],
-      ['অন্য কেউ অর্ডার দিল, আর অনেকটাই ছিল', 'মেনু ফেরাতে পারত। বাড়িয়ে দেওয়া প্লেট ফেরাতে পারেনি।', 'শেষ ফুচকাটি, সাধা হয়েছিল, নেওয়া হয়েছিল'],
+      ['অন্য কেউ অর্ডার দিল, তাও আবার প্রচুর', 'মেনু ফেরাতে পারত। বাড়িয়ে দেওয়া প্লেট ফেরাতে পারেনি।', 'শেষ ফুচকাটি, সাধামাত্র গৃহীত'],
       'junk,diet,fast food,outside,order,pizza,burger,fuchka,বাইরের,ফুচকা,পিৎজা,বার্গার',
     ),
     e(
       ['A cup offered by a kind host', 'To refuse would have been rude, and it was raised well.', 'a sugar bowl with a clear conscience'],
-      ['আপ্যায়নে এগিয়ে দেওয়া এক কাপ', 'না বলাটা অভদ্রতা হত। ছেলেবেলায় সে ভদ্রতা শিখেছিল।', 'নির্বিকার একটি চিনির কৌটা'],
+      ['আপ্যায়নে এগিয়ে দেওয়া এক কাপ চা', 'না বলাটা অভদ্রতা হত। ছেলেবেলায় সে ভদ্রতা শিখেছিল।', 'নির্বিকার একটি চিনির কৌটা'],
       'sugar,tea,cha,coffee,sweet,mishti,চা,কফি,চিনি,মিষ্টি',
     ),
     e(
@@ -252,7 +252,7 @@ export const BANK: Record<Category, readonly Entry[]> = {
     ),
     e(
       ['Buying more books than it opened', 'It had excellent taste and the best of intentions.', 'a tall and handsome unread pile'],
-      ['যত না পড়া, তার চেয়ে বেশি বই কেনা', 'রুচি ছিল চমৎকার, ইচ্ছাও ছিল আন্তরিক।', 'না পড়া বইয়ের উঁচু সুদর্শন একটি স্তূপ'],
+      ['যত বই পড়া, তার চেয়ে বেশি কেনা', 'রুচি ছিল চমৎকার, ইচ্ছাও ছিল আন্তরিক।', 'না পড়া বইয়ের উঁচু সুদর্শন একটি স্তূপ'],
       'book,novel,boi,বই,উপন্যাস,library',
     ),
     e(
@@ -262,7 +262,7 @@ export const BANK: Record<Category, readonly Entry[]> = {
     ),
     e(
       ['Lay down to do it and closed its eyes', 'It went peacefully, open on the chest, under a good lamp.', 'reading glasses, slightly bent'],
-      ['শুয়ে শুয়ে করতে গিয়ে চোখ লেগে গেল', 'বুকের ওপর খোলা রেখে, বাতি জ্বালিয়ে, শান্তিতে চলে গেল।', 'সামান্য বাঁকা হয়ে যাওয়া একটি চশমা'],
+      ['শুয়ে শুয়ে কাজটা করতে গিয়ে চোখ লেগে গেল', 'বুকের ওপর খোলা রেখে, বাতি জ্বালিয়ে, শান্তিতে চলে গেল।', 'সামান্য বাঁকা হয়ে যাওয়া একটি চশমা'],
     ),
     e(
       ['Stopped mid-sentence to look up one word', 'It picked up the phone for a meaning, and lost the meaning.', 'a sentence still waiting to end'],
@@ -275,12 +275,12 @@ export const BANK: Record<Category, readonly Entry[]> = {
     ),
     e(
       ['A film version was discovered', 'It held out nobly until someone mentioned it was only two hours.', 'the trailer, watched twice'],
-      ['সিনেমা আছে শুনে ফেলা', 'বীরের মতো টিকে ছিল, যতক্ষণ না কেউ বলল সিনেমাটা মাত্র দুই ঘণ্টার।', 'দুবার দেখা একটি ট্রেলার'],
+      ['বইটার সিনেমাও আছে, শুনে ফেলা', 'বীরের মতো টিকে ছিল, যতক্ষণ না কেউ বলল সিনেমাটা মাত্র দুই ঘণ্টার।', 'দুবার দেখা একটি ট্রেলার'],
       'book,novel,boi,বই,উপন্যাস',
     ),
     e(
       ['Someone asked, are you busy', 'It was not busy. It was only reading. That was the whole difficulty.', 'a long and pleasant conversation'],
-      ['কেউ এসে জিজ্ঞেস করল, ব্যস্ত নাকি', 'ব্যস্ত তো ছিল না, শুধু পড়ছিল। বিপদটা সেখানেই।', 'লম্বা, চমৎকার একটা গল্পগুজব'],
+      ['কেউ এসে জিজ্ঞেস করল, ব্যস্ত নাকি', 'ব্যস্ত তো ছিল না, শুধু পড়ছিল। বিপদটা সেখানেই।', 'লম্বা, চমৎকার এক আড্ডা'],
     ),
   ],
   learning: [
@@ -291,7 +291,7 @@ export const BANK: Record<Category, readonly Entry[]> = {
     ),
     e(
       ['A broken streak', 'It could order an apple in the new language. No apple ever came.', 'an owl sending worried reminders'],
-      ['টানা হাজিরা একদিন কেটে গেল', 'নতুন ভাষায় আপেল চাইতে শিখেছিল। আপেল কেউ দেয়নি।', 'উদ্বিগ্ন নোটিফিকেশন পাঠানো একটি অ্যাপ'],
+      ['টানা হাজিরায় একদিন ছেদ পড়ল', 'নতুন ভাষায় আপেল চাইতে শিখেছিল। আপেল কেউ দেয়নি।', 'উদ্বিগ্ন নোটিফিকেশন পাঠানো একটি অ্যাপ'],
       'language,spanish,french,japanese,german,korean,arabic,duolingo,ভাষা',
     ),
     e(
@@ -309,11 +309,11 @@ export const BANK: Record<Category, readonly Entry[]> = {
     ),
     e(
       ['The course was bought, which seemed to settle it', 'Lifetime access. It did not require the whole lifetime.', 'lesson one, completed'],
-      ['কোর্স কেনা হল, মনে হল কাজ শেষ', 'আজীবন প্রবেশাধিকার ছিল। গোটা জীবন আর লাগল না।', 'প্রথম ক্লাস, সম্পূর্ণ'],
+      ['কোর্স কেনা হল, মনে হল কাজ শেষ', 'আজীবন প্রবেশাধিকার ছিল। গোটা জীবন আর লাগল না।', 'সম্পন্ন প্রথম ক্লাসটি'],
     ),
     e(
       ['Asked to perform for guests', 'It knew half of one thing. The whole drawing room wished to hear it.', 'an uncle still requesting an encore'],
-      ['মেহমানের সামনে করে দেখানোর অনুরোধ', 'একটা জিনিস অর্ধেক পারত। গোটা বসার ঘর সেটাই দেখতে চাইল।', 'আরেকবার বলে যাওয়া এক চাচা'],
+      ['মেহমানের সামনে করে দেখানোর অনুরোধ', 'একটা জিনিস অর্ধেক পারত। গোটা বসার ঘর সেটাই দেখতে চাইল।', '"আরেকবার হোক" বলতে থাকা এক চাচা'],
     ),
     e(
       ['A new and more exciting interest', 'It was loved sincerely until something else came along.', 'its successor, also unwell'],
@@ -343,16 +343,16 @@ export const BANK: Record<Category, readonly Entry[]> = {
     ),
     e(
       ['A moment of tenderness', 'It was strong, and it was soft, and soft won. There are worse ways to go.', 'a heart still in working order'],
-      ['মুহূর্তের দুর্বলতা', 'শক্ত ছিল, নরমও ছিল। নরমটাই জিতল। যাওয়ার এর চেয়ে খারাপ পথ আছে।', 'একটি হৃদয়, এখনও সচল'],
+      ['মুহূর্তের দুর্বলতা', 'শক্ত ছিল, নরমও ছিল। নরমটাই জিতল। এর চেয়ে খারাপভাবেও যাওয়া যায়।', 'একটি হৃদয়, এখনও সচল'],
     ),
     e(
       ['Only looked at the profile to make sure', 'It made very sure, back as far as the year before last.', 'one accidental like, since withdrawn'],
-      ['শুধু নিশ্চিত হতে প্রোফাইলটা একবার দেখা', 'খুব ভালো করেই নিশ্চিত হল, গত পরশু সালের ছবি পর্যন্ত।', 'ভুল করে দেওয়া একটি লাইক, পরে তুলে নেওয়া'],
+      ['শুধু নিশ্চিত হতে প্রোফাইলটা একবার দেখা', 'খুব ভালো করেই নিশ্চিত হল, দুই বছর আগের ছবি পর্যন্ত।', 'ভুল করে দেওয়া একটি লাইক, পরে তুলে নেওয়া'],
       'ex,move on,moving on,forget,crush,stalk,এক্স,ক্রাশ,প্রোফাইল',
     ),
     e(
       ['Seen and not answered, then answered anyway', 'It meant to keep its dignity. It kept most of it.', 'a draft beginning with the word so'],
-      ['দেখে উত্তর না দেওয়ার পর, উত্তর দিয়ে ফেলা', 'আত্মসম্মান ধরে রাখতে চেয়েছিল। বেশিরভাগটা রেখেছিল।', 'আচ্ছা শোনো দিয়ে শুরু হওয়া একটি খসড়া'],
+      ['দেখে উত্তর না দেওয়ার পর, উত্তর দিয়ে ফেলা', 'আত্মসম্মান ধরে রাখতে চেয়েছিল। বেশিরভাগটা রেখেছিল।', '“আচ্ছা শোনো” দিয়ে শুরু হওয়া একটি খসড়া'],
       'ex,text,texting,message,reply,crush,এক্স,মেসেজ,টেক্সট',
     ),
     e(
@@ -377,12 +377,12 @@ export const BANK: Record<Category, readonly Entry[]> = {
     ),
     e(
       ['An inbox that refilled overnight', 'It reached zero once, and sat very still to enjoy it.', 'many messages marked important'],
-      ['রাতারাতি আবার ভরে যাওয়া ইনবক্স', 'একবার শূন্যে পৌঁছেছিল। নড়াচড়া না করে সেটা উপভোগ করেছিল।', 'জরুরি বলে চিহ্নিত অনেক মেসেজ'],
+      ['রাতারাতি আবার ভরে যাওয়া ইনবক্স', 'একবার একদম খালি হয়েছিল। নড়াচড়া না করে সেটা উপভোগ করেছিল।', 'জরুরি বলে চিহ্নিত অনেক মেসেজ'],
       'email,inbox,mail,ইমেইল',
     ),
     e(
       ['Traffic, or so it was reported', 'It set out in good time in its imagination.', 'the words almost there'],
-      ['জ্যাম, অন্তত তাই জানানো হয়েছিল', 'কল্পনায় সে সময়মতোই বেরিয়েছিল।', 'এই তো প্রায় এসে গেছি, কথাটি'],
+      ['জ্যাম, অন্তত তাই জানানো হয়েছিল', 'কল্পনায় সে সময়মতোই বেরিয়েছিল।', '“এই তো প্রায় এসে গেছি” কথাটি'],
       'on time,late,punctual,দেরি,সময়মতো,deri',
     ),
     e(
@@ -395,7 +395,7 @@ export const BANK: Record<Category, readonly Entry[]> = {
     ),
     e(
       ['Spent all its energy choosing the right planner', 'A beautiful system. It awaited only something to hold.', 'a new planner, dated to January'],
-      ['সঠিক প্ল্যানার বাছতেই শক্তি শেষ', 'ব্যবস্থাটা ছিল নিখুঁত। শুধু ভেতরে রাখার মতো কিছু বাকি ছিল।', 'জানুয়ারি পর্যন্ত ভরা একটি নতুন খাতা'],
+      ['সঠিক প্ল্যানার বাছতেই শক্তি শেষ', 'ব্যবস্থাটা ছিল নিখুঁত। শুধু ভেতরে রাখার মতো কিছু বাকি ছিল।', 'জানুয়ারির তারিখ বসানো নতুন ডায়েরি'],
     ),
     e(
       ['A meeting about how to begin', 'It was discussed warmly by all, and adjourned.', 'minutes of the meeting'],
@@ -405,11 +405,11 @@ export const BANK: Record<Category, readonly Entry[]> = {
   general: [
     e(
       ['An ordinary week', 'No great misfortune took it. The kettle boiled, the days passed, and it slipped out.', 'the one who meant every word'],
-      ['একটি সাধারণ সপ্তাহ', 'বড় কোনো বিপদ আসেনি। চা ফুটেছে, দিন গেছে, সে চুপচাপ বেরিয়ে গেছে।', 'সেই মানুষটি, যে মন থেকেই বলেছিল'],
+      ['একটি সাধারণ সপ্তাহ', 'বড় কোনো বিপদ আসেনি। চা ফুটেছে, দিন গেছে, সে চুপচাপ বেরিয়ে গেছে।', 'সেই মানুষটি, যিনি মন থেকেই বলেছিলেন'],
     ),
     e(
       ['Forgotten once, and then more easily', 'It was made at midnight with fireworks outside. It was very much loved.', 'the memory of saying it aloud'],
-      ['একবার ভোলা, তারপর ভোলা সহজ হয়ে গেল', 'মাঝরাতে, বাইরে আতশবাজির ভেতর তার জন্ম। বড় আদরের ছিল।', 'জোরে উচ্চারণ করার স্মৃতিটুকু'],
+      ['একবার ভোলা, তারপর ভোলা সহজ হয়ে গেল', 'মাঝরাতে, আতশবাজির আলোয় তার জন্ম। বড় আদরের ছিল।', 'জোরে উচ্চারণ করার স্মৃতিটুকু'],
     ),
     e(
       ['Told to too many people', 'It enjoyed the applause so much that it retired at once.', 'several friends who will ask about it'],
@@ -417,11 +417,11 @@ export const BANK: Record<Category, readonly Entry[]> = {
     ),
     e(
       ['Held over until the month had a rounder number', 'It meant to return on the first. There are many firsts. We keep watch.', 'a calendar, turned with hope'],
-      ['মাসের পয়লা তারিখের অপেক্ষা', 'পয়লা থেকে ফিরবে কথা দিয়েছিল। পয়লা অনেক আসে। আমরা চেয়ে থাকি।', 'আশা নিয়ে পাতা ওল্টানো একটি ক্যালেন্ডার'],
+      ['মাসের পহেলা তারিখের অপেক্ষা', 'পহেলা থেকে ফিরবে কথা দিয়েছিল। পহেলা অনেক আসে। আমরা চেয়ে থাকি।', 'আশা নিয়ে পাতা ওল্টানো একটি ক্যালেন্ডার'],
     ),
     e(
       ['A busy spell, from which it did not return', 'It asked for very little. Some weeks even that was not to be found.', 'a kind thought, still alive'],
-      ['ব্যস্ততার এক দফা, যেখান থেকে আর ফেরেনি', 'চেয়েছিল খুব সামান্য। কোনো কোনো সপ্তাহে সেটুকুও মেলেনি।', 'একটি সদিচ্ছা, যা এখনও বেঁচে'],
+      ['একটানা ব্যস্ততা, যা থেকে আর ফেরেনি', 'চেয়েছিল খুব সামান্য। কোনো কোনো সপ্তাহে সেটুকুও মেলেনি।', 'একটি সদিচ্ছা, যা এখনও বেঁচে'],
     ),
     e(
       ['Missed once and judged too harshly', 'One lapse was all. It might have lived, had anyone forgiven it.', 'the right to try again'],
@@ -433,7 +433,7 @@ export const BANK: Record<Category, readonly Entry[]> = {
     ),
     e(
       ['Peacefully, between one intention and the next', 'Brief was its life, and sincere. Few can say more.', 'you, who may make another'],
-      ['এক সংকল্প থেকে আরেক সংকল্পের ফাঁকে', 'আয়ু ছিল অল্প, তবে খাঁটি। এর বেশি ক’জন বলতে পারে।', 'আপনি, যিনি আবার নতুন করে ভাবতে পারেন'],
+      ['এক সংকল্প আর আরেক সংকল্পের ফাঁকে', 'আয়ু ছিল অল্প, তবে খাঁটি। এর বেশি ক’জন বলতে পারে।', 'আপনি, যিনি আবার নতুন করে ভাবতে পারেন'],
     ),
     e(
       ['Someone asked how it was going', 'It could bear anything but a direct question.', 'the answer: going, going'],

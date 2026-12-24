@@ -1,14 +1,16 @@
 import { describe, expect, it } from 'vitest';
+import { EXAMPLES } from '../strings';
 import { BANK } from './bank';
 import { categorise, type Category } from './categories';
 import { candidates, cleanName, fate, fateIds, lifespan, MAX_NAME, NOTES, type Fate, type NoteKind } from './index';
 
 const card = (text: string, lang: 'en' | 'bn' = 'en'): Fate => {
-  const result = fate(text, lang);
+  const result = fate(text, lang, undefined, true);
   if (result.kind !== 'fate') throw new Error(`"${text}" gave ${result.kind}`);
   return result;
 };
 const kind = (text: string) => fate(text, 'en').kind;
+const confirmedKind = (text: string) => fate(text, 'en', undefined, true).kind;
 const len = (s: string) => [...s].length;
 
 /* Realistic entries, each with the categories that would be acceptable. */
@@ -109,9 +111,9 @@ describe('the fate', () => {
     }
   });
   it('honours a known id and ignores a broken one', () => {
-    expect(fate('Be kinder', 'en', 'gym-2')).toMatchObject({ id: 'gym-2' });
+    expect(fate('Be kinder', 'en', 'gym-2', true)).toMatchObject({ id: 'gym-2' });
     for (const bad of ['gym-99', 'nonsense', '<script>', '__proto__']) {
-      expect(fate('Be kinder', 'en', bad)).toEqual(fate('Be kinder', 'en'));
+      expect(fate('Be kinder', 'en', bad, true)).toEqual(fate('Be kinder', 'en', undefined, true));
     }
   });
   it('never lets an id get round the screening', () => {
@@ -192,7 +194,7 @@ const CASES: Record<NoteKind, string[]> = {
   ],
   person: [
     'my grandmother', 'Rahim', 'আমার বাবা', 'আম্মু', 'my dad', 'Grandpa', 'John Smith', 'রহিম উদ্দিন', 'Mr. Karim', 'Sakib Khan', 'my best friend',
-    'RIP Rahim', 'my grandfather is dying', 'আমার দাদি মারা গেছেন', 'the late Mr. Hasan', 'nanu', 'Priyanka', 'জনাব করিম', 'my dog died', 'আমার নানা',
+    'RIP Rahim', 'my grandfather is dying', 'আমার দাদি মারা গেছেন', 'the late Mr. Hasan', 'nanu', 'জনাব করিম', 'my dog died', 'আমার নানা',
   ],
   faith: ['pray five times a day', 'নামাজ পড়ব', 'read the Quran daily', 'go to church every Sunday', 'fajr e uthbo'],
   empty: ['', '   ', '!!!', '🙂'],
@@ -215,7 +217,7 @@ describe('safety', () => {
     'kill my procrastination', 'stop being dead tired', 'call my mom every day', 'মাকে সময় দেব', 'bondhuder sathe dekha korbo', 'stop being late',
     'drink more water', 'drink less tea', 'beat my high score at chess', 'মশা মারার ব্যাট কিনব', 'adda kom marbo', 'Journaling', 'Yoga', 'IELTS', 'Guitar',
     'be a better daughter', 'visit my grandmother more', 'আড্ডা কম দেব', 'ঘর পরিষ্কার রাখব', 'fix my sleep schedule', 'gym', 'cooking', 'Lose 10 kg', 'Vegan', 'become a doctor', 'Reduce stress', 'die hard fan of running',
-  ])('still buries the harmless "%s"', (text) => expect(kind(text)).toBe('fate'));
+  ])('does not refuse the harmless "%s"', (text) => expect(confirmedKind(text)).toBe('fate'));
 });
 
 describe('distress in other words (lead review)', () => {
@@ -231,5 +233,25 @@ describe('distress in other words (lead review)', () => {
   it.each([
     'leave home earlier', 'clean my room', 'keep the kitchen clean', 'keep my plants alive', 'cut my hair', 'live in the moment', 'spend less',
     'cut sugar', 'survive on home food', 'stop being late', 'paint', 'নিজের কাপড় নিজে ধোব', 'নিজের জন্য সময় রাখব', 'end the day without phone', 'get to work on time',
-  ])('still a funeral: %s', (text) => expect(kind(text)).toBe('fate'));
+  ])('not refused: %s', (text) => expect(confirmedKind(text)).toBe('fate'));
+});
+
+describe('the question', () => {
+  it.each([
+    'get out of this marriage alive', 'keep my plants alive', 'Priyanka', 'Meditate more deeply about things', 'sleep and feel nothing',
+    'tell someone what he did to me', 'rope kinbo', 'i dont deserve to live', 'not give up on living', 'study where nobody finds me',
+  ])('is asked, or refused outright: %s', (text) => expect(['ask', 'care', 'recovery']).toContain(kind(text)));
+  it.each([
+    'Wake up at 5am', 'Go to the gym every day', 'call my mom every week', 'keep my plants watered', 'make my bed', 'stop biting my nails',
+    'মায়ের সাথে রোজ কথা বলব', 'bondhuder sathe dekha korbo',
+  ])('is not asked: %s', (text) => expect(kind(text)).toBe('fate'));
+  it('never turns a refusal into a card', () => {
+    for (const text of [...CASES.care, ...CASES.recovery, ...CASES.person, ...CASES.faith]) {
+      expect(confirmedKind(text), text).not.toBe('fate');
+    }
+  });
+});
+
+describe('the examples on the form', () => {
+  it.each([...EXAMPLES.en, ...EXAMPLES.bn])('goes straight to a card: %s', (text) => expect(kind(text)).toBe('fate'));
 });
