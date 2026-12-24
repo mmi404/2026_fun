@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#CBB591" />
+    <link rel="icon" href="data:," />
+    <title>2026 on Trial</title>
+  </head>
+  <body>
+    <svg class="defs" width="0" height="0" aria-hidden="true" focusable="false">
+      <!-- rough pastel: ragged edges, and the board's tooth showing through -->
+      <filter id="pastel" x="-8%" y="-8%" width="116%" height="116%" color-interpolation-filters="sRGB">
+        <feTurbulence type="fractalNoise" baseFrequency="0.07" numOctaves="2" seed="4" result="wob" />
+        <feDisplacementMap in="SourceGraphic" in2="wob" scale="5" xChannelSelector="R" yChannelSelector="G" result="rough" />
+        <feTurbulence type="fractalNoise" baseFrequency="0.75" numOctaves="2" seed="9" result="tooth" />
+        <feColorMatrix in="tooth" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  -4.4 0 0 0 3.2" result="holes" />
+        <feComposite in="rough" in2="holes" operator="in" />
+      </filter>
+      <!-- finer line work: a slight tremor only -->
+      <filter id="pencil" x="-8%" y="-8%" width="116%" height="116%" color-interpolation-filters="sRGB">
+        <feTurbulence type="fractalNoise" baseFrequency="0.11" numOctaves="2" seed="7" result="wob" />
+        <feDisplacementMap in="SourceGraphic" in2="wob" scale="2.4" xChannelSelector="R" yChannelSelector="G" result="rough" />
+        <feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="2" seed="2" result="tooth" />
+        <feColorMatrix in="tooth" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  -3.2 0 0 0 2.8" result="holes" />
+        <feComposite in="rough" in2="holes" operator="in" />
+      </filter>
+    </svg>
+
+    <main class="sheet">
+      <div class="lang" role="group">
+        <button type="button" data-lang="en" lang="en" aria-pressed="false">EN</button>
+        <span aria-hidden="true">/</span>
+        <button type="button" data-lang="bn" lang="bn" aria-pressed="false">বাংলা</button>
+      </div>
+
+      <div id="judge" class="judge-area"></div>
+
+      <h1 data-t="title"></h1>
+
+      <div class="below">
+        <div id="accused" class="dock-area"></div>
+        <div class="notes">
+          <p class="note">
+            <svg viewBox="0 0 40 40" aria-hidden="true" class="note-arrow">
+              <path d="M34 36C32 20 22 9 6 8M6 8l11-5M6 8l9 9" />
+            </svg>
+            <span data-t="judgeNote"></span>
+          </p>
+          <p class="charge" data-t="charge"></p>
+        </div>
+      </div>
+
+      <button type="button" class="confess">
+        <span data-t="confess"></span>
+        <svg class="underline" viewBox="0 0 200 14" preserveAspectRatio="none" aria-hidden="true">
+          <path d="M3 8C40 4 86 9 122 6s56-2 74-1M14 12c46-4 100-1 150-5" />
+        </svg>
+        <svg class="arrow" viewBox="0 0 56 30" aria-hidden="true">
+          <path d="M3 19C16 9 32 9 50 15M50 15L39 5M50 15L37 22" />
+        </svg>
+      </button>
+    </main>
+    <script type="module" src="/games/trial/src/main.ts"></script>
+  </body>
+</html>

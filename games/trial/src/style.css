@@ -1,0 +1,258 @@
+/* Palette from DESIGN.md. Oxblood and blue are only for lettering 24px and up. */
+:root {
+  --buff: #cbb591;
+  --ink: #2a2522;
+  --white: #f7f1e4;
+  --oxblood: #8e2a23;
+  --blue: #2f4c6b;
+
+  --verdict: 'Trial Verdict', 'Atma', cursive;
+  --hand: 'Reenie Beanie', 'Atma', cursive;
+  --read: 'Tiro Bangla', serif;
+  --note-size: 27px;
+
+  /* paper tooth: fine dark and light flecks plus slow blotches */
+  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='g' x='0' y='0'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .16 0 0 0 0 .14 0 0 0 0 .13 0 0 0 -2.2 1.25'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23g)' opacity='.5'/%3E%3C/svg%3E");
+}
+/* Bangla pages use Bangla faces first. Only Atma's Bengali file is loaded (size budget):
+   spaces and Latin characters come from Reenie Beanie, so nothing reaches a system font. */
+:root[lang='bn'] {
+  --verdict: 'Atma', 'Reenie Beanie', cursive;
+  --hand: 'Atma', 'Reenie Beanie', cursive;
+  --note-size: 20px;
+}
+
+@font-face {
+  font-family: 'Trial Verdict';
+  src: url('../fonts/verdict-en.woff2') format('woff2');
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Trial Switch';
+  src: url('../fonts/switch-bn.woff2') format('woff2');
+  font-display: swap;
+  unicode-range: U+0980-09FF;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+body {
+  min-height: 100dvh;
+  display: flex;
+  justify-content: center;
+  background: var(--buff) var(--grain);
+  color: var(--ink);
+  font-family: var(--read);
+}
+.defs {
+  position: absolute;
+}
+
+.sheet {
+  position: relative;
+  width: min(100%, 440px);
+  height: 100dvh;
+  min-height: 540px;
+  display: flex;
+  flex-direction: column;
+  padding: 6px 14px max(8px, env(safe-area-inset-bottom));
+}
+
+.judge-area {
+  flex: 1 1 0;
+  min-height: 0;
+  margin: 0 -10px;
+}
+.scene,
+.dock {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+/* the sketch stays unfinished at its edges */
+.scene {
+  -webkit-mask-image: linear-gradient(to bottom, #000 86%, transparent 101%);
+  mask-image: linear-gradient(to bottom, #000 86%, transparent 101%);
+}
+.gavel {
+  transform-box: view-box;
+  transform-origin: 310px 134px;
+}
+
+h1 {
+  font-family: var(--verdict);
+  font-weight: 400;
+  font-size: clamp(34px, 12vw, 46px);
+  line-height: 1.15;
+  text-align: center;
+  white-space: nowrap;
+  margin: 4px 0 2px;
+  rotate: -1.2deg;
+}
+:root[lang='bn'] h1 {
+  font-weight: 700;
+}
+
+.below {
+  display: flex;
+  align-items: flex-end;
+  gap: 10px;
+  height: clamp(128px, 24dvh, 188px);
+}
+.dock-area {
+  flex: 0 0 42%;
+  height: 100%;
+}
+.notes {
+  flex: 1;
+  align-self: center;
+  min-width: 0;
+}
+.note {
+  position: relative;
+  font-family: var(--hand);
+  font-size: var(--note-size);
+  line-height: 1.05;
+  rotate: -3deg;
+  padding-left: 4px;
+}
+.note-arrow {
+  display: block;
+  width: 24px;
+  height: 24px;
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 2.2;
+  stroke-linecap: round;
+}
+.charge {
+  font-size: 14px;
+  line-height: 1.45;
+  margin-top: 8px;
+}
+
+button {
+  border: 0;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+  font: inherit;
+}
+:focus-visible {
+  outline: 3px dashed var(--ink);
+  outline-offset: 3px;
+}
+
+/* an underlined margin note, not a button shape */
+.confess {
+  position: relative;
+  align-self: center;
+  flex: none;
+  min-height: 52px;
+  margin-top: 6px;
+  padding: 0 62px 8px 8px;
+  color: var(--blue);
+  font-family: var(--hand);
+  font-size: 40px;
+  line-height: 1.2;
+  rotate: -2deg;
+}
+:root[lang='bn'] .confess {
+  font-size: 30px;
+}
+.confess svg {
+  position: absolute;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.confess .underline {
+  left: 0;
+  bottom: 2px;
+  width: calc(100% - 56px);
+  height: 12px;
+}
+.confess .arrow {
+  right: 2px;
+  top: 14px;
+  width: 52px;
+  height: 28px;
+}
+.confess:hover .arrow {
+  translate: 4px 0;
+}
+.confess .arrow {
+  transition: translate 0.2s;
+}
+
+.lang {
+  position: absolute;
+  z-index: 1;
+  top: 4px;
+  left: 8px;
+  display: flex;
+  align-items: center;
+  font-family: 'Reenie Beanie', 'Trial Switch', cursive;
+  font-size: 26px;
+  rotate: -4deg;
+}
+.lang button {
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 4px;
+}
+.lang button[lang='bn'] {
+  font-size: 19px;
+}
+/* the chosen language is circled in pencil */
+.lang button[aria-pressed='true'] {
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 40' preserveAspectRatio='none'%3E%3Cpath d='M41 6C20 2 4 10 5 21s18 16 34 13 20-13 15-20S34 4 22 9' fill='none' stroke='%238E2A23' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E") center / 100% 80% no-repeat;
+}
+
+/* wide screens: the sheet is a board pinned up, taped at the top */
+@media (min-width: 600px) {
+  .sheet {
+    height: calc(100dvh - 32px);
+    margin: 16px 0;
+    background: var(--buff) var(--grain);
+    box-shadow:
+      0 0 0 1px rgb(42 37 34 / 0.18),
+      5px 9px 22px rgb(42 37 34 / 0.34);
+  }
+  .sheet::before,
+  .sheet::after {
+    content: '';
+    position: absolute;
+    top: -9px;
+    width: 92px;
+    height: 24px;
+    background: rgb(247 241 228 / 0.62);
+  }
+  .sheet::before {
+    left: -28px;
+    rotate: -34deg;
+    top: 12px;
+  }
+  .sheet::after {
+    right: -28px;
+    rotate: 34deg;
+    top: 12px;
+  }
+  body {
+    background-color: #b9a27d;
+    min-height: 100dvh;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+    animation: none !important;
+  }
+}
