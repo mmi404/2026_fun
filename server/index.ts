@@ -1,14 +1,15 @@
 /** The Worker's entry point. Only /api/* reaches it (see wrangler.jsonc). */
 import { DurableObject } from 'cloudflare:workers';
 import { BombObject, api as bomb } from '../games/bomb/server';
+import { FireworkSky, api as firework } from '../games/firework/server';
 import { api as trial } from '../games/trial/server';
 import { createCounters, type Counts } from './counters';
 import { createRouter } from './router';
 
 /** Every game with an API, one line each. */
-const GAMES = [trial, bomb];
+const GAMES = [trial, bomb, firework];
 
-export { BombObject };
+export { BombObject, FireworkSky };
 
 export class Tally extends DurableObject<Env> {
   private counters: ReturnType<typeof createCounters>;

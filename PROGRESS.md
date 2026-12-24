@@ -4,10 +4,10 @@
 
 | Game | Parts done | Live |
 |---|---|---|
-| trial | 5 of 6 | no |
+| trial | 6 of 6 built, not deployed | no |
 | smash | 2 of 6 | no |
 | bomb | 5 of 6 | no |
-| firework | 3 of 6 | no |
+| firework | 5 of 6 | no |
 | funeral | 4 of 6 | no |
 
 ## Decisions

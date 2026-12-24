@@ -10,6 +10,8 @@ const port = Number(process.env.E2E_PORT ?? 4173);
 export default defineConfig({
   testDir: '.',
   testMatch: ['games/**/*.spec.ts', 'home/**/*.spec.ts', 'server/**/*.spec.ts'],
+  // globs match anywhere in the full path, so a checkout under /home would also match these
+  testIgnore: 'scripts/**',
   // files run side by side, tests inside a file one after another
   workers: 3,
   use: {

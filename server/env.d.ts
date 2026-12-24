@@ -2,4 +2,5 @@
 interface Env {
   TALLY: DurableObjectNamespace<import('./index').Tally>;
   BOMB: DurableObjectNamespace;
+  SKY: DurableObjectNamespace;
 }
