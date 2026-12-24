@@ -48,7 +48,7 @@ function sun({ scheme, rays: count }: Label): string {
 }
 
 /** A long cracker lying along the x axis, centred on 0,0, fuse leaving the right end. */
-function cracker(length: number, fuse: string, tip: [number, number]): string {
+export function cracker(length: number, fuse: string, tip: [number, number]): string {
   const half = length / 2;
   const h = 17;
   const body = `M${-half} ${-h}H${half}V${h}H${-half}Z`;

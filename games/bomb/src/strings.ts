@@ -2,7 +2,7 @@ import type { Lang, Strings } from '../../../shared/i18n';
 
 /* {n} is filled in by the page. Bangla is colloquial Dhaka "তুমি", written for itself. */
 const EN = {
-  pageTitle: 'Pass the Bomb',
+  pageTitle: 'Pass the Bomb · a game',
   otherLang: 'বাং',
   mute: 'Sound off',
   mascot: 'A proud, slightly worried tiger holding a long festival cracker with a lit fuse',
@@ -70,12 +70,33 @@ const EN = {
   handBtn: 'I have it. Light it',
   again: 'Another practice cracker',
   realOne: 'Try the real one',
+
+  busyHead: 'Easy, tiger',
+  busyPitch: 'That was a lot of crackers in one minute. Wait a little, then try again.',
+
+  sendPic: 'Send a picture',
+  savePic: 'Save the picture',
+  drawing: 'Drawing…',
+  saved: 'Saved',
+  picBoomText: 'The cracker got me in the Pass the Bomb game!',
+  picSafeText: 'I made it through my turn in the Pass the Bomb game.',
+  cardGame: 'PASS THE BOMB · A GAME',
+  cardBoom: 'IT BLEW UP\nON ME',
+  cardSafe: 'I\nSURVIVED',
+  cardHand: 'hand so far',
+  cardHands: 'hands so far',
+  cardHeld1: 'hand held it',
+  cardHeld: 'hands held it',
+  cardLasted: 'it lasted',
+  cardTook: 'to answer',
+  cardSafeLine: 'Now somebody else gets to sweat.',
+  cardFoot: 'A festival cracker game. Nothing really goes off.',
 };
 
 export type Key = keyof typeof EN;
 
 const BN: Record<Key, string> = {
-  pageTitle: 'পাস দ্য বোম',
+  pageTitle: 'পাস দ্য বোম · গেম',
   otherLang: 'EN',
   mute: 'শব্দ বন্ধ',
   mascot: 'গর্বিত কিন্তু একটু চিন্তিত এক বাঘ, হাতে জ্বলন্ত সলতেওয়ালা লম্বা পটকা',
@@ -143,6 +164,27 @@ const BN: Record<Key, string> = {
   handBtn: 'পেয়েছি। সলতে ধরাও',
   again: 'আরেকটা প্র্যাকটিস পটকা',
   realOne: 'আসলটা খেলে দেখো',
+
+  busyHead: 'আস্তে, বাঘমামা',
+  busyPitch: 'এক মিনিটে অনেক পটকা হয়ে গেল। একটু জিরিয়ে আবার চেষ্টা করো।',
+
+  sendPic: 'ছবি পাঠাও',
+  savePic: 'ছবিটা সেভ করো',
+  drawing: 'ছবি আঁকছি…',
+  saved: 'সেভ হয়েছে',
+  picBoomText: 'পাস দ্য বোম গেমে পটকা আমার হাতেই ফাটল!',
+  picSafeText: 'পাস দ্য বোম গেমে আমার দানটা উতরে গেলাম।',
+  cardGame: 'পাস দ্য বোম · একটা গেম',
+  cardBoom: 'আমার হাতেই\nফাটল!',
+  cardSafe: 'বেঁচে\nগেছি!',
+  cardHand: 'হাত ঘুরল',
+  cardHands: 'হাত ঘুরল',
+  cardHeld1: 'হাত ঘুরল',
+  cardHeld: 'হাত ঘুরল',
+  cardLasted: 'টিকেছিল',
+  cardTook: 'উত্তর দিতে লেগেছে',
+  cardSafeLine: 'এবার ঘামবে অন্য কেউ।',
+  cardFoot: 'পটকার গেম। সত্যি সত্যি কিছু ফাটে না।',
 };
 
 export const strings: Strings<Key> = { en: EN, bn: BN };
@@ -186,16 +228,16 @@ export const QUIPS: Record<Lang, readonly string[]> = {
 /** The message that travels with the next link. Read cold in a chat, each must plainly be a game. */
 export const TAUNTS: Record<Lang, readonly string[]> = {
   en: [
-    'I survived Pass the Bomb. Your turn to play!',
+    'I survived the Pass the Bomb game. Your turn to play!',
     'New game: catch the cracker! One silly question, a few seconds.',
     'I proved I am sensible in this game. Now you try.',
-    'You are next in our cracker game. Do not let it pop!',
+    'Have a go at our cracker game. Do not let it pop!',
   ],
   bn: [
     'পাস দ্য বোম গেমে আমি বেঁচে গেছি। এবার তোমার পালা!',
     'নতুন গেম: পটকা ধরো! একটা আজব প্রশ্ন, কয়েক সেকেন্ড সময়।',
     'এই গেমে আমি বুঝদার প্রমাণিত। এবার তোমার পরীক্ষা।',
-    'পটকার গেমে এবার তুমি। হাতে ফাটতে দিয়ো না!',
+    'আমাদের পটকার গেমটা খেলে দেখো। হাতে ফাটতে দিয়ো না!',
   ],
 };
 

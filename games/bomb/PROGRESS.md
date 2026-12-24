@@ -1,6 +1,6 @@
 # Progress
 
-**Now:** Part 6, card and launch files. Parts 1 to 5 reviewed and wired into the Worker.
+**Now:** all six parts reviewed. To launch: `node scripts/go-live.mjs bomb`, then push.
 
 | Part | Status | Commit | Notes |
 |---|---|---|---|
@@ -9,7 +9,7 @@
 | 3 | built, awaiting review | | 61 questions per language in `docs/questions.md`; answers only in `src/server/` |
 | 4 | done | | one Durable Object per bomb (`server.ts`, `src/server/`); four POST routes; flip rule in `src/rules/flip.ts` |
 | 5 | done | | the turn, pass screen, explosion, sound, practice cracker; `e2e/turn.spec.ts` runs against the real handler code |
-| 6 | not started | | |
+| 6 | code done, not deployed | | share picture, preview, home object, counters, brake; `e2e/launch.spec.ts` runs on the real Worker |
 
 ## Decisions
 - 2026-12-24: visual direction and parts fixed after design research (see DESIGN.md).
@@ -28,9 +28,33 @@
 - `server/index.ts`: add `import { api as bomb } from '../games/bomb/server';` and `export { BombObject } from '../games/bomb/server';`, and `bomb` to `GAMES`.
 - `server/env.d.ts`: add `BOMB: DurableObjectNamespace;`
 - `wrangler.jsonc`: add binding `{ "name": "BOMB", "class_name": "BombObject" }` and migration `{ "tag": "v2", "new_sqlite_classes": ["BombObject"] }` (next free tag).
-- `src/server/http.ts` repeats the checks in `server/http.ts` so the branch builds alone; it can import them after the merge.
+- (Part 6) `src/server/http.ts` is gone: the handler and object use `server/http.ts`, and the tests go through `server/router.ts`.
 
 - 2026-12-24 (review of Parts 4-5): every ready-made message must say it is a game; "A little present for you. It ticks." could read as a real threat in a chat.
+
+- 2026-12-24 (Part 6, picture): 1080 x 1920 canvas in the four inks, from the page's own tiger and fonts. Drawn as soon as there is a moment (lazy `card/card.ts`), so the share sheet opens inside the tap; saved where files cannot be shared. "I survived" is on the pass and complete screens (never above "Pass it on"), "It blew up on me" only when it went off in this hand (never above "Start a new bomb"). Practice crackers get no picture. No link travels with a picture; the address is printed only when `shared/site.ts` gives one.
+- 2026-12-24 (Part 6, words): taunts changed so that each says "game" / "গেম"; "You are next in our cracker game" became "Have a go at our cracker game" (it read as a warning). Page title now ends "· a game" / "· গেম". No colours, fonts or layout rules changed.
+- 2026-12-24 (Part 6, counts): `lit`, `passes`, `booms`, `cards` (`src/counters.ts`; `GET /api/bomb/counts`). `cards` counts the tap on the picture button, even if the share sheet is then closed. The one beacon leaves when the page is first hidden, so anything later in that visit is not counted: treat totals as low.
+- 2026-12-24 (Part 6, requests): one play is at most 3 Worker requests: `new` or `light`, then `answer` (or `again` after a time-out), then the beacon. A refresh of a lit turn or a tap on "Did it blow up?" adds one each.
+
+## Limits of the brake on new bombs
+6 new bombs a minute for each player token (`src/server/brake.ts`), then 429 `slow-down` and the page says to wait. It is memory inside one Worker instance: nothing stored, no address read. It stops a stuck button or a lazy loop only. A script that sends a new token each time passes; instances and restarts each start fresh; a refused request still counts against the 100,000 a day. A new bomb is under 500 bytes and about 2 rows written, and is deleted after a week. If abused, the next step is a Cloudflare rate-limit rule, set outside the code.
+
+## Every word that leaves the page
+All read as a game when seen cold; the first two groups are checked by `src/launch.test.ts`.
+- Link messages (also copied to the clipboard with the link): "I survived the Pass the Bomb game. Your turn to play!" / "New game: catch the cracker! One silly question, a few seconds." / "I proved I am sensible in this game. Now you try." / "Have a go at our cracker game. Do not let it pop!" / "পাস দ্য বোম গেমে আমি বেঁচে গেছি। এবার তোমার পালা!" / "নতুন গেম: পটকা ধরো! একটা আজব প্রশ্ন, কয়েক সেকেন্ড সময়।" / "এই গেমে আমি বুঝদার প্রমাণিত। এবার তোমার পরীক্ষা।" / "আমাদের পটকার গেমটা খেলে দেখো। হাতে ফাটতে দিয়ো না!"
+- With a picture: "The cracker got me in the Pass the Bomb game!" / "I made it through my turn in the Pass the Bomb game." / "পাস দ্য বোম গেমে পটকা আমার হাতেই ফাটল!" / "পাস দ্য বোম গেমে আমার দানটা উতরে গেলাম।" (plus the site address if set). File `pass-the-bomb-game.jpg`.
+- On a picture: a top banner "PASS THE BOMB · A GAME" / "পাস দ্য বোম · একটা গেম", a foot line "A festival cracker game. Nothing really goes off." / "পটকার গেম। সত্যি সত্যি কিছু ফাটে না।", the headline, brand name, numbers, the border words, and on a bang one of the `QUIPS` (`src/strings.ts`; re-read, all plainly jokes inside the labelled picture).
+- Preview and tab: `social.json`, the preview picture ("A CRACKER GAME", "পাস দ্য বোম গেম"), page title.
+- The address itself contains `/bomb/`; the message beside it says game.
+
+## Lines for the lead to add
+1. Copy the preview: `cp games/bomb/launch/og-bomb.jpg public/og-bomb.jpg` (again after any run of `node scripts/bomb-art.mjs`). `social.json` already points at `/og-bomb.jpg`.
+2. `games/live.json`: add `"bomb"`, for example `["trial", "bomb"]`.
+3. `home/things.ts`: add `import { thing as bomb } from '../games/bomb/thing/thing';` and put `bomb` in `THINGS`.
+4. `home/e2e/home.spec.ts`: `toHaveCount(1)` becomes the number of live games (2 with trial and bomb).
+5. Optional, against a late beacon in `server/e2e/bomb.spec.ts` (it passes today, 3 of 3): count with `r.url().includes('/api/bomb/') && !r.url().endsWith('/tally')`.
+Steps 1 to 4 were tried on a copy: public build, `scripts` tests and home e2e passed.
 
 ## Problems and lessons
 Part 1
@@ -57,4 +81,10 @@ Parts 4 and 5
 - Wait for the slap-in animation before measuring a layout.
 - `node scripts/bomb-shots.mjs <dir>` shoots every state against the in-memory API (preview on 4322 first). Kill the `vite preview` node process itself, not only its `npx` parent.
 
-Not yet checked: a real phone, how the sounds actually sound, the native share sheet, a deployed Worker, a native read of the Bangla (new strings and practice questions are in `docs/questions.md` and `src/strings.ts`).
+Part 6
+- Never rebuild the button row when the picture arrives: it wipes "Copied" and moves the button under a finger (and broke a test). Wake that one button in place.
+- An SVG drawn onto a canvas cannot see CSS variables or page fonts: write the inks into it and set all words with `fillText`.
+- Bowlby One has no Bangla: canvas text in Bangla must ask for Anek 800 itself, or it comes out thin.
+- `vite preview` has no API: tests and `bomb-shots.mjs` stub `sendBeacon`, or it logs 404s.
+
+Not yet checked: saving or sharing a picture on a real phone, a real chat's preview of the link, a real phone, how the sounds actually sound, the native share sheet, a deployed Worker, a native read of the Bangla (new strings and practice questions are in `docs/questions.md` and `src/strings.ts`).

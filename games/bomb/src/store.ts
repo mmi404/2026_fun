@@ -10,7 +10,7 @@ const KEEP = 40;
 
 export type Memory =
   | { s: 'lit' }
-  | { s: 'passed'; next: string }
+  | { s: 'passed'; next: string; hand?: number; took?: number }
   /** a link this phone made for somebody else */
   | { s: 'own' }
   | { s: 'boom'; hands: number; cause: Summary['cause']; mine: boolean; flipped?: boolean; ms?: number };

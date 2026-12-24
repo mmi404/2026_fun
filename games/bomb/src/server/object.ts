@@ -1,9 +1,9 @@
 /** SERVER ONLY. One object holds one bomb: the engine's Bomb, saved whenever a move returns a new
     one. Plain class (fetch and alarm), so nothing here depends on the Workers runtime. */
+import { json as reply } from '../../../../server/http';
 import { answer, create, light, settle, type Bomb, type Deps, type Result } from '../rules/engine';
 import { report } from '../rules/report';
 import { deck } from './deck';
-import { reply } from './http';
 
 export const KEEP_MS = 7 * 24 * 60 * 60 * 1000;
 

@@ -39,6 +39,8 @@ async function phone(browser: Browser, server: Api, size: (typeof SIZES)[number]
   await server.serve(context);
   // the share sheet, recorded instead of shown
   await context.addInitScript(() => {
+    // the counters are tested in launch.spec.ts; the static preview has nowhere to take them
+    navigator.sendBeacon = () => true;
     navigator.share = async (data) => void ((window as unknown as { shared: ShareData }).shared = data!);
   });
   const page = await context.newPage();

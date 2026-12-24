@@ -1,7 +1,11 @@
 /** SERVER ONLY. The bindings in memory, for tests and screenshots: the same handler and object code,
     with storage in a Map and one request at a time per object, as Durable Objects behave. */
+import type { Counts } from '../../../../server/counters';
+import { createRouter } from '../../../../server/router';
+import { bombApi } from '../../server';
 import type { Deps } from '../rules/engine';
-import { handle, type Namespace } from './handler';
+import { createBrake } from './brake';
+import type { Namespace } from './handler';
 import { BombObject, type State } from './object';
 
 export interface Stored {
@@ -39,11 +43,18 @@ export function fakeBombs(deps: Partial<Deps> = {}) {
       },
     }),
   };
+  const counts: Counts = {};
+  const route = createRouter([bombApi(createBrake(deps.now))], () => ({
+    add: async (amounts) => {
+      for (const [name, n] of Object.entries(amounts)) counts[name] = (counts[name] ?? 0) + n;
+    },
+    read: async () => ({ ...counts }),
+  }));
   return {
     stored,
+    counts,
     object,
-    /** A request as the Worker's router would pass it on. */
-    handle: (request: Request): Promise<Response> =>
-      handle(request, new URL(request.url).pathname.replace(/^\/api\/bomb\//, ''), namespace as Namespace),
+    /** A request through the series' router, as the Worker takes it. */
+    handle: (request: Request): Promise<Response> => route(request, { BOMB: namespace as Namespace } as unknown as Env),
   };
 }

@@ -6,8 +6,9 @@
  *   /api/bomb/again  {bomb, turn, player}           where things stand, for someone returning
  * No names and no free text are accepted anywhere: every field has a fixed shape.
  */
+import { ApiError, allow, readBody, sameOrigin } from '../../../../server/http';
 import { isPlayer, token } from '../rules/engine';
-import { readBody, reply, sameOrigin } from './http';
+import type { Brake } from './brake';
 import { secureRandom, type Action, type Input } from './object';
 
 export interface Namespace<Id = unknown> {
@@ -47,14 +48,14 @@ export function parse(body: string, action: Action): Partial<Input> | undefined 
   return record as Partial<Input>;
 }
 
-export async function handle(request: Request, path: string, bombs: Namespace): Promise<Response> {
-  if (!isAction(path)) return reply({ error: 'not-found' }, 404);
-  if (request.method !== 'POST') return reply({ error: 'method' }, 405, { Allow: 'POST' });
-  if (!sameOrigin(request)) return reply({ error: 'origin' }, 403);
-  const body = await readBody(request);
-  if (body === undefined) return reply({ error: 'too-large' }, 413);
-  const input = parse(body, path);
-  if (!input) return reply({ error: 'bad-body' }, 400);
+/** Refusals are thrown; the series' router (server/router.ts) turns them into replies. */
+export async function handle(request: Request, path: string, bombs: Namespace, brake: Brake): Promise<Response> {
+  if (!isAction(path)) throw new ApiError(404, 'not-found');
+  allow(request, 'POST');
+  sameOrigin(request);
+  const input = parse(await readBody(request), path);
+  if (!input) throw new ApiError(400, 'bad-body');
+  if (path === 'new' && !brake(input.player!)) throw new ApiError(429, 'slow-down', { 'Retry-After': '60' });
   const id = path === 'new' ? token(secureRandom) : input.bomb!;
   const stub = bombs.get(bombs.idFromName(id));
   return stub.fetch(`https://bomb/${path}`, { method: 'POST', body: JSON.stringify({ ...input, bomb: id }) });
