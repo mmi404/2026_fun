@@ -11,7 +11,7 @@ const FONTS = [
   ['baloo-da-2', 'Baloo Da 2', 'Bengali and Latin subsets as published by Fontsource.'],
   ['galada', 'Galada', 'Bengali subset as published by Fontsource.'],
   ['shrikhand', 'Shrikhand', 'Latin subset as published by Fontsource.'],
-  ['noto-serif-bengali', 'Noto Serif Bengali', 'Bengali subset as published by Fontsource. A language switch also uses a further trimmed copy (only the word "বাংলা").'],
+  ['noto-serif-bengali', 'Noto Serif Bengali', 'Bengali subset as published by Fontsource. A language switch and one object on the home page use further trimmed copies.'],
   ['old-standard-tt', 'Old Standard TT', 'Latin subset as published by Fontsource.'],
   ['pirata-one', 'Pirata One', 'Latin subset as published by Fontsource.'],
   ['shippori-mincho', 'Shippori Mincho', 'Latin subset as published by Fontsource.'],

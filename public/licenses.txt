@@ -696,7 +696,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 ======================================================================
 
 Noto Serif Bengali
-Bengali subset as published by Fontsource. A language switch also uses a further trimmed copy (only the word "বাংলা").
+Bengali subset as published by Fontsource. A language switch and one object on the home page use further trimmed copies.
 
 Copyright 2025 The Noto Project Authors (https://github.com/notofonts/bengali)
 
