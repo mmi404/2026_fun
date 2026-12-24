@@ -5,8 +5,11 @@ import '@fontsource/shippori-mincho/latin-700.css';
 import './style.css';
 import { createI18n } from '../../../shared/i18n';
 import { createSound } from '../../../shared/sound';
+import { siteAddress, siteUrl } from '../../../shared/site';
+import type { Card } from './card/card';
 import { inkColor, inkCount } from './colour';
-import { type Kept, keepOrder, keepSky, keptOrder, keptSky, playerToken } from './keep';
+import { type Kept, keepOrder, keepSky, keptOrder, keptSky, playerToken, rehearse } from './keep';
+import { download, googleLink, ics, type Reminder } from './remind';
 import { messages } from './messages';
 import { createClock, pretendStart, sampleFromHeaders } from './midnight/clock';
 import { countdownText, midnights, NEW_YEAR, offsetText, travelAt, viewerMidnight } from './midnight/midnight';
@@ -39,14 +42,28 @@ let index = plateFromSearch(location.search);
 let chosenNight: boolean | null = null;
 let night = false;
 
-const pretend = isTestHost() ? pretendStart(location.search) : null;
-// a phone within a few seconds of the server is left alone
-const clock = createClock(pretend === null ? Date.now : () => pretend + performance.now(), 3000);
-const now = () => clock.now();
 const list = midnights();
 /** The viewer's own midnight, and the nearest listed zone, which is all that is ever sent. */
 const ownMidnight = viewerMidnight(Intl.DateTimeFormat().resolvedOptions().timeZone);
 const home = nearestZone((NEW_YEAR - ownMidnight) / 60000);
+
+/** #rehearsal plays a pretend midnight on this device alone: nothing is read, kept or sent. */
+const rehearsal = location.hash === '#rehearsal';
+if (rehearsal) rehearse();
+document.documentElement.classList.toggle('rehearsal', rehearsal);
+$('.mark').hidden = !rehearsal;
+addEventListener('hashchange', () => (location.hash === '#rehearsal') !== rehearsal && location.reload());
+const pretend = isTestHost() ? pretendStart(location.search) : null;
+/** What the pretend clock read when the page started. */
+let began = rehearsal ? midnightOf(home) - 90_000 : pretend;
+// a phone within a few seconds of the server is left alone
+const clock = createClock(began === null ? Date.now : () => began! + performance.now(), 3000);
+const now = () => clock.now();
+/** Whether the clock and the order book are the real ones. */
+const real = began === null;
+const SITE = siteUrl(typeof __SITE_URL__ === 'string' ? __SITE_URL__ : '');
+/** True once the last midnight on earth has struck. */
+const passed = () => now() >= midnightOf(ZONE_IDS.at(-1)!);
 
 let order: Kept | null = keptOrder();
 let view: 'book' | 'slip' | 'yours' = order ? 'yours' : 'book';
@@ -58,6 +75,8 @@ let already = false;
 let chosenZone = home;
 let chosenMessage: MessageId | null = null;
 let sending = false;
+/** The order desk turned the last order away for being full. */
+let busy = false;
 /** How far midnight has gone, 0..1. */
 const travel = () => travelAt(now(), list);
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
@@ -139,12 +158,20 @@ function renderCaption(): void {
     $('.desc').textContent = `${i18n.t(key)} · ${opens}`;
   } else $('.desc').textContent = i18n.t(`${key}Note`);
   const what = $('.what');
-  what.hidden = !own || midnightOf(own.zone) <= now();
-  what.textContent = own ? i18n.t(already ? 'already' : own.number === null ? 'unnumbered' : 'whatNext') : '';
+  const waiting = !!own && midnightOf(own.zone) > now();
+  what.hidden = !waiting && !passed();
+  what.textContent = waiting
+    ? i18n.t(rehearsal ? 'rehearsalNote' : already ? 'already' : own.number !== null ? 'whatNext' : busy ? 'busy' : 'unnumbered')
+    : i18n.t('allPast');
+  $('.remind').hidden = !waiting;
+  if (own && waiting) $<HTMLAnchorElement>('.gcal').href = googleLink(reminder(own));
+  const share = $('.share-card');
+  share.hidden = !own;
+  if (own) share.textContent = i18n.t(waiting ? 'sharePlate' : 'shareSky');
 
   const open = openZone(home, now()) !== null;
   const orderButton = $<HTMLButtonElement>('.order');
-  orderButton.hidden = !!order;
+  orderButton.hidden = !!order || passed();
   orderButton.disabled = !open;
   orderButton.textContent = i18n.t(open ? 'order' : 'closed');
   const ticket = $('.ticket');
@@ -153,9 +180,13 @@ function renderCaption(): void {
   const zone = offered();
   const watch = $('.watch');
   watch.hidden = zone === null;
+  watch.classList.toggle('primary', passed());
   if (zone !== null)
-    watch.textContent =
-      zone === (order?.zone ?? home) ? i18n.t('watchOwn') : fill('watchLast', { place: placeOf(zone, lang) });
+    watch.textContent = passed()
+      ? i18n.t('watchAll')
+      : zone === (order?.zone ?? home)
+        ? i18n.t('watchOwn')
+        : fill('watchLast', { place: placeOf(zone, lang) });
 }
 
 function renderSlip(): void {
@@ -165,7 +196,7 @@ function renderSlip(): void {
   $('.slip-no').textContent = `${i18n.t('stampNo')} ——`;
   $('.slip-name').textContent = i18n.t(key);
   $('.slip-chosen').textContent = chosenMessage ? messages[lang][chosenMessage] : '';
-  const open = openZone(chosenZone, t);
+  const open = slipZone(t);
   const values: Record<string, string> =
     open === null ? {} : { place: placeOf(open, lang), from: placeOf(chosenZone, lang), time: left(open) };
   $('.slip-when').textContent = open === null ? i18n.t('closed') : fill(open === chosenZone ? 'opensAt' : 'opensRolled', values);
@@ -174,6 +205,9 @@ function renderSlip(): void {
   send.disabled = sending || open === null || !chosenMessage;
   send.textContent = i18n.t(sending ? 'sending' : 'place');
 }
+
+/** The midnight an order placed now would open at. A rehearsal's book never shuts early. */
+const slipZone = (at: number) => (rehearsal ? chosenZone : openZone(chosenZone, at));
 
 /** Words of the slip that only change with the language or on opening it. */
 function fillSlip(): void {
@@ -211,15 +245,23 @@ async function placeOrder(): Promise<void> {
   renderSlip();
   const wish = { shell: PLATES[index]!, message, zone: chosenZone, player: playerToken() };
   const sent = Date.now();
-  const answer = await sendOrder(wish);
+  const answer = rehearsal ? null : await sendOrder(wish);
   sending = false;
   if (answer === 'closed') return renderSlip();
-  if (answer && pretend === null) clock.addSample({ sent, received: Date.now(), server: answer.now });
-  if (answer) {
+  if (answer && answer !== 'busy' && real) clock.addSample({ sent, received: Date.now(), server: answer.now });
+  busy = answer === 'busy';
+  if (rehearsal) {
+    // a full minute before the pretend midnight, to try the reminder and the picture
+    order = { shell: wish.shell, message, zone: chosenZone, number: null };
+    began = midnightOf(chosenZone) - 60_000 - performance.now();
+    awaited.delete(chosenZone);
+    planned.delete(chosenZone);
+    asked.delete(chosenZone);
+  } else if (answer && answer !== 'busy') {
     order = { shell: answer.shell, message: answer.message, zone: answer.zone, number: answer.number };
     already = answer.repeat && (answer.shell !== wish.shell || answer.message !== message);
   } else {
-    // no desk: it still opens, unnumbered, at the midnight it would have had
+    // no desk, or a full one: it still opens, unnumbered, at the midnight it would have had
     const zone = openZone(chosenZone, now());
     if (zone === null) return renderSlip();
     order = { shell: wish.shell, message, zone, number: null };
@@ -233,10 +275,10 @@ async function placeOrder(): Promise<void> {
 /** An order the desk never answered is offered once more on a later visit, while there is time. */
 async function renumber(): Promise<void> {
   const held = order;
-  if (!held || held.number !== null || openZone(held.zone, now()) !== held.zone) return;
+  if (rehearsal || !held || held.number !== null || openZone(held.zone, now()) !== held.zone) return;
   await new Promise((resolve) => setTimeout(resolve, Math.random() * 3000));
   const answer = await sendOrder({ shell: held.shell, message: held.message, zone: held.zone, player: playerToken() });
-  if (!answer || answer === 'closed') return;
+  if (!answer || answer === 'closed' || answer === 'busy') return;
   order = { shell: answer.shell, message: answer.message, zone: answer.zone, number: answer.number };
   keepOrder(order);
   fresh = true;
@@ -247,6 +289,7 @@ async function renumber(): Promise<void> {
 const asked = new Map<number, Promise<FrozenSky | null>>();
 const failed = new Set<number>();
 function load(zone: number): Promise<FrozenSky | null> {
+  if (rehearsal) return Promise.resolve(catalogueSky(zone));
   let sky = asked.get(zone);
   if (!sky) {
     const kept = keptSky(zone);
@@ -262,6 +305,12 @@ function load(zone: number): Promise<FrozenSky | null> {
   return sky;
 }
 
+/** A rehearsal's sky: a few plates from the catalogue, and the page says that is what they are. */
+function catalogueSky(zone: number): FrozenSky {
+  const draw = [0, 2, 5, 7, 3].map((shell, i) => [0, shell, (i * 5 + 1) % MESSAGES.length] as [number, number, number]);
+  return { zone, frozen: true, total: draw.length, shells: [], messages: [], draw };
+}
+
 const show = createShow({
   sound,
   lang: () => i18n.lang,
@@ -269,6 +318,8 @@ const show = createShow({
   load,
   order: () => order,
   watchable,
+  rehearsal,
+  onShare: () => void sharePicture(),
   onClose: () => {
     applyNight();
     renderPlate();
@@ -280,6 +331,80 @@ function openShow(zone: number, skip = 0): void {
   sky.clear();
   $<HTMLMetaElement>('meta[name="theme-color"]').content = INDIGO;
   void show.open(zone, skip);
+}
+
+function reminder(kept: Kept): Reminder {
+  return {
+    at: midnightOf(kept.zone),
+    zone: kept.zone,
+    title: `${rehearsal ? `${i18n.t('rehearsal')}: ` : ''}${fill('eventTitle', { place: placeOf(kept.zone, i18n.lang) })}`,
+    note: i18n.t('eventNote'),
+    url: SITE && `${SITE}/firework/`,
+  };
+}
+
+/** The picture of the plate before its midnight, or of the sky after it. */
+async function composeCard(kept: Kept, lang: typeof i18n.lang): Promise<Card> {
+  const place = placeOf(kept.zone, lang);
+  const common = {
+    lang,
+    shell: kept.shell,
+    invite: i18n.t(passedAll() ? 'cardClosed' : 'cardInvite'),
+    address: siteAddress('/firework'),
+    mark: rehearsal ? i18n.t('rehearsal') : '',
+  };
+  const stamp = kept.number === null ? '' : `${i18n.t('stampNo')} ${count(kept.number, lang)}`;
+  const message = messages[lang][kept.message];
+  if (midnightOf(kept.zone) > now())
+    return {
+      ...common,
+      kind: 'plate',
+      heading: i18n.t('cardTitle'),
+      stamp,
+      message,
+      name: i18n.t(kept.shell),
+      opens: fill('cardOpens', { place }),
+      date: i18n.t('cardDate'),
+    };
+  const data = await load(kept.zone);
+  // only a count the order book gave; a rehearsal has none
+  const total = !rehearsal && data?.total ? data.total : 0;
+  const mine = !!total && kept.number !== null;
+  const one = total === 1;
+  return {
+    ...common,
+    kind: 'sky',
+    title: fill('showTitle', { place }),
+    total: total ? fill(mine ? (one ? 'countMineOne' : 'countMine') : one ? 'countOtherOne' : 'countOther', { n: count(total, lang) }) : '',
+    who: kept.number === null ? i18n.t('noLine') : [i18n.t('yourLine'), stamp, place].join(' · '),
+    message,
+    others: rehearsal ? [] : (data?.draw ?? []).filter(([n]) => n !== kept.number).map(([, shell]) => shell),
+    travel: travelAt(midnightOf(kept.zone), list),
+  };
+}
+
+/** No one anywhere can order any more. */
+const passedAll = () => openZone(ZONE_IDS[0]!, now()) === null;
+
+async function sharePicture(): Promise<void> {
+  const kept = order;
+  if (!kept) return;
+  const lang = i18n.lang;
+  const after = midnightOf(kept.zone) <= now();
+  const key = !after ? 'shareText' : passedAll() ? 'shareTextClosed' : 'shareTextAfter';
+  const text = `${fill(key, { place: placeOf(kept.zone, lang) })} ${SITE || location.origin}/firework/`;
+  const words = {
+    label: i18n.t('sheetLabel'),
+    printing: i18n.t('printing'),
+    send: i18n.t('send'),
+    save: i18n.t('save'),
+    close: i18n.t('close'),
+    sendFailed: i18n.t('sendFailed'),
+    cardFailed: i18n.t('cardFailed'),
+    retry: i18n.t('retry'),
+  };
+  const { openSheet } = await import('./card/sheet');
+  openSheet(() => composeCard(kept, lang), text, words);
 }
 
 /** Zones whose midnight this page has seen coming: only those open by themselves. */
@@ -350,7 +475,7 @@ function tick(): void {
 
 /** Asks our own host what time it is, by way of the Date header on the page itself. */
 async function syncClock(): Promise<void> {
-  if (pretend !== null) return;
+  if (!real) return;
   try {
     const sent = Date.now();
     const response = await fetch(location.pathname, { method: 'HEAD', cache: 'no-store' });
@@ -492,6 +617,10 @@ $('.slip-send').addEventListener('click', () => {
   void placeOrder();
 });
 $('.ticket').addEventListener('click', () => goTo(view === 'yours' ? 'book' : 'yours'));
+$('.share-card').addEventListener('click', () => void sharePicture());
+$('.calendar').addEventListener('click', () => {
+  if (order) download('firework-2027.ics', new Blob([ics(reminder(order), Date.now())], { type: 'text/calendar;charset=utf-8' }));
+});
 $('.watch').addEventListener('click', () => {
   sound.unlock();
   const zone = offered();

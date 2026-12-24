@@ -28,6 +28,8 @@ describe('plates', () => {
         expect(strings[lang][key]).toBeTruthy();
         expect(strings[lang][`${key}Note`]).toBeTruthy();
       }
-    for (const value of Object.values(strings.bn)) expect(value.replace(/\{\w+\}/g, '')).not.toMatch(/[A-Za-z]/);
+    // the rehearsal mark is written in both on purpose
+    const { rehearsal: _, ...bangla } = strings.bn;
+    for (const value of Object.values(bangla)) expect(value.replace(/\{\w+\}/g, '')).not.toMatch(/[A-Za-z]/);
   });
 });

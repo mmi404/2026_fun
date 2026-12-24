@@ -27,6 +27,10 @@ export interface ShowOptions {
   /** The midnights that may be watched now, latest last. */
   watchable: () => number[];
   onClose: () => void;
+  /** A pretend night: the shells are from the catalogue and the page says so. */
+  rehearsal?: boolean;
+  /** Offered at the end of the player's own sky. */
+  onShare: () => void;
 }
 
 const list = midnights();
@@ -35,7 +39,7 @@ const placeIndex = new Map(ZONE_IDS.map((id) => [id, list.findIndex((m) => m.zon
 export const placeOf = (zone: number, lang: Lang): string => list[placeIndex.get(zone)!]![lang][0]!;
 
 /** The far bank behind the mortar, and a few strokes of river in front. */
-function drawBank(ctx: CanvasRenderingContext2D, place: ReturnType<typeof plateLayout>): void {
+export function drawBank(ctx: CanvasRenderingContext2D, place: ReturnType<typeof plateLayout>): void {
   const { width: w, height: h } = ctx.canvas;
   const { ground, unit: u } = place;
   drawSetting(ctx, { ...place, cx: -100 * u }, true);
@@ -179,6 +183,7 @@ export function createShow(options: ShowOptions) {
 
   function countLine(): string {
     if (!night) return t('waiting');
+    if (options.rehearsal) return t('rehearsalCount');
     const { data, own } = night;
     const lang = options.lang();
     const mine = !!own && own.number !== null;
@@ -200,6 +205,9 @@ export function createShow(options: ShowOptions) {
     caption();
     $('.show-close').textContent = t('close');
     $('.again').textContent = t('again');
+    const mine = options.order()?.zone === zone;
+    $('.show-share').textContent = t('shareSky');
+    $('.show-share').hidden = !mine;
     $('.another span').textContent = t('another');
     const zones = [...options.watchable()].reverse();
     select.replaceChildren(
@@ -215,7 +223,10 @@ export function createShow(options: ShowOptions) {
       order && order.zone === at
         ? { number: order.number, shell: SHELLS.indexOf(order.shell), message: MESSAGES.indexOf(order.message), own: true }
         : null;
-    const items: Item[] = (data?.draw ?? []).map(([number, shell, message]) => ({ number, shell, message, own: number === own?.number }));
+    const items: Item[] = (data?.draw ?? []).map(([number, shell, message]) =>
+      // a rehearsal's shells have no numbers, because nobody ordered them
+      options.rehearsal ? { number: null, shell, message, own: false } : { number, shell, message, own: number === own?.number },
+    );
     if (own && !items.some((i) => i.own)) {
       // not among those drawn: it takes one place, so the sky still holds at most sixty
       if (items.length >= DRAW_MAX) items.pop();
@@ -337,6 +348,7 @@ export function createShow(options: ShowOptions) {
   }
 
   $('.show-close').addEventListener('click', close);
+  $('.show-share').addEventListener('click', () => options.onShare());
   $('.again').addEventListener('click', () => {
     if (!night) return;
     options.sound.unlock();
@@ -345,7 +357,9 @@ export function createShow(options: ShowOptions) {
     run();
   });
   select.addEventListener('change', () => void open(Number(select.value)));
-  addEventListener('keydown', (e) => e.key === 'Escape' && zone !== null && close());
+  // with the picture open over the sky, Escape shuts the picture only
+  const covered = () => !document.querySelector<HTMLElement>('.sheet')!.hidden;
+  addEventListener('keydown', (e) => e.key === 'Escape' && zone !== null && !covered() && close());
   addEventListener('resize', () => {
     if (!night) return;
     const at = root.getBoundingClientRect();

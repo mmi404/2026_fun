@@ -359,6 +359,41 @@ button:disabled {
   opacity: 0.45;
   cursor: default;
 }
+.actions {
+  flex-wrap: wrap;
+  row-gap: 4px;
+}
+.share-card,
+.watch.primary {
+  min-height: 34px;
+  padding: 2px 14px;
+  border: 1px solid var(--rule);
+  outline: 0.5px solid var(--rule);
+  outline-offset: 2px;
+  font-weight: 700;
+}
+.remind {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+  font-size: 12.5px;
+  margin-top: 2px;
+}
+.calendar {
+  min-height: 34px;
+  text-decoration: underline;
+  text-underline-offset: 5px;
+}
+/* the second choice, quieter */
+.gcal {
+  color: inherit;
+  font-size: 11px;
+  line-height: 34px;
+  text-decoration: underline;
+  text-decoration-color: var(--faint);
+  text-underline-offset: 5px;
+}
 .ticket,
 .watch,
 .slip-back {
@@ -368,6 +403,10 @@ button:disabled {
   text-underline-offset: 5px;
 }
 .actions [hidden],
+.remind[hidden],
+.mark[hidden],
+.sheet[hidden],
+.sheet [hidden],
 .what[hidden],
 .plate[hidden],
 .turn[hidden],
@@ -676,6 +715,112 @@ html.showing .book {
   width: 11em;
 }
 
+.show-share {
+  min-height: 34px;
+  padding: 2px 14px;
+  border: 1px solid var(--rule);
+  white-space: nowrap;
+  font-weight: 700;
+}
+/* three things in a row would not fit a small phone */
+.show-end {
+  flex-wrap: wrap;
+  row-gap: 4px;
+}
+
+/* the picture before it is sent */
+.sheet {
+  position: fixed;
+  inset: 0;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 14px 14px max(12px, env(safe-area-inset-bottom));
+  background: var(--ground);
+  color: var(--ink);
+}
+.sheet:focus {
+  outline: none;
+}
+.sheet-state {
+  text-align: center;
+  font-size: 13px;
+  text-wrap: balance;
+}
+.sheet-state:empty {
+  display: none;
+}
+.sheet img {
+  flex: 0 1 auto;
+  min-height: 0;
+  max-width: 100%;
+  aspect-ratio: 9 / 16;
+  object-fit: contain;
+  box-shadow: 0 0 0 0.5px var(--rule), 0 6px 18px rgb(0 0 0 / 0.3);
+}
+.sheet-actions {
+  flex: none;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 18px;
+  font-size: 13.5px;
+}
+.sheet-actions > * {
+  min-height: 40px;
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-color: var(--faint);
+  text-underline-offset: 5px;
+  line-height: 40px;
+}
+.sheet-send,
+.sheet-save.primary {
+  padding: 0 20px;
+  border: 1px solid var(--rule);
+  outline: 0.5px solid var(--rule);
+  outline-offset: 2px;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+/* a rehearsal says so on every screen */
+.mark {
+  position: fixed;
+  z-index: 4;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 20px;
+  font-size: 11.5px;
+  font-weight: 700;
+  line-height: 20px;
+  text-align: center;
+  letter-spacing: 0.08em;
+  background: var(--vermilion);
+  color: var(--paper);
+  pointer-events: none;
+}
+.rehearsal .book {
+  padding-top: 22px;
+}
+.rehearsal .show-bar {
+  top: 22px;
+}
+.rehearsal .show-title {
+  top: 64px;
+}
+.rehearsal .show-count {
+  top: 92px;
+}
+.rehearsal .sheet {
+  padding-top: 30px;
+}
+
 .stress {
   position: fixed;
   inset: 0;
@@ -738,12 +883,20 @@ html.showing .book {
     margin-top: 4px;
     font-size: 11.5px;
   }
-  .order {
+  .order,
+  .share-card,
+  .watch.primary,
+  .ticket,
+  .watch,
+  .calendar {
     min-height: 30px;
   }
-  .ticket,
-  .watch {
-    min-height: 30px;
+  .gcal {
+    line-height: 30px;
+  }
+  .remind {
+    font-size: 11.5px;
+    margin-top: 0;
   }
   .name.said {
     font-size: 16px;
