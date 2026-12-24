@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#EADFC6" />
+    <link rel="icon" href="data:," />
+    <title>One Global Firework</title>
+  </head>
+  <body>
+    <main class="book">
+      <header class="bar">
+        <div class="lang" role="group" data-label="langLabel">
+          <button type="button" data-lang="en" lang="en">EN</button>
+          <span aria-hidden="true">·</span>
+          <button type="button" data-lang="bn" lang="bn">বাংলা</button>
+        </div>
+        <button type="button" class="theme" data-t="byNight"></button>
+        <button type="button" class="mute" aria-pressed="false" data-label="mute">
+          <svg viewBox="0 0 28 24" aria-hidden="true">
+            <path class="horn" d="M3 9h5l7-6v18l-7-6H3z" />
+            <path class="waves" d="M18.5 8.5c2 2 2 5 0 7M21.5 5.5c4 4 4 9 0 13" />
+            <path class="cross" d="M18 9l7 6M25 9l-7 6" />
+          </svg>
+        </button>
+      </header>
+
+      <article class="plate">
+        <header class="plate-head">
+          <h1 data-t="title"></h1>
+          <p class="number"></p>
+        </header>
+        <div class="picture" role="img">
+          <canvas class="print"></canvas>
+          <canvas class="sky"></canvas>
+          <p class="inks"></p>
+        </div>
+        <div class="caption" aria-live="polite">
+          <h2 class="name"></h2>
+          <p class="desc"></p>
+        </div>
+      </article>
+
+      <nav class="turn" data-label="platesLabel">
+        <button type="button" class="prev" data-label="prev">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4L7 12l8 8" /></svg>
+        </button>
+        <ol class="ticks"></ol>
+        <button type="button" class="next" data-label="next">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4l8 8-8 8" /></svg>
+        </button>
+      </nav>
+
+      <section class="world" data-label="worldLabel">
+        <p class="head"></p>
+        <svg class="line" aria-hidden="true"></svg>
+        <p class="next-up"></p>
+        <p class="tally"><span class="mine"></span> <span aria-hidden="true">·</span> <span class="share"></span></p>
+      </section>
+
+      <p class="credit" data-t="credit"></p>
+    </main>
+    <script type="module" src="/games/firework/src/main.ts"></script>
+  </body>
+</html>
