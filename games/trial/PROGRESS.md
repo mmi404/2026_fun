@@ -1,6 +1,6 @@
 # Progress
 
-**Now:** Part 5, sue a friend. **Next:** Part 6, launch.
+**Now:** Part 6, launch.
 
 | Part | Status | Commit | Notes |
 |---|---|---|---|
@@ -8,13 +8,19 @@
 | 2 | done | see git log "trial: part 2" | 88 verdicts per language in `docs/verdicts.md`; 381 unit tests; about 25.5 KB gzipped |
 | 3 | done | see git log "trial: part 3" | full hearing in both languages; 38 browser tests; first load EN 246 KB, BN 282 KB |
 | 4 | done | see git log "trial: part 4" | 1080x1920 card, native share and save; 46 browser tests; card code and 224 KB drawing load only after a confession |
-| 5 | not started | | |
+| 5 | done | see git log "trial: part 5" | suing, summons, objection, counter-suit; full links about 300 characters; 431 unit and 62 browser tests |
 | 6 | not started | | |
 
 ## Decisions
 - 2026-12-24: visual direction and parts fixed after design research (see DESIGN.md).
 - 2026-12-24 (Part 4): on the card the confession is in dusty blue (the accused's colour), the little accused sits in the bottom strip that story apps cover, and on phones too short for the three notes the verdict screen scrolls instead of shrinking the judge further. No palette or fonts changed.
 - 2026-12-24 (Part 3): at the hearing and verdict the artist moves closer (the foot of the bench is off the board) so the judge stays large above the words. No colours or fonts changed.
+
+- 2026-12-24 (Part 5): the verdict screen has two main notes side by side (share, sue); the summons adds a white-pastel paper slip and the judge's margin note "yes. YOU.". No colours or fonts changed.
+
+## Link format (Part 5, `src/sue/link.ts`)
+`/trial/#s=<base64url>z`. Bytes: version (1), lang, counter-suit depth, category index, verdict number, friend (1-byte length), sender (1-byte length, may be empty), charge (2-byte length), 24-bit FNV-1a checksum. Text: ASCII and the Bangla block take one byte each. The trailing `z` keeps chat apps from dropping a final `-` or `_`. A full 140-character case is about 305 characters with the address, English or Bangla.
+After release: never reorder `CATEGORIES`; a new layout needs a new version number and the old reader kept.
 
 ## Problems and lessons
 Part 1
@@ -61,3 +67,13 @@ Part 4
 - Fixed on the way: with reduced motion the courtroom whispers stayed visible behind GUILTY.
 - Not yet checked: a real iPhone and Android share sheet, in-app browsers (Facebook, Messenger: downloads may be blocked there), emoji look on real phones.
 - Review of Part 4: accepted. Part 6 must set `SITE_ADDRESS` in `shared/site.ts` once the live address is known, and test sharing on a real iPhone and Android phone, including inside Messenger and Facebook.
+
+Part 5
+- Only `location.hash.startsWith('#s=')` is in the first load; `src/sue/` (markup, styles, strings) is added to the sheet on demand. Its verdict-screen and opening notes are in `index.html` and `strings.ts`.
+- History: `{sue:'file'}` and `{sue:'sent'}` are the suing screens, `{sue:'trial'}` a received case being heard, `verdict:true` marks an entry to redraw as a verdict. A fragment opened in a running tab arrives as `popstate`.
+- The harm detector is tuned for first-person confessions; `sue/serious.ts` also asks it with "he" and "I", and `harm.ts` gained second-person Bangla hitting verbs. It remains a word list.
+- A link's language is used only when the player has never chosen one (`i18n.follow`, nothing saved).
+- Not yet checked: real WhatsApp and Messenger (link kept whole, share sheet, in-app browser clipboard), a real phone keyboard on the suing screen, a native read of the new Bangla in `sue/strings.ts`.
+- To do in Part 6: the chat preview of a shared link cannot name the friend (the fragment never reaches the server), so it needs one good generic preview image.
+- Review of Part 5: accepted. Bangla first-load headroom is down to 8 KB on the summons, so Part 6 must add nothing to first load.
+- Second pass on Part 5: the lead blocked threats, sexual harassment and leak threats in summonses (`isThreat` in `src/sue/serious.ts`); a confession may exaggerate, but a link reaches a real person, so it is stricter.

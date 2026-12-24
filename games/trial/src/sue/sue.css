@@ -1,0 +1,405 @@
+/* The suing screens, in the same hand as the rest. Palette from DESIGN.md. */
+.sent,
+.summons,
+.objection {
+  display: none;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+[data-screen='suing'] .suing,
+[data-screen='sent'] .sent,
+[data-screen='summons'] .summons,
+[data-screen='objection'] .objection {
+  display: flex;
+}
+.sheet:is([data-screen='suing'], [data-screen='sent'], [data-screen='summons']) {
+  height: auto;
+  min-height: var(--app-h, 100dvh);
+}
+:is([data-screen='suing'], [data-screen='sent'], [data-screen='summons']) .court {
+  min-height: 112px;
+}
+:is(.suing, .sent, .summons, .objection) h2 {
+  font-family: var(--verdict);
+  font-weight: 400;
+  line-height: 1.1;
+}
+/* Fredericka's hatching reads grey when small: trace it once in ink */
+:root[lang='en'] :is(.summons .sued, .slip-sued) {
+  -webkit-text-stroke: 0.7px var(--ink);
+}
+:root[lang='bn'] :is(.suing, .sent, .summons, .objection) h2 {
+  font-weight: 700;
+}
+
+/* the form */
+.suing h2 {
+  align-self: center;
+  font-size: 30px;
+  white-space: nowrap;
+  rotate: -1deg;
+}
+.parties {
+  display: flex;
+  align-items: flex-end;
+  gap: 14px;
+  margin-top: 4px;
+}
+.parties label {
+  flex: 1;
+  min-width: 0;
+}
+.witness .parties label {
+  font-size: var(--note-size);
+}
+.witness.suing .parties span {
+  display: block;
+  text-wrap: balance;
+}
+.witness.suing .parties label:last-child span {
+  font-size: 0.82em;
+}
+.parties input {
+  display: block;
+  width: 100%;
+  height: 40px;
+  border: 0;
+  border-radius: 0;
+  border-bottom: 3px solid var(--white);
+  box-shadow: 0 1px 0 rgb(42 37 34 / 0.55);
+  background: none;
+  outline: 0;
+  color: var(--ink);
+  caret-color: var(--oxblood);
+  font-family: var(--hand);
+  font-size: 27px;
+}
+:root[lang='bn'] .parties input {
+  font-size: 20px;
+}
+.parties input:focus-visible {
+  border-bottom-color: var(--oxblood);
+}
+.suing > label {
+  margin-top: 8px;
+}
+.witness.suing textarea {
+  height: calc(var(--row) * 2);
+}
+.suing .paper {
+  min-height: 14px;
+  line-height: 14px;
+}
+.suing .examples {
+  font-size: 22px;
+}
+:root[lang='bn'] .suing .examples {
+  font-size: 16px;
+}
+.file {
+  align-self: center;
+}
+
+/* the keyboard is up: names, charge and the filing note */
+.compact[data-screen='suing'] :is(.court, .lang, .mute, .examples, .suing h2) {
+  display: none;
+}
+.compact[data-screen='suing'] .suing {
+  padding-top: 8px;
+}
+
+/* the summons to send: a slip torn off the artist's pad */
+.sent h2 {
+  font-size: 30px;
+  margin-bottom: 8px;
+}
+.slip {
+  align-self: stretch;
+  margin: 0 10px 8px;
+  padding: 16px 16px 14px;
+  background: var(--white) var(--grain);
+  rotate: -1.6deg;
+  filter: drop-shadow(3px 5px 3px rgb(42 37 34 / 0.3));
+  clip-path: polygon(0 4%, 8% 1%, 19% 3%, 33% 0, 48% 3%, 61% 1%, 74% 3%, 88% 0, 100% 2%, 99% 98%, 87% 100%, 72% 97%, 58% 100%, 41% 98%, 27% 100%, 13% 97%, 1% 99%);
+}
+.to,
+.slip-by {
+  font-family: var(--hand);
+  font-size: var(--note-size);
+  line-height: 1.15;
+}
+.to {
+  font-size: calc(var(--note-size) + 8px);
+  color: var(--oxblood);
+}
+.slip-sued {
+  font-family: var(--verdict);
+  font-size: 24px;
+  line-height: 1.2;
+}
+:root[lang='bn'] .slip-sued {
+  font-weight: 700;
+}
+.slip-charge {
+  margin: 6px 0 4px;
+  font-family: var(--hand);
+  font-size: var(--note-size);
+  line-height: 1.1;
+  color: var(--blue);
+}
+:root[lang='bn'] .slip-charge {
+  line-height: 1.35;
+}
+.slip-by {
+  text-align: right;
+}
+.sent .change {
+  margin-top: -4px;
+}
+.status:empty {
+  min-height: 8px;
+}
+.status {
+  min-height: 22px;
+  font-size: 15px;
+  line-height: 1.45;
+}
+.link {
+  width: 100%;
+  resize: none;
+  border: 0;
+  border-bottom: 3px solid var(--white);
+  border-radius: 0;
+  background: none;
+  color: var(--blue);
+  font: 13px/1.4 var(--read);
+  word-break: break-all;
+}
+
+/* the summons as the friend meets it: he leans in and glares, and the name hits like a stamp */
+[data-screen='summons'] .judge,
+[data-screen='objection'] .judge {
+  transform: translateY(2.5%) scale(1.09);
+}
+:is([data-screen='summons'], [data-screen='objection']) .l-lids {
+  opacity: 1;
+}
+[data-screen='summons'] .brow-left {
+  transform: translate(0.6%, 1.2%) rotate(5deg);
+}
+[data-screen='summons'] .brow-right {
+  transform: translateY(1%) rotate(-3deg);
+}
+[data-screen='summons'] .judge {
+  animation: loom 0.9s cubic-bezier(0.3, 0, 0.2, 1);
+}
+@keyframes loom {
+  from { transform: none; }
+}
+.summons {
+  padding-bottom: 2px;
+}
+.round {
+  font-family: var(--hand);
+  font-size: var(--note-size);
+  line-height: 1;
+  rotate: -3deg;
+}
+.summons h2 {
+  align-self: stretch;
+  position: relative;
+}
+.summons .name {
+  display: block;
+  overflow: hidden;
+  padding: 4px 4px 0;
+  font-size: 68px;
+  line-height: 1.05;
+  color: var(--oxblood);
+  -webkit-text-stroke: 1px var(--oxblood);
+  text-shadow: 3px 3px 0 var(--white), -2px -1px 0 var(--white);
+  rotate: -3deg;
+  animation: slam 0.35s 0.15s cubic-bezier(0.3, 1.4, 0.5, 1) both;
+}
+:root[lang='bn'] .summons .name {
+  line-height: 1.25;
+}
+.summons .sued {
+  display: block;
+  font-size: clamp(27px, 8.6vw, 33px);
+  animation: fade 0.3s 0.45s both;
+}
+:root[lang='bn'] .summons .sued {
+  font-size: clamp(23px, 7.4vw, 29px);
+  line-height: 1.3;
+}
+.slip.deed {
+  margin: 8px 4px 2px;
+  padding: 10px 12px 8px;
+  rotate: -1.2deg;
+  font-family: var(--hand);
+  font-size: calc(var(--note-size) + 2px);
+  line-height: 1.08;
+  color: var(--blue);
+}
+:root[lang='bn'] .slip.deed {
+  font-size: 21px;
+  line-height: 1.4;
+}
+.deed-label {
+  color: var(--ink);
+}
+.by {
+  margin-top: 2px;
+  text-align: right;
+  font-size: var(--note-size);
+  line-height: 1.1;
+  color: var(--ink);
+}
+.summons .plead {
+  margin-top: 8px;
+  padding: 0 62px 8px 14px;
+  font-size: 44px;
+}
+:root[lang='bn'] .summons .plead {
+  font-size: 30px;
+}
+.plead .underline {
+  width: calc(100% - 56px);
+}
+.plead .arrow {
+  right: 2px;
+  top: 14px;
+  width: 52px;
+  height: 28px;
+  animation: nudge 1.6s 1.4s ease-in-out infinite;
+}
+@keyframes nudge {
+  50% { translate: 7px 0; }
+}
+/* what the finger means */
+.yes-you {
+  display: none;
+  position: absolute;
+  z-index: 1;
+  left: 38%;
+  bottom: 9%;
+  padding: 4px 18px 8px;
+  background: radial-gradient(closest-side, var(--white) 72%, rgb(247 241 228 / 0));
+  font-family: var(--hand);
+  font-size: calc(var(--note-size) + 6px);
+  line-height: 1.1;
+  white-space: nowrap;
+  rotate: -7deg;
+  pointer-events: none;
+  animation: slam 0.3s 1s cubic-bezier(0.3, 1.4, 0.5, 1) both;
+}
+[data-screen='summons'] .yes-you {
+  display: block;
+}
+:is(.sent, .suing, .summons) p,
+.retort {
+  text-wrap: balance;
+}
+.others {
+  display: flex;
+  justify-content: space-between;
+  align-self: stretch;
+  padding: 0 14px;
+}
+.others .quiet {
+  min-height: 46px;
+  font-size: 29px;
+  color: var(--blue);
+  text-decoration: underline wavy 1px;
+  text-underline-offset: 6px;
+}
+:root[lang='bn'] .others .quiet {
+  font-size: 21px;
+}
+.joke {
+  margin-top: 8px;
+  font-size: 13.5px;
+  line-height: 1.45;
+  max-width: 36ch;
+}
+
+/* overruled before you finish */
+.objection {
+  justify-content: flex-start;
+  min-height: 40%;
+  cursor: pointer;
+}
+.objection h2 {
+  font-size: clamp(50px, 16vw, 68px);
+  color: var(--oxblood);
+  -webkit-text-stroke: 1px var(--oxblood);
+  text-shadow: 3px 3px 0 var(--white), -2px -1px 0 var(--white);
+  rotate: -5deg;
+  animation: slam 0.35s cubic-bezier(0.3, 1.4, 0.5, 1) both;
+}
+.retort {
+  max-width: 18ch;
+  margin-top: 14px;
+  font-family: var(--hand);
+  font-size: calc(var(--note-size) + 9px);
+  line-height: 1.1;
+  animation: fade 0.3s 0.4s both;
+}
+:root[lang='bn'] .retort {
+  line-height: 1.4;
+}
+
+@media (max-height: 620px) {
+  .summons .name {
+    max-height: 1.6em;
+  }
+  .summons .plead {
+    margin-top: 4px;
+    min-height: 46px;
+    font-size: 36px;
+  }
+  .slip.deed {
+    margin-top: 4px;
+    padding-block: 6px 4px;
+  }
+}
+
+/* a link that arrived damaged: rain on the pad */
+[data-screen='start'].soaked .court::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='90' height='120' viewBox='0 0 90 120' fill='none' stroke='%232F4C6B' stroke-width='2.2' stroke-linecap='round'%3E%3Cpath d='M22 8l-7 20M68 34l-6 17M40 70l-8 22M80 92l-5 14' opacity='.65'/%3E%3C/svg%3E");
+  pointer-events: none;
+  animation: rain 0.7s linear infinite;
+}
+@keyframes rain {
+  to { background-position: -40px 120px; }
+}
+
+@media (max-height: 460px) {
+  [data-screen='summons'] .yes-you {
+    display: none;
+  }
+}
+
+@media (max-width: 340px) {
+  .suing .example {
+    margin-left: 0;
+    align-self: flex-start;
+    font-size: 0.95em;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-screen='start'].soaked .court::after {
+    animation: none !important;
+  }
+  :is(.sent, .summons, .objection, .suing) {
+    animation: fade 0.3s !important;
+  }
+}

@@ -1,5 +1,6 @@
 /** The state of one hearing, kept apart from the page so it can be tested. */
-export type Screen = 'start' | 'confess' | 'hearing' | 'verdict' | 'serious';
+/** 'wait' holds the board while a linked summons loads; the last four belong to sue/. */
+export type Screen = 'start' | 'confess' | 'hearing' | 'verdict' | 'serious' | 'wait' | 'suing' | 'sent' | 'summons' | 'objection';
 
 export type Step = 'open' | 'submit' | 'finish' | 'again' | 'back';
 

@@ -1,0 +1,210 @@
+:root {
+  --cream: #f4eedd;
+  --black: #111010;
+  --silver: #a9a9a4;
+  --faded: #5a544b;
+  --cloth: #34302c;
+  --latin: 'Old Standard TT', 'Tiro Bangla', serif;
+  --bangla: 'Tiro Bangla', 'Old Standard TT', serif;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+html { background: var(--cloth); }
+
+body {
+  font-family: var(--latin);
+  color: var(--black);
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+}
+:lang(bn) body, body:lang(bn) { font-family: var(--bangla); }
+
+/* dark woven cloth, lit from the top left */
+.ground {
+  min-height: 100vh;
+  min-height: 100dvh;
+  height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: max(2px, env(safe-area-inset-top)) 12px max(2px, env(safe-area-inset-bottom));
+  background:
+    radial-gradient(120% 90% at 20% 0%, #ffffff12, #0000 55%, #00000055),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .9 0 0 0 -.3'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E"),
+    repeating-linear-gradient(0deg, #ffffff08 0 1px, #0000 1px 3px),
+    repeating-linear-gradient(90deg, #00000030 0 1px, #0000 1px 3px),
+    var(--cloth);
+}
+
+.lang {
+  align-self: flex-end;
+  display: flex;
+  align-items: center;
+  color: var(--cream);
+}
+.lang button {
+  font: 400 14px/1 var(--latin);
+  letter-spacing: 0.12em;
+  color: inherit;
+  background: none;
+  border: 0;
+  min-width: 44px;
+  min-height: 44px;
+  opacity: 0.65;
+  cursor: pointer;
+}
+.lang button[lang='bn'] { font-family: var(--bangla); font-size: 15px; letter-spacing: 0; }
+.lang button[aria-pressed='true'] { opacity: 1; text-decoration: underline; text-underline-offset: 6px; text-decoration-thickness: 1px; }
+.lang span { width: 1px; height: 14px; background: var(--silver); opacity: 0.6; }
+
+.mat {
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+  max-width: 372px;
+  container-type: inline-size;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+/* The black edge. --w runs from 1 (the day of the death) to 0 (mourning over). */
+.card {
+  --w: 1;
+  --s: 1;
+  height: 100%;
+  max-height: 172cqw;
+  display: flex;
+  padding: calc(4px + var(--w) * 8.500cqw);
+  background: var(--black);
+  border-radius: 2px;
+  box-shadow:
+    inset 0 1px 0 #ffffff1c,
+    0 1px 1px #000a,
+    3px 7px 10px #0007,
+    10px 22px 34px #0006;
+}
+
+.paper {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  padding: 7px;
+  background:
+    linear-gradient(150deg, #fffaf060, #0000 40%, #7a66401c),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.55 .9' numOctaves='3' seed='5' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .42 0 0 0 0 .34 0 0 0 0 .2 .55 0 0 0 -.19'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23n)'/%3E%3C/svg%3E"),
+    var(--cream);
+}
+
+/* thin double silver rules */
+.rules {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding: 3cqw 3.500cqw 3.500cqw;
+  border: 1px solid var(--silver);
+  outline: 1px solid var(--silver);
+  outline-offset: 2.500px;
+  margin: 3px;
+  overflow-wrap: anywhere;
+}
+.rules > * { flex: none; max-width: 100%; }
+
+.rules > .emboss { flex: 1 1 0; min-height: 0; width: 100%; }
+.emboss svg { display: block; width: 100%; height: 100%; }
+
+.opening {
+  font-family: 'Pirata One', serif;
+  font-size: calc(min(21px, 6.300cqw) * var(--s));
+  line-height: 1.15;
+  margin-top: 4px;
+  text-wrap: balance;
+}
+:lang(bn) .opening { font-family: var(--bangla); font-size: calc(min(20px, 6cqw) * var(--s)); line-height: 1.5; }
+
+.name {
+  font-weight: 400;
+  font-size: calc(min(25px, 7.200cqw) * var(--s));
+  line-height: 1.18;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  margin-top: calc(7px * var(--s));
+  text-wrap: balance;
+}
+[data-name='middling'] .name { font-size: calc(min(20px, 5.800cqw) * var(--s)); }
+[data-name='long'] .name { font-size: calc(min(16px, 4.800cqw) * var(--s)); letter-spacing: 0.04em; }
+
+.dates {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0 18px;
+  margin-top: calc(6px * var(--s));
+  padding: calc(5px * var(--s)) 0;
+  border-block: 1px solid var(--silver);
+  width: 100%;
+}
+.dates div { display: flex; flex-direction: column; }
+.dates dt, .label {
+  font-size: calc(10px * var(--s));
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--faded);
+}
+.dates dd { font-size: calc(min(13px, 3.900cqw) * var(--s)); line-height: 1.35; white-space: nowrap; }
+
+.cause, .survived { font-size: calc(min(13.500px, 4cqw) * var(--s)); line-height: 1.35; text-wrap: balance; }
+.cause { margin-top: calc(7px * var(--s)); }
+.label { display: block; line-height: 1.6; }
+
+.epitaph {
+  font-style: italic;
+  font-size: calc(min(16px, 4.700cqw) * var(--s));
+  line-height: 1.32;
+  margin-top: calc(8px * var(--s));
+  text-wrap: balance;
+}
+.survived { margin-top: calc(7px * var(--s)); }
+
+/* Bangla hangs from its headline: no tracking, a little more room, no slant. */
+:lang(bn) .name, :lang(bn) .dates dt, :lang(bn) .label, :lang(bn) .arrange { letter-spacing: 0; }
+:lang(bn) .name { line-height: 1.45; }
+:lang(bn) .dates dt, :lang(bn) .label { font-size: calc(11px * var(--s)); }
+:lang(bn) .dates dd, :lang(bn) .cause, :lang(bn) .survived { line-height: 1.5; }
+:lang(bn) .epitaph { font-style: normal; line-height: 1.55; }
+:lang(bn) .cause, :lang(bn) .epitaph, :lang(bn) .survived { margin-top: calc(4px * var(--s)); }
+
+.foot { width: 100%; text-align: center; padding: 6px 0 4px; }
+.arrange {
+  font: 400 14px/1.4 var(--latin);
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--cream);
+  background: none;
+  border: 0;
+  text-decoration: underline;
+  text-decoration-color: var(--silver);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 8px;
+  min-height: 44px;
+  padding: 0 6px;
+  cursor: pointer;
+}
+:lang(bn) .arrange { font-family: var(--bangla); font-size: 16px; }
+
+button:focus-visible { outline: 1px solid var(--cream); outline-offset: 2px; }
+
+/* The plain page: for kind words only. No cloth, no black, no card. */
+[hidden] { display: none !important; }
+.ground[data-view='note'] { background: #fbf7ef; color: #2b2622; }
+[data-view='note'] .lang { color: #2b2622; }
+[data-view='note'] .lang button:focus-visible { outline-color: #2b2622; }
+[data-view='note'] .card { display: none; }
+.note { width: 100%; max-width: 30em; margin: 0 auto; padding: 0 12px; }
+.note-text { font-size: 19px; line-height: 1.6; }
+:lang(bn) .note-text { font-size: 19px; line-height: 1.8; }

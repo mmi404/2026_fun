@@ -6,7 +6,7 @@ import { button, collectErrors, open, toVerdict, words } from './helpers';
 
 const notes = {
   en: { share: 'Share the verdict', save: 'Save the picture', sentence: 'Sentence', guilty: 'GUILTY', caseNo: 'Case No.', invite: 'What did you do in 2026?' },
-  bn: { share: 'রায়টা শেয়ার করুন', save: 'ছবিটা রেখে দিন', sentence: 'সাজা', guilty: 'দোষী', caseNo: 'মামলা নং', invite: '২০২৬ সালে আপনি কী করেছেন?' },
+  bn: { share: 'রায়টা শেয়ার করুন', save: 'ছবিটা সেভ করুন', sentence: 'সাজা', guilty: 'দোষী', caseNo: 'মামলা নং', invite: '২০২৬ সালে আপনি কী করেছেন?' },
 } as const;
 
 type Mode = 'works' | 'cancel' | 'breaks' | 'missing';
@@ -144,8 +144,9 @@ test('every verdict, with any confession, is laid out whole inside the safe area
     return Object.values(BANK).flatMap((list) =>
       list.flatMap((verdict) => {
         const [chargeTitle, remark, sentence] = verdict[lang];
-        return confessions.map((confession) => ({
+        return [...confessions, confessions[0]!, confessions[1]!].map((confession, i) => ({
           lang,
+          ...(i >= confessions.length && { suedBy: lang === 'en' ? 'sued by a concerned friend' : 'একজন চিন্তিত বন্ধু মামলা করেছে' }),
           guilty: n.guilty,
           confession,
           sentenceLabel: n.sentence,
@@ -159,7 +160,7 @@ test('every verdict, with any confession, is laid out whole inside the safe area
       }),
     );
   });
-  expect(cases.length).toBe(88 * 2 * 4);
+  expect(cases.length).toBe(88 * 2 * 6);
 
   const bad = await page.evaluate(
     async ([code, all]) => {
@@ -174,7 +175,7 @@ test('every verdict, with any confession, is laid out whole inside the safe area
       for (const content of all) {
         const blocks: Box[] = layoutCard(content, measure);
         const fault = (why: string) => faults.length < 12 && faults.push(`${content.lang} ${content.chargeTitle} / ${content.confession.slice(0, 12)}: ${why}`);
-        const wanted: Record<string, string> = { ...content, confession: `“${content.confession}”`, label: content.sentenceLabel, charge: `${content.chargeTitle} · ${content.caseNumber}` };
+        const wanted: Record<string, string> = { ...content, confession: `${'suedBy' in content ? `${content.suedBy}: ` : ''}“${content.confession}”`, label: content.sentenceLabel, charge: `${content.chargeTitle} · ${content.caseNumber}` };
         for (const role of ['guilty', 'confession', 'sentence', 'charge', 'invite', 'address']) {
           if (!blocks.some((b) => b.role === role)) fault(`no ${role}`);
         }

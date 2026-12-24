@@ -707,23 +707,55 @@ button {
   align-items: center;
   column-gap: 26px;
 }
-/* sharing first, then saving, and going again last and smallest */
+/* two main notes side by side, sharing and suing; saving and going again stay quiet below */
 .share-slot {
   display: contents;
 }
-.share {
-  flex-basis: 100%;
-  min-height: 48px;
+.actions {
+  column-gap: 14px;
+}
+.share,
+.actions .sue {
+  order: 1;
+  flex: 1 1 40%;
+  min-width: 0;
+  min-height: 50px;
   margin-top: 0;
-  padding-bottom: 6px;
-  font-size: 34px;
+  padding: 0 2px 9px;
+  font-size: 27px;
+  line-height: 1;
 }
-:root[lang='bn'] .share {
-  font-size: 25px;
+.share,
+.cannot-share .save {
+  flex-basis: 52%;
 }
-.share .underline {
-  left: 18%;
-  width: 64%;
+.actions .sue {
+  order: 2;
+  flex-basis: 38%;
+  rotate: 1.5deg;
+}
+:root[lang='bn'] :is(.share, .cannot-share .save) {
+  flex-basis: 42%;
+}
+:root[lang='bn'] .actions .sue {
+  flex-basis: 51%;
+}
+.save,
+.again {
+  order: 3;
+}
+.save {
+  margin-right: 12px;
+}
+:root[lang='bn'] :is(.share, .actions .sue) {
+  font-size: 21px;
+  line-height: 1.2;
+}
+.or-sue {
+  align-self: center;
+  color: var(--ink);
+  text-decoration: underline wavy 1px;
+  text-underline-offset: 5px;
 }
 .quiet {
   min-height: 40px;
@@ -748,7 +780,8 @@ button {
   font-size: 16px;
 }
 .share,
-.save {
+.save,
+[data-screen='hearing'] .actions .sue {
   visibility: hidden;
 }
 [data-screen='verdict'].pictured :is(.share, .save) {
@@ -760,13 +793,17 @@ button {
   display: none;
 }
 .cannot-share .save {
-  flex-basis: 100%;
-  min-height: 48px;
+  order: 1;
+  flex: 1 1 52%;
+  min-height: 50px;
+  margin: 0;
   color: var(--blue);
-  font-size: 32px;
+  font-size: 28px;
+  text-decoration: underline wavy 1px;
+  text-underline-offset: 5px;
 }
 :root[lang='bn'] .cannot-share .save {
-  font-size: 24px;
+  font-size: 21px;
 }
 /* a small phone scrolls to the notes under the verdict rather than losing the judge */
 .sheet:is([data-screen='hearing'], [data-screen='verdict']) {
@@ -869,9 +906,10 @@ button {
     -webkit-line-clamp: 1;
     margin-top: 2px;
   }
-  .share {
+  .share,
+  .actions .sue {
     min-height: 44px;
-    font-size: 30px;
+    font-size: 26px;
   }
   :root[lang='bn'] .slam {
     margin-top: 8px;

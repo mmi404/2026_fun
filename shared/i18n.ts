@@ -66,6 +66,12 @@ export function createI18n<K extends string>(strings: Strings<K>, onChange: () =
       history.replaceState(history.state, '', location.pathname + syncSearch(location.search, next) + location.hash);
       apply();
     },
+    /** Takes a suggestion (a link's language) without saving it, unless the player has a choice. */
+    follow(next: Lang) {
+      if (next === lang || readStored() || new URLSearchParams(location.search).has('lang')) return;
+      lang = next;
+      apply();
+    },
     start: apply,
   };
 }
