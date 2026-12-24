@@ -4,8 +4,14 @@ import { readFile, writeFile } from 'node:fs/promises';
 
 /** package under @fontsource, the font's name, and how our copy differs */
 const FONTS = [
+  ['anek-bangla', 'Anek Bangla', 'Bengali and Latin subsets as published by Fontsource.'],
   ['atma', 'Atma', 'Bengali and Latin subsets as published by Fontsource. The language switch also uses a further trimmed copy (only the word "বাংলা").'],
   ['fredericka-the-great', 'Fredericka the Great', 'Modified: trimmed to most of printable ASCII and typographic punctuation. "Fredericka the Great" is a Reserved Font Name, so our modified file is renamed "Trial Verdict".'],
+  ['bowlby-one', 'Bowlby One', 'Latin subset as published by Fontsource.'],
+  ['noto-serif-bengali', 'Noto Serif Bengali', 'Bengali subset as published by Fontsource. A language switch also uses a further trimmed copy (only the word "বাংলা").'],
+  ['old-standard-tt', 'Old Standard TT', 'Latin subset as published by Fontsource.'],
+  ['pirata-one', 'Pirata One', 'Latin subset as published by Fontsource.'],
+  ['shippori-mincho', 'Shippori Mincho', 'Latin subset as published by Fontsource.'],
   ['reenie-beanie', 'Reenie Beanie', 'Latin subset as published by Fontsource.'],
   ['tiro-bangla', 'Tiro Bangla', 'Bengali and Latin subsets as published by Fontsource.'],
 ];

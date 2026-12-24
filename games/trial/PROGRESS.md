@@ -9,7 +9,7 @@
 | 3 | done | see git log "trial: part 3" | full hearing in both languages; 38 browser tests; first load EN 246 KB, BN 282 KB |
 | 4 | done | see git log "trial: part 4" | 1080x1920 card, native share and save; 46 browser tests; card code and 224 KB drawing load only after a confession |
 | 5 | done | see git log "trial: part 5" | suing, summons, objection, counter-suit; full links about 300 characters; 431 unit and 62 browser tests |
-| 6 | code built, awaiting review; not deployed | | server base, four counters, chat preview, icons, licences, headers, home table, `docs/DEPLOY.md`; 498 unit and 74 browser tests; first load EN 241.9, BN 281.6, BN summons 290.3 KB |
+| 6 | code done and reviewed; not deployed | | server base, four counters, chat preview, icons, licences, headers, home table, `docs/DEPLOY.md`; 498 unit and 74 browser tests; first load EN 241.9, BN 281.6, BN summons 290.3 KB |
 
 ## Decisions
 - 2026-12-24: visual direction and parts fixed after design research (see DESIGN.md).
@@ -88,3 +88,4 @@ Part 6
 - The card prints no address on localhost or a private network.
 - Not verified: anything on Cloudflare itself (no account), real phones, real chat previews, the Workers Builds screens (names from the docs source).
 - Still owed for this part: deploy (owner, `docs/DEPLOY.md`), the phone list there, the five-friend test.
+- Review of Part 6: accepted. The lead added `games/live.json` (only those games are published), moved the preview headline off the edge, and listed every game's fonts in the licence file.

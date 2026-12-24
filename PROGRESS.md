@@ -1,6 +1,6 @@
 # Overall progress
 
-**Current:** 2026 on Trial, Part 6 (launch); other games in parallel.
+**Current:** 2026 on Trial waits for the owner to deploy (`docs/DEPLOY.md`) and test on phones; other games in parallel.
 
 | Game | Parts done | Live |
 |---|---|---|
