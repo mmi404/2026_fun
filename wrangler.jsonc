@@ -11,9 +11,12 @@
     "run_worker_first": ["/api/*"]
   },
   "durable_objects": {
-    "bindings": [{ "name": "TALLY", "class_name": "Tally" }]
+    "bindings": [{ "name": "TALLY", "class_name": "Tally" }, { "name": "BOMB", "class_name": "BombObject" }]
   },
   // append only: one entry for every new Durable Object class, SQLite-backed (free plan)
-  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Tally"] }],
+  "migrations": [
+    { "tag": "v1", "new_sqlite_classes": ["Tally"] },
+    { "tag": "v2", "new_sqlite_classes": ["BombObject"] }
+  ],
   "send_metrics": false
 }

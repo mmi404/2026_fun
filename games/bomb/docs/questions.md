@@ -41,7 +41,7 @@ Rule shown to players: "Answer like a sensible person. Not like you." / "বু�
 | noreply | **No reply from a friend for ten minutes.**<br>· Send "?" fourteen times<br>✔ Wait, people get busy<br>· Write a farewell speech | **দশ মিনিট ধরে বন্ধুর রিপ্লাই নেই।**<br>· চৌদ্দটা "?" পাঠাও<br>✔ অপেক্ষা করো, ব্যস্ত হয়তো<br>· বিদায়ী ভাষণ লেখো |
 | remote | **The TV remote has stopped working.**<br>✔ Change the batteries<br>· Press harder, angrily<br>· Slap it, then apologise | **টিভির রিমোট কাজ করছে না।**<br>✔ ব্যাটারি বদলাও<br>· রাগ করে জোরে চাপো<br>· একটা চড় দিয়ে সরি বলো |
 | inhand | **On a call, you can't find your phone.**<br>· Call it from this phone<br>· Ask the caller to help search<br>✔ Check your hand | **ফোনে কথা বলতে বলতে ফোন খুঁজছ।**<br>· এই ফোন থেকেই কল দাও<br>· ওপাশের জনকে খুঁজতে বলো<br>✔ নিজের হাতটা দেখো |
-| queue | **A man cuts the queue in front of you.**<br>✔ Point politely to the back<br>· Cut him back, again, forever<br>· Complain only to your phone | **একজন লাইন ভেঙে সামনে ঢুকল।**<br>✔ ভদ্রভাবে পেছনে যেতে বলো<br>· আবার তার আগে ঢোকো, বারবার<br>· শুধু ফোনের কাছে নালিশ করো |
+| queue | **A man cuts the queue in front of you.**<br>✔ Point politely to the back<br>· Cut him back, again, forever<br>· Complain only to your phone | **একজন লাইন ভেঙে সামনে ঢুকল।**<br>✔ ভদ্রভাবে পেছনে যেতে বলো<br>· বারবার তার আগে ঢোকো<br>· শুধু ফোনের কাছে নালিশ করো |
 | bowl | **A neighbour sent food in her bowl.**<br>· The bowl is yours now<br>· Return it with a review<br>✔ Return it with food in it | **পাশের বাসা থেকে বাটিতে খাবার এলো।**<br>· বাটি এখন তোমার<br>· সাথে রিভিউ লিখে ফেরত দাও<br>✔ কিছু ভরে বাটি ফেরত দাও |
 | polao | **You're full. Aunty brings more polao.**<br>· Slide it onto a cousin's plate<br>· Faint, elegantly<br>✔ "No more, thank you" | **পেট ভরা, খালা আরও পোলাও আনছেন।**<br>· কাজিনের প্লেটে চালান দাও<br>· সুন্দর করে অজ্ঞান হও<br>✔ "আর না, খালা" |
 | update | **"Update now?" Your talk is in 2 minutes.**<br>✔ Later<br>· Update, you love suspense<br>· Close the lid and pray | **"এখন আপডেট?" ২ মিনিট পর প্রেজেন্টেশন।**<br>✔ পরে<br>· দাও, সাসপেন্স ভালো লাগে<br>· ল্যাপটপ বন্ধ, দোয়া পড়ো |
@@ -106,7 +106,7 @@ Rule shown to players: "Answer like a sensible person. Not like you." / "বু�
 | Even the tiger saw it coming. | বাঘও আগেই বুঝেছিল। |
 | This will be brought up at weddings. | বিয়ের দাওয়াতেও এই কথা উঠবে। |
 | The cracker has no notes. Only noise. | পটকার মনে কোনো দয়া নেই। |
-| I survived. The bomb is yours now. | আমি বেঁচে গেছি। বোম এখন তোমার। |
-| Catch! It lights when you touch it. | ধরো! ছুঁলেই সলতে জ্বলবে। |
-| I proved I am sensible. Your turn to try. | আমি সমঝদার প্রমাণিত। এবার তোমার পরীক্ষা। |
-| A little present for you. It ticks. | তোমার জন্য ছোট্ট উপহার। টিকটিক করে। |
+| I survived Pass the Bomb. Your turn to play! | পাস দ্য বোম গেমে আমি বেঁচে গেছি। এবার তোমার পালা! |
+| New game: catch the cracker! One silly question, a few seconds. | নতুন গেম: পটকা ধরো! একটা আজব প্রশ্ন, কয়েক সেকেন্ড সময়। |
+| I proved I am sensible in this game. Now you try. | এই গেমে আমি বুঝদার প্রমাণিত। এবার তোমার পরীক্ষা। |
+| You are next in our cracker game. Do not let it pop! | পটকার গেমে এবার তুমি। হাতে ফাটতে দিয়ো না! |
