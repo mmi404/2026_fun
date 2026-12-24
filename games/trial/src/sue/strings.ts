@@ -1,0 +1,96 @@
+import type { Lang } from '../../../../shared/i18n';
+
+/** {name} and {n} are filled in with fill(). */
+const en = {
+  sueTitle: 'Sue a friend',
+  friend: 'Friend’s name',
+  you: 'Your name (optional)',
+  did: 'What did they do?',
+  placeholder: 'The accused, my friend, …',
+  borrow: 'or borrow a charge:',
+  charge1: 'Replies after three working days',
+  charge2: 'Borrowed my charger. Adopted it.',
+  charge3: 'Said “on my way” from under the blanket',
+  file: 'File the case',
+  noName: 'Sue whom? The court needs a name.',
+  noCharge: 'No charge, no case. What did they do?',
+  ready: 'The summons is ready.',
+  send: 'Send the summons',
+  change: 'Change it',
+  copied: 'Message and link copied. Paste it to {name}.',
+  manual: 'Copy this link and send it to {name}:',
+  message1: '{name}, you have been sued. The judge is already glaring:',
+  message2: '{name}, a case has been filed against you. Running will not help:',
+  message3: '{name}, the court wants a word with you. Bring an excuse:',
+  sued: 'you have been sued!',
+  by: 'by {name}',
+  concerned: 'a concerned friend',
+  chargeIs: 'The charge:',
+  yesYou: 'yes. YOU.',
+  round: 'Counter-suit, round {n}',
+  plead: 'Plead guilty',
+  innocent: 'I’m innocent',
+  counter: 'Counter-sue',
+  joke: 'A friend wrote this as a joke. It is not a real court or a legal notice.',
+  objection: 'Objection!',
+  objection1: 'Innocent? With that face?',
+  objection2: 'You paused before saying it. I saw.',
+  objection3: 'Innocent people never say it that fast.',
+  objection4: 'Heard. Written down. Crossed out.',
+  objection5: 'My spectacles say otherwise.',
+  objection6: 'That is exactly what a guilty person would tap.',
+  wet: 'The summons got wet in the rain. Not one word survives.',
+  suedBy: 'sued by {name}',
+};
+
+export type SueKey = keyof typeof en;
+
+const bn: Record<SueKey, string> = {
+  sueTitle: 'বন্ধুর নামে মামলা',
+  friend: 'বন্ধুর নাম',
+  you: 'আপনার নাম (না দিলেও চলে)',
+  did: 'কী করেছে সে?',
+  placeholder: 'আসামি, আমার বন্ধু, …',
+  borrow: 'অথবা একটা অভিযোগ ধার নিন:',
+  charge1: 'মেসেজের রিপ্লাই দেয় তিন দিন পরে',
+  charge2: 'চার্জার ধার নিয়ে আর ফেরত দেয়নি',
+  charge3: 'বিছানায় শুয়ে বলে “রাস্তায় আছি”',
+  file: 'মামলা ঠুকে দিন',
+  noName: 'কার নামে মামলা? নামটা তো লিখুন।',
+  noCharge: 'অভিযোগ ছাড়া মামলা হয় না। কী করেছে সে?',
+  ready: 'সমন তৈরি।',
+  send: 'সমন পাঠান',
+  change: 'একটু বদলাই',
+  copied: 'মেসেজ আর লিংক কপি হয়ে গেছে। এবার {name}-কে পাঠিয়ে দিন।',
+  manual: 'এই লিংকটা কপি করে {name}-কে পাঠান:',
+  message1: '{name}, আপনার নামে মামলা হয়েছে! জজ সাহেব কটমট করে তাকিয়ে আছেন:',
+  message2: '{name}, আপনি কেস খেয়েছেন। পালিয়ে লাভ নেই:',
+  message3: '{name}, আদালত আপনাকে ডেকেছে। একটা অজুহাত সাথে আনবেন:',
+  sued: 'আপনার নামে মামলা হয়েছে!',
+  by: 'বাদী: {name}',
+  concerned: 'একজন চিন্তিত বন্ধু',
+  chargeIs: 'অভিযোগ:',
+  yesYou: 'হ্যাঁ, আপনিই।',
+  round: 'পাল্টা মামলা, রাউন্ড {n}',
+  plead: 'দোষ স্বীকার করছি',
+  innocent: 'আমি নির্দোষ',
+  counter: 'পাল্টা মামলা',
+  joke: 'এটা আপনার এক বন্ধুর করা মজা। আসল আদালত বা আইনি নোটিশ নয়।',
+  objection: 'আপত্তি!',
+  objection1: 'নির্দোষ? এই চেহারা নিয়ে?',
+  objection2: 'বলার আগে একটু থেমেছিলেন। আমি দেখেছি।',
+  objection3: 'নির্দোষ লোক এত তাড়াতাড়ি বলে না।',
+  objection4: 'শুনলাম। লিখলাম। কেটে দিলাম।',
+  objection5: 'আমার চশমা কিন্তু অন্য কথা বলছে।',
+  objection6: 'দোষীরা ঠিক এই বোতামটাই টেপে।',
+  wet: 'সমনটা বৃষ্টিতে ভিজে গেছে। একটা অক্ষরও পড়া যাচ্ছে না।',
+  suedBy: '{name} মামলা করেছে',
+};
+
+export const sueStrings: Record<Lang, Record<SueKey, string>> = { en, bn };
+
+export const OBJECTIONS = ['objection1', 'objection2', 'objection3', 'objection4', 'objection5', 'objection6'] as const;
+export const MESSAGES = ['message1', 'message2', 'message3'] as const;
+
+/** A name may hold "$&" and the like, so it goes in through a function. */
+export const fill = (text: string, value: string | number): string => text.replace(/\{(?:name|n)\}/, () => String(value));

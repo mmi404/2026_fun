@@ -34,15 +34,15 @@ export async function expectNoOverflow(page: Page): Promise<void> {
     const spill = await page.evaluate(() => {
       const sheet = document.querySelector('.sheet')!.getBoundingClientRect();
       // a small phone may scroll down to the notes under a verdict, and nowhere else
-      const scrolls = document.querySelector<HTMLElement>('.sheet')!.dataset.screen === 'verdict';
-      const out = [...document.querySelectorAll<HTMLElement>('.witness, .ruling, .calm')]
+      const scrolls = ['verdict', 'suing', 'sent', 'summons'].includes(document.querySelector<HTMLElement>('.sheet')!.dataset.screen!);
+      const out = [...document.querySelectorAll<HTMLElement>('.witness, .ruling, .calm, .sent, .summons, .objection')]
         .filter((part) => part.offsetParent)
-        .flatMap((part) => [...part.querySelectorAll<HTMLElement>('label, textarea, button, p, h2')])
+        .flatMap((part) => [...part.querySelectorAll<HTMLElement>('label, input, textarea, button, p, h2')])
         .filter((node) => node.offsetParent && node.textContent !== null)
         .filter((node) => {
           const r = node.getBoundingClientRect();
           // tilted notes may lean a little; .crime is clamped to two lines, so it clips inside itself
-          return r.width > 0 && (r.left < sheet.left - 2 || r.right > sheet.right + 2 || r.bottom > sheet.bottom + 2 || (!node.matches('.crime') && node.scrollWidth > node.clientWidth + 2));
+          return r.width > 0 && (r.left < sheet.left - 2 || r.right > sheet.right + 2 || r.bottom > sheet.bottom + 2 || (!node.matches('.crime, input') && node.scrollWidth > node.clientWidth + 2));
         })
         .map((node) => node.className || node.tagName);
       return { out, x: document.documentElement.scrollWidth - innerWidth, y: scrolls ? 0 : document.documentElement.scrollHeight - innerHeight };

@@ -1,10 +1,10 @@
 # Overall progress
 
-**Current:** 2026 on Trial, Part 5.
+**Current:** 2026 on Trial, Part 6 (launch); other games in parallel.
 
 | Game | Parts done | Live |
 |---|---|---|
-| trial | 4 of 6 | no |
+| trial | 5 of 6 | no |
 | smash | 0 of 6 | no |
 | bomb | 0 of 6 | no |
 | firework | 0 of 6 | no |

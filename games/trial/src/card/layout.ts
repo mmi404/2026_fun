@@ -21,6 +21,8 @@ export interface CardContent {
   caseNumber: string;
   invite: string;
   address: string;
+  /** "sued by …", when a friend brought the charge */
+  suedBy?: string;
 }
 
 export type Role = 'guilty' | 'confession' | 'label' | 'sentence' | 'remark' | 'charge' | 'invite' | 'address';
@@ -147,8 +149,10 @@ export function layoutCard(content: CardContent, measure: Measure): Block[] {
   const confessionSizes = lang === 'en' ? [100, 92, 84, 74, 64, 56, 50, 44, MIN_SIZE] : [66, 60, 54, 50, 46, 44, 42, MIN_SIZE];
   let gap = 18;
   const height = (blocks: Block[]) => blocks.reduce((sum, b) => sum + b.h, 0) + gap * (blocks.length - 2);
+  // a charge a friend brought says whose it is, in the same breath
+  const quoted = `${content.suedBy ? `${content.suedBy}: ` : ''}“${content.confession}”`;
 
-  const confessions = confessionSizes.map((n) => block('confession', `“${content.confession}”`, face.hand, n, COLUMN - 80));
+  const confessions = confessionSizes.map((n) => block('confession', quoted, face.hand, n, COLUMN - 80));
   const sentences = sentenceSizes.map((n) => block('sentence', content.sentence, face.read, n));
   // step the sizes down until both fit, giving up the confession's size twice as readily as the sentence's
   const steps = sentences
