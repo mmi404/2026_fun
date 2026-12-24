@@ -101,6 +101,15 @@ body { position: relative; isolation: isolate; }
   .leaf { rotate: -3deg; zoom: 1.18; }
   .things { width: auto; flex: 1; max-width: 640px; }
   .thing { max-width: 400px; }
+
+  /* with more than one game the things lie about in uneven rows, the calendar first */
+  main:has(.thing + .thing) { display: block; columns: 2; column-gap: 48px; max-width: 860px; padding-top: 24px; }
+  main:has(.thing + .thing) .things { display: contents; }
+  main:has(.thing + .thing) :is(.leaf, .thing) { break-inside: avoid; margin: 0 auto 60px; }
+  main:has(.thing + .thing) .leaf { zoom: 1; }
+}
+@media (min-width: 1120px) {
+  main:has(.thing + .thing) { columns: 3; max-width: 1160px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .thing { transition: none; }

@@ -5,12 +5,13 @@ import { FireworkSky, api as firework } from '../games/firework/server';
 import { api as funeral } from '../games/funeral/server';
 import type { Laid } from '../games/funeral/src/flowers/list';
 import { createWreath } from '../games/funeral/wreath';
+import { api as smash } from '../games/smash/server';
 import { api as trial } from '../games/trial/server';
 import { createCounters, type Counts } from './counters';
 import { createRouter } from './router';
 
 /** Every game with an API, one line each. */
-const GAMES = [trial, bomb, firework, funeral];
+const GAMES = [trial, smash, bomb, firework, funeral];
 
 export { BombObject, FireworkSky };
 

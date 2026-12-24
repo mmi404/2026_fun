@@ -8,11 +8,13 @@ import { THINGS } from './things';
 const table = document.querySelector<HTMLElement>('.things')!;
 const i18n = createI18n<Key>(strings, render);
 
-const things = THINGS.map((thing) => {
+const things = THINGS.map((thing, i) => {
   const link = document.createElement('a');
   link.className = `thing thing-${thing.game}`;
   link.href = `/${thing.game}/`;
   const picture = new Image(thing.picture.width, thing.picture.height);
+  // things further down the table wait until they are nearly in sight
+  if (i > 0) picture.loading = 'lazy';
   picture.src = thing.picture.url;
   picture.alt = '';
   const name = document.createElement('h2');
