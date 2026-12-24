@@ -1,0 +1,316 @@
+/* DESIGN.md: four inks only. Every other tone is halftone dots or one ink over another. */
+:root {
+  --yellow: #f6c21c;
+  --red: #b81d16;
+  --black: #17120f;
+  --paper: #f3e6c8;
+  --big: 'Bowlby One', 'Anek Bangla', sans-serif;
+  --read: 'Anek Bangla', sans-serif;
+  --band: 20px;
+  /* raw paper showing through the ink: small flecks, printed once as a tile */
+  --flecks: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='260'%3E%3Cfilter id='f' x='0' y='0' width='100%25' height='100%25' color-interpolation-filters='sRGB'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.55' numOctaves='3' seed='8' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .953 0 0 0 0 .902 0 0 0 0 .784 14 0 0 0 -8.9'/%3E%3C/filter%3E%3Crect width='260' height='260' filter='url(%23f)'/%3E%3C/svg%3E");
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+html {
+  background: var(--paper);
+}
+body {
+  min-height: 100dvh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  color: var(--black);
+  font-family: var(--read);
+  font-synthesis: none;
+}
+
+/* one label, the whole screen; a sliver of uncut paper round it */
+.label {
+  position: relative;
+  width: min(100vw, 460px, 66dvh);
+  min-width: min(100vw, 400px);
+  height: 100dvh;
+  max-height: 900px;
+  padding: 3px;
+  background: var(--paper);
+}
+.label::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--flecks);
+  pointer-events: none;
+  opacity: 0.85;
+}
+.print {
+  position: relative;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding: calc(var(--band) + 5px) calc(var(--band) + 5px);
+  background: var(--yellow);
+}
+/* the thin red rule inside the border, double on the inside */
+.print::before {
+  content: '';
+  position: absolute;
+  inset: calc(var(--band) + 3px);
+  border: 2.5px solid var(--red);
+  outline: 1px solid var(--black);
+  outline-offset: -6px;
+  pointer-events: none;
+}
+.print > * {
+  position: relative;
+}
+.border {
+  position: absolute;
+  inset: 3px;
+  width: calc(100% - 6px);
+  height: calc(100% - 6px);
+  overflow: visible;
+  pointer-events: none;
+}
+.edge {
+  fill: var(--yellow);
+  text-anchor: middle;
+  dominant-baseline: central;
+  font: 800 12px var(--read);
+  letter-spacing: 0.06em;
+}
+.edge .latin {
+  font: 400 11px var(--big);
+}
+.edge-star {
+  fill: var(--yellow);
+}
+.masthead {
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 4px 6px 0;
+}
+.stamp {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: 2.5px solid var(--black);
+  outline: 1.5px solid var(--red);
+  outline-offset: -6px;
+  background: var(--yellow);
+  color: var(--black);
+  font: 800 14px var(--read);
+  cursor: pointer;
+}
+.stamp[aria-pressed='true'] {
+  background: var(--black);
+  color: var(--yellow);
+}
+.reg {
+  font: 800 13px/1.35 var(--read);
+  color: var(--red);
+  letter-spacing: 0.08em;
+}
+.reg b {
+  display: block;
+  height: 11px;
+  margin-top: 2px;
+  background: var(--black);
+  /* three printed stars */
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Cpath d='M5 0l1.3 3.4L10 3.7 7.1 6l1 3.6L5 7.6 1.9 9.6l1-3.6L0 3.7l3.7-.3z'/%3E%3C/svg%3E") center / 14px 11px repeat-x;
+  width: 42px;
+  margin-inline: auto;
+}
+
+.brand {
+  width: 100%;
+  font-size: 0;
+  margin-top: 2px;
+}
+.brand svg {
+  width: 100%;
+  height: auto;
+  display: block;
+  overflow: visible;
+}
+.name {
+  font: 400 52px var(--big);
+  text-anchor: middle;
+}
+:root[lang='bn'] .name {
+  font: 800 60px var(--read);
+}
+.mark {
+  fill: var(--yellow);
+  font: 400 17px var(--big);
+  text-anchor: middle;
+  dominant-baseline: central;
+  letter-spacing: 0.22em;
+}
+:root[lang='bn'] .mark {
+  font: 800 20px var(--read);
+  letter-spacing: 0.04em;
+}
+
+.medallion {
+  flex: 1 1 0;
+  min-height: 0;
+  width: 100%;
+  margin: 8px 0 4px;
+}
+.medallion svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.cracker-name {
+  fill: var(--paper);
+  font: 400 15px var(--big);
+  letter-spacing: 0.08em;
+}
+/* stepped, like printed frames */
+.flicker {
+  animation: flicker 0.45s steps(1) infinite;
+}
+@keyframes flicker {
+  0% { transform: rotate(0) scale(1); }
+  33% { transform: rotate(21deg) scale(0.86); }
+  66% { transform: rotate(-17deg) scale(1.08); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .flicker {
+    animation: none;
+  }
+}
+
+/* the name again in the other script, as bilingual labels do */
+.twin-name {
+  font: 800 19px/1.65 var(--read);
+  color: var(--black);
+  border-block: 2.5px solid var(--red);
+  padding: 1px 14px 0;
+  margin-bottom: 4px;
+  white-space: nowrap;
+}
+.twin-name[lang='en'] {
+  font: 400 15px/1.5 var(--big);
+}
+
+.counter {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  padding: 0 6px 4px;
+}
+.grade {
+  align-self: stretch;
+  background: var(--red);
+  color: var(--yellow);
+  font: 400 14px/1.2 var(--big);
+  padding: 5px 4px 4px;
+  border-block: 3px double var(--yellow);
+  box-shadow: 0 0 0 2px var(--black);
+}
+:root[lang='bn'] .grade {
+  font: 800 16px/1.3 var(--read);
+}
+.pitch {
+  font: 400 15px/1.3 var(--read);
+  text-wrap: balance;
+}
+.panel {
+  align-self: stretch;
+  min-height: 46px;
+  background: var(--paper);
+  color: var(--black);
+  border: 3px solid var(--black);
+  outline: 1.5px solid var(--red);
+  outline-offset: -7px;
+  box-shadow: 3px 3px 0 var(--red);
+  font: 800 18px/1.25 var(--read);
+  padding: 8px 10px;
+  cursor: pointer;
+}
+.panel:active {
+  translate: 2px 2px;
+  box-shadow: 1px 1px 0 var(--red);
+}
+:root[lang='en'] .panel.another {
+  font: 400 16px/1.2 var(--big);
+}
+.ask {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  padding: 0 7px 3px;
+}
+.ask[hidden] {
+  display: none;
+}
+.rule {
+  background: var(--black);
+  color: var(--yellow);
+  font: 800 12px/1.5 var(--read);
+  padding: 2px 4px;
+}
+.q {
+  font: 800 19px/1.3 var(--read);
+  text-wrap: balance;
+  min-height: 2.6em;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.choices {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.panel.choice {
+  font-size: 17px;
+  min-height: 44px;
+  padding: 6px 10px;
+}
+/* with a question on the label, the name and the tiger make room */
+.asking .counter,
+.asking .twin-name {
+  display: none;
+}
+.asking .brand {
+  padding: 0 52px;
+}
+
+button:focus-visible {
+  outline: 3px solid var(--red);
+  outline-offset: 2px;
+}
+
+/* short phones: the words give up room before the tiger does */
+@media (max-height: 640px) {
+  .stamp { width: 44px; height: 44px; }
+  .masthead { padding-top: 0; }
+  .brand { margin-top: 0; }
+  .medallion { margin: 4px 0 2px; }
+  .pitch, .twin-name { display: none; }
+  .brand { padding: 0 38px; }
+}
+@media (max-height: 640px) {
+  .asking .brand { padding: 0 60px; margin-top: -44px; }
+  .asking .reg { visibility: hidden; }
+  .asking .medallion { margin: 0; }
+  .ask { gap: 5px; }
+  .choices { gap: 6px; }
+  .q { font-size: 17px; }
+}

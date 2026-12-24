@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#F6C21C" />
+    <link rel="icon" href="data:," />
+    <title>Pass the Bomb</title>
+  </head>
+  <body>
+    <main class="label">
+      <div class="print">
+        <header class="masthead">
+          <button type="button" class="stamp" data-lang="en" lang="en" aria-pressed="false">EN</button>
+          <p class="reg"></p>
+          <button type="button" class="stamp" data-lang="bn" lang="bn" aria-pressed="false">বাং</button>
+        </header>
+
+        <h1 class="brand"></h1>
+
+        <div class="medallion" role="img"></div>
+        <p class="twin-name"></p>
+
+        <section class="ask" hidden>
+          <p class="rule" data-t="rule"></p>
+          <h2 class="q"></h2>
+          <div class="choices"></div>
+        </section>
+
+        <section class="counter">
+          <p class="grade" data-t="grade"></p>
+          <p class="pitch" data-t="pitch"></p>
+          <button type="button" class="panel another" data-t="another"></button>
+        </section>
+      </div>
+      <svg class="border" aria-hidden="true" focusable="false"></svg>
+    </main>
+    <script type="module" src="/games/bomb/src/main.ts"></script>
+  </body>
+</html>
