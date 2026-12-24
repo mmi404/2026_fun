@@ -130,7 +130,7 @@ body {
 .rules > * { flex: none; max-width: 100%; }
 
 .rules > .emboss { flex: 1 1 0; min-height: 0; width: 100%; }
-.emboss svg { display: block; width: 100%; height: 100%; }
+.emboss > svg { display: block; width: 100%; height: 100%; }
 
 .opening {
   font-family: 'Pirata One', serif;
@@ -186,7 +186,7 @@ body {
 .survived { margin-top: calc(7px * var(--s)); }
 
 /* Bangla hangs from its headline: no tracking, a little more room, no slant. */
-:lang(bn) .name, :lang(bn) .dates dt, :lang(bn) .label, :lang(bn) .arrange, :lang(bn) .link, :lang(bn) .send { letter-spacing: 0; }
+:lang(bn) .name, :lang(bn) .dates dt, :lang(bn) .label, :lang(bn) .arrange, :lang(bn) .link, :lang(bn) .send, :lang(bn) .lay { letter-spacing: 0; }
 :lang(bn) .name { line-height: 1.45; }
 :lang(bn) .dates dt, :lang(bn) .label { font-size: calc(11px * var(--s)); }
 :lang(bn) .dates dd, :lang(bn) .cause, :lang(bn) .survived { line-height: 1.5; }
@@ -215,7 +215,7 @@ body {
 button:focus-visible { outline: 1px solid var(--cream); outline-offset: 2px; }
 
 /* after the service: send it, keep it, or arrange another */
-.send {
+.send, .lay {
   font: 400 14px/1.4 var(--latin);
   letter-spacing: 0.16em;
   text-transform: uppercase;
@@ -229,12 +229,12 @@ button:focus-visible { outline: 1px solid var(--cream); outline-offset: 2px; }
   margin-top: 2px;
   cursor: pointer;
 }
-.send:focus-visible { outline: 2px solid var(--cream); outline-offset: 4px; }
+.send:focus-visible, .lay:focus-visible { outline: 2px solid var(--cream); outline-offset: 4px; }
 .foot .link { font-size: 12px; letter-spacing: 0.1em; text-underline-offset: 6px; padding: 0 2px; }
 .status { width: 100%; color: var(--cream); font-size: 13px; line-height: 1.4; }
 .status:empty { display: none; }
 .address { width: 100%; font: 13px/1.4 var(--latin); padding: 8px; background: var(--cream); border: 0; }
-:lang(bn) .send { font-family: var(--bangla); font-size: 16px; letter-spacing: 0; }
+:lang(bn) .send, :lang(bn) .lay { font-family: var(--bangla); font-size: 16px; letter-spacing: 0; }
 :lang(bn) .foot .link { font-size: 15px; letter-spacing: 0; }
 
 /* Only the view in hand is shown. The plain pages have no cloth, no black, no card. */
@@ -246,7 +246,7 @@ button:focus-visible { outline: 1px solid var(--cream); outline-offset: 2px; }
 .ground[data-view='form'] { height: auto; }
 .sheet { display: flex; margin: auto 0; padding: 6px; background: var(--black); border-radius: 2px; box-shadow: 0 1px 1px #000a, 3px 7px 10px #0007, 10px 22px 34px #0006; }
 .sheet .rules { padding: 18px 16px 14px; }
-.form-title { font-weight: 400; font-size: 17px; letter-spacing: 0.14em; text-transform: uppercase; line-height: 1.4; text-wrap: balance; }
+.form-title, .heading { font-weight: 400; font-size: 17px; letter-spacing: 0.14em; text-transform: uppercase; line-height: 1.4; text-wrap: balance; }
 .blank-label { align-self: flex-start; margin-top: 18px; font-size: 11px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--faded); }
 .blank {
   display: block;
@@ -265,7 +265,7 @@ button:focus-visible { outline: 1px solid var(--cream); outline-offset: 2px; }
 .blank:focus { outline: 0; }
 .blank:focus-visible { background-color: #fffdf4; }
 .warn { min-height: 20px; margin-top: 4px; font-size: 14px; font-style: italic; line-height: 1.4; }
-.proceed {
+.proceed, .lay-it {
   font: 400 14px/1.4 var(--latin);
   letter-spacing: 0.16em;
   text-transform: uppercase;
@@ -279,7 +279,7 @@ button:focus-visible { outline: 1px solid var(--cream); outline-offset: 2px; }
   margin-top: 6px;
   cursor: pointer;
 }
-.proceed:focus-visible { outline: 2px solid var(--black); outline-offset: 4px; }
+.proceed:focus-visible, .lay-it:focus-visible { outline: 2px solid var(--black); outline-offset: 4px; }
 .examples { width: 100%; margin-top: 18px; border-top: 1px solid var(--silver); padding-top: 10px; }
 .examples .label { font-size: 11px; }
 :lang(bn) .examples .label { font-size: 14px; }
@@ -287,11 +287,11 @@ button:focus-visible { outline: 1px solid var(--cream); outline-offset: 2px; }
 .examples button { font: italic 400 15px/1.35 var(--latin); color: var(--black); background: none; border: 0; min-height: 44px; width: 100%; cursor: pointer; text-wrap: balance; }
 .examples li + li { border-top: 1px dotted var(--silver); }
 .quiet { margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--silver); width: 100%; font-size: 13px; line-height: 1.45; color: var(--faded); text-wrap: balance; }
-:lang(bn) .form-title, :lang(bn) .blank-label, :lang(bn) .proceed { letter-spacing: 0; }
-:lang(bn) .form-title { font-size: 20px; }
-:lang(bn) .blank-label { font-size: 14px; }
+:lang(bn) .form-title, :lang(bn) .blank-label, :lang(bn) .proceed, :lang(bn) .heading, :lang(bn) .heading-small, :lang(bn) .lay-it { letter-spacing: 0; }
+:lang(bn) .form-title, :lang(bn) .heading { font-size: 20px; }
+:lang(bn) .blank-label, :lang(bn) .heading-small { font-size: 14px; }
 :lang(bn) .blank { font-family: var(--bangla); font-style: normal; }
-:lang(bn) .proceed { font-family: var(--bangla); font-size: 17px; }
+:lang(bn) .proceed, :lang(bn) .lay-it { font-family: var(--bangla); font-size: 17px; }
 :lang(bn) .examples button { font-family: var(--bangla); font-style: normal; font-size: 16px; }
 :lang(bn) .warn { font-style: normal; }
 :lang(bn) .quiet { font-size: 14px; line-height: 1.65; }
@@ -351,4 +351,94 @@ button:focus-visible { outline: 1px solid var(--cream); outline-offset: 2px; }
   .foot { column-gap: 12px; padding-top: 7px; }
   .foot .link { font-size: 11px; letter-spacing: 0.05em; }
   :lang(bn) .foot .link { font-size: 13px; letter-spacing: 0; }
+}
+
+/* ---------- the flowers: visitors only, and the one colour kept for them ---------- */
+.emboss { position: relative; }
+.laid { position: absolute; inset: 0; pointer-events: none; }
+/* a small posy in the empty corner above the column: the stems meet, the heads fan out over the edge */
+.sprig { position: absolute; left: 7%; bottom: 0; height: clamp(54px, 96%, 132px); aspect-ratio: 3 / 5; transform-origin: 50% 96%; rotate: -36deg; filter: drop-shadow(2px 3px 2px #0007); }
+.sprig svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.sprig.at-1 { rotate: -3deg; scale: 0.9; }
+.sprig.at-2 { rotate: -68deg; scale: 0.86; }
+.sprig.descending { animation: descend 2.2s cubic-bezier(0.25, 0.6, 0.2, 1) both; }
+@keyframes descend {
+  from { opacity: 0; translate: 90% 45%; scale: 1.5; rotate: 6deg; filter: drop-shadow(16px 30px 10px #0004); }
+  25% { opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) { .sprig.descending { animation: none; } }
+
+.mourners { width: 100%; color: var(--cream); font-size: 13px; line-height: 1.4; font-style: italic; }
+.mourners:empty, .season:empty { display: none; }
+.see { font: inherit; color: inherit; background: none; border: 0; min-height: 44px; padding: 0 8px; text-decoration: underline; text-decoration-color: var(--silver); text-underline-offset: 5px; cursor: pointer; }
+.season { width: 100%; max-width: 30em; color: var(--cream); opacity: 0.75; font-size: 13px; line-height: 1.45; font-style: italic; text-wrap: balance; padding-bottom: 2px; }
+:lang(bn) .mourners, :lang(bn) .season { font-family: var(--bangla); font-style: normal; font-size: 14px; line-height: 1.6; }
+
+/* the book of condolences: pressed flowers on leaves of the same cream card */
+.book { padding: 26px 12px 40px; display: flex; justify-content: center; background: repeating-linear-gradient(0deg, #ffffff08 0 1px, #0000 1px 3px), repeating-linear-gradient(90deg, #00000030 0 1px, #0000 1px 3px), var(--cloth); }
+.leaf { width: 100%; max-width: 372px; background: var(--cream); border: 5px solid var(--black); border-radius: 2px; padding: 18px 14px 14px; box-shadow: 3px 7px 10px #0007; text-align: center; }
+.leaf h2 { font-weight: 400; font-size: 15px; letter-spacing: 0.16em; text-transform: uppercase; padding-bottom: 12px; border-bottom: 3px double var(--silver); }
+.leaf ul { list-style: none; text-align: left; }
+.leaf li { display: flex; align-items: center; gap: 14px; padding: 12px 2px; content-visibility: auto; contain-intrinsic-size: auto 101px; }
+.leaf li + li { border-top: 1px dotted var(--silver); }
+.pressed { flex: none; width: 46px; height: 76px; rotate: -7deg; }
+.leaf li:nth-child(even) .pressed { rotate: 6deg; }
+.pressed svg { display: block; width: 100%; height: 100%; }
+.said { font-style: italic; font-size: 17px; line-height: 1.35; text-wrap: pretty; }
+.kind { margin-top: 4px; font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--faded); }
+.more { margin-top: 10px; font-size: 14px; font-style: italic; color: var(--faded); }
+.more:empty { display: none; }
+:lang(bn) .leaf h2 { letter-spacing: 0; font-size: 19px; }
+:lang(bn) .said { font-style: normal; font-size: 17px; line-height: 1.6; }
+:lang(bn) .kind { letter-spacing: 0; font-size: 14px; }
+:lang(bn) .more { font-style: normal; }
+
+/* choosing: one screen, the words scrolling within it */
+.ground[data-view='choose'] { height: 100dvh; }
+[data-view='choose'] .mat { justify-content: stretch; }
+.choose { flex: 1; min-height: 0; margin: 0 0 8px; }
+.choose .paper, .choose .rules { min-height: 0; }
+.choose .rules { padding: 10px 10px 8px; }
+.choose fieldset { border: 0; width: 100%; min-width: 0; }
+.choose legend { width: 100%; text-align: left; margin: 0; padding-bottom: 2px; }
+.heading-small { margin-top: 6px; font-size: 11px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--faded); }
+.flowers { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2px 4px; }
+.flowers legend { float: left; grid-column: 1 / -1; }
+.flowers label { display: flex; flex-direction: column; align-items: center; padding: 4px 0 2px; font-size: 12px; line-height: 1.3; border: 1px solid transparent; cursor: pointer; }
+.flowers svg { width: 46px; height: clamp(44px, 10.500dvh, 76px); }
+.choose input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.flowers label:has(:checked) { border-color: var(--black); outline: 1px solid var(--silver); outline-offset: 1px; background: #fffdf4; }
+.choose label:has(:focus-visible) { outline: 2px solid var(--black); }
+.choose .words { flex: 1 1 0; min-height: 88px; display: flex; flex-direction: column; margin-top: 4px; }
+.words-list { flex: 1; min-height: 0; overflow-y: auto; border-block: 1px solid var(--silver); overscroll-behavior: contain; }
+.words-list label { display: flex; align-items: center; min-height: 44px; padding: 5px 6px 5px 24px; position: relative; font-style: italic; font-size: 15px; line-height: 1.35; text-align: left; cursor: pointer; }
+.words-list label + label { border-top: 1px dotted var(--silver); }
+/* a small inked lozenge marks the words chosen */
+.words-list label:has(:checked) { background: #fffdf4; }
+.words-list label:has(:checked)::before { content: ''; position: absolute; left: 8px; top: calc(50% - 4px); width: 8px; height: 8px; rotate: 45deg; background: var(--black); }
+.private { margin-top: 4px; font-size: 13px; font-style: italic; line-height: 1.4; }
+:lang(bn) .private { font-style: normal; }
+.back { font: 400 13px/1 var(--latin); letter-spacing: 0.14em; text-transform: uppercase; color: var(--faded); background: none; border: 0; min-height: 44px; padding: 0 12px; text-decoration: underline; text-underline-offset: 6px; cursor: pointer; }
+.back:focus-visible, .kept button:focus-visible { outline: 2px solid var(--black); }
+.choose .back { min-height: 36px; margin-top: 4px; }
+:lang(bn) .flowers label { font-size: 13px; }
+:lang(bn) .words-list label { font-style: normal; font-size: 16px; line-height: 1.55; }
+:lang(bn) .back { font-family: var(--bangla); font-size: 15px; letter-spacing: 0; }
+
+/* earlier cards */
+.ground[data-view='earlier'] { height: auto; }
+.kept-note { margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--silver); width: 100%; font-size: 13px; line-height: 1.45; color: var(--faded); }
+:lang(bn) .kept-note { font-size: 14px; }
+.kept { list-style: none; width: 100%; margin-top: 12px; border-top: 1px solid var(--silver); }
+.kept li + li { border-top: 1px dotted var(--silver); }
+.kept button { display: block; width: 100%; min-height: 56px; padding: 8px 2px; background: none; border: 0; color: var(--black); font: 400 17px/1.3 var(--latin); cursor: pointer; text-wrap: balance; }
+.kept small { display: block; margin-top: 2px; font-size: 12px; letter-spacing: 0.08em; color: var(--faded); }
+:lang(bn) .kept button { font-family: var(--bangla); }
+:lang(bn) .kept small { letter-spacing: 0; font-size: 14px; }
+@media (max-height: 640px) {
+  .choose .heading { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .heading-small { margin-top: 2px; }
+  .flowers label { padding: 1px 0; font-size: 11px; }
+  .flowers svg { height: 40px; }
 }

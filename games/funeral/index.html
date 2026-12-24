@@ -35,7 +35,34 @@
             </div>
           </div>
         </article>
-        <form class="sheet" novalidate hidden>
+        <form class="sheet choose" hidden>
+          <div class="paper">
+            <div class="rules">
+              <h1 class="heading" data-s="chooseTitle"></h1>
+              <fieldset class="flowers">
+                <legend class="heading-small" data-s="chooseFlower"></legend>
+              </fieldset>
+              <fieldset class="words">
+                <legend class="heading-small" data-s="chooseWords"></legend>
+                <div class="words-list"></div>
+              </fieldset>
+              <p class="private"></p>
+              <button type="submit" class="lay-it"></button>
+              <button type="button" class="back" data-s="back"></button>
+            </div>
+          </div>
+        </form>
+        <section class="sheet earlier-sheet" hidden>
+          <div class="paper">
+            <div class="rules">
+              <h1 class="heading" data-s="earlierTitle"></h1>
+              <ul class="kept"></ul>
+              <p class="kept-note" data-s="keptHere"></p>
+              <button type="button" class="back" data-s="back"></button>
+            </div>
+          </div>
+        </section>
+        <form class="sheet particulars" novalidate hidden>
           <div class="paper">
             <div class="rules">
               <h1 class="form-title" data-s="particulars"></h1>
@@ -69,6 +96,7 @@
 
       <div class="foot">
         <button type="button" class="arrange" data-s="arrange"></button>
+        <button type="button" class="lay" data-s="lay"></button>
         <button type="button" class="arrange own" data-s="own"></button>
         <button type="button" class="send" data-s="send"></button>
         <button type="button" class="link save" data-s="savePicture"></button>
@@ -76,8 +104,18 @@
         <button type="button" class="link again" data-s="again"></button>
         <p class="status" role="status"></p>
         <input class="address" readonly hidden />
+        <p class="mourners"></p>
+        <button type="button" class="link earlier"></button>
+        <p class="season"></p>
       </div>
     </main>
+    <section class="book" hidden>
+      <div class="leaf">
+        <h2 data-s="bookTitle"></h2>
+        <ul></ul>
+        <p class="more"></p>
+      </div>
+    </section>
     <script type="module" src="./src/main.ts"></script>
   </body>
 </html>

@@ -1,6 +1,6 @@
 # Progress
 
-**Now:** Part 5, flowers.
+**Now:** all six parts reviewed and wired into the Worker. To launch: `node scripts/go-live.mjs funeral`, then push.
 
 | Part | Status | Commit | Notes |
 |---|---|---|---|
@@ -8,8 +8,8 @@
 | 2 | built, awaiting review | | `src/fate/`; 91 sets per language in `docs/epitaphs.md`; 202 unit and 10 browser tests |
 | 3 | done | | the question before unrecognised words; form, 3.5 s pressing, bell and mute |
 | 4 | done | | 1080x1920 picture, share sheet, `#f=` link, invitation view; 849 unit tests (whole repo), 36 funeral browser tests in about 16 s |
-| 5 | not started | | |
-| 6 | not started | | |
+| 5 | done, not deployed | | pressed flowers, 16 condolences, `Wreath` logic, border by date; 417 funeral unit tests, 51 browser tests in 35 to 47 s, 2 more once wired |
+| 6 | code done, not deployed | | `social.json`, preview picture, home-table object, four counters, quitting-day line. PLAN's full run on the live URL is not done |
 
 ## Decisions
 - 2026-12-24: visual direction and parts fixed after design research (see DESIGN.md).
@@ -24,6 +24,48 @@
 - 2026-12-24 (Part 4): love-6 Bangla "গত পরশু সালের" replaced with "দুই বছর আগের".
 
 - 2026-12-24 (review of Parts 3-4): a joke comes at once only when every word is known to be plain (`PLAIN`, `HARMLESS`, topic words); one unknown word in any category asks first. This replaced hunting for bad words, which kept missing. Bangla corrected after an edit pass.
+- 2026-12-24 (Part 5): a card's link now carries six random bytes of salt (link version 2; version 1 is still read). The server gets only the hash of the link, and without salt that hash could be guessed from common resolutions, and strangers with the same words would share one wreath. The hashed form is the link with `lang=en, confirmed=true`, so both languages share a wreath.
+- 2026-12-24 (Part 5): owner's flowers are read only after the card has been sent or copied and the owner comes back (from "Your earlier cards" or their own link). Saving the picture alone does not count: it carries no link.
+- 2026-12-24 (Part 5): the edge is full until the day of the death, then narrows evenly over 30 days of the reader's own calendar. The specimen and the saved picture stay full.
+- 2026-12-24 (Part 5): flowers use violet `#6B4A7D` with three paler tints of it, so they read on black and on cream. They lie inside the ornament's box, never over words. No other colour, font or layout rule changed; the card view can now scroll, to the book of flowers below the first screen.
+
+## For the lead to add (tried in a temporary copy: typecheck, build and `games/funeral/e2e/worker.spec.ts` passed)
+`server/index.ts`, with the imports and `const GAMES = [trial, funeral];`:
+
+```ts
+import { api as funeral } from '../games/funeral/server';
+import type { Laid } from '../games/funeral/src/flowers/list';
+import { createWreath } from '../games/funeral/wreath';
+
+/** One wreath for each funeral card, known only by the hash of its link. */
+export class Wreath extends DurableObject<Env> {
+  private wreath: ReturnType<typeof createWreath>;
+
+  constructor(state: DurableObjectState, env: Env) {
+    super(state, env);
+    this.wreath = createWreath(state.storage);
+  }
+
+  read() {
+    return this.wreath.read();
+  }
+
+  leave(laid: Laid, device: string) {
+    return this.wreath.leave(laid, device);
+  }
+
+  async alarm() {
+    await this.wreath.expire();
+  }
+}
+```
+
+- `server/env.d.ts`: `WREATH: DurableObjectNamespace<import('./index').Wreath>;`
+- `wrangler.jsonc` binding: `{ "name": "WREATH", "class_name": "Wreath" }`
+- `wrangler.jsonc` migration, appended: `{ "tag": "v2", "new_sqlite_classes": ["Wreath"] }` (use the next free tag if another game took v2)
+- At launch: `"funeral"` in `games/live.json`; in `home/things.ts` `import { thing as funeral } from '../games/funeral/thing/thing';` and add `funeral` to `THINGS` (both together, `scripts/launch.test.ts` checks it)
+- At launch: copy `games/funeral/launch/og-funeral.jpg` to `public/og-funeral.jpg`
+- `home/e2e/home.spec.ts` expects one object on the table; it will need two.
 
 ## Problems and lessons
 Part 1
@@ -52,3 +94,14 @@ Parts 3 and 4
 - The picture restrikes the emboss with canvas shadows from `embossGroups()`; no SVG or `ctx.filter`. It is made as soon as the card is shown, because a share sheet must be opened inside the tap.
 - `vite preview` keeps running if only its `npx` wrapper is killed; start it with `node node_modules/vite/bin/vite.js preview` for screenshots (`scripts/funeral-shots.mjs`).
 - Not yet tried: a real phone, Safari, the bell by ear, the share sheet with real apps, a native read of the new Bangla. `shared/site.ts` has no address, so none is printed.
+
+Parts 5 and 6
+- A friend who lays a flower makes three Worker requests (read, write, one beacon), one more than `docs/SERVER.md` aims for. The lead's budget of one read and one write is kept. Rows written: 1 per flower (2 for a card's first, with the alarm), 0 to read, 1 for the beacon.
+- Past 500 flowers a repeat from a device that was not stored is counted again.
+- One flower per device rests on a random token per card in local storage: clearing storage allows another. There is no rate limit.
+- Until the Wreath is wired, the page behaves as with the server off.
+- Anyone holding a card's link can read its flowers and add to them; that is all the link gives.
+- The sheets share styles with the form but must not share class names: the browser tests select by them.
+- The foot changes height when flowers arrive, so `refit()` runs after every render and every reply.
+- Run `node scripts/funeral-art.mjs` after changing the card, its styles or the specimen. `scripts/funeral-flower-shots.mjs` draws every flower state with an imitated server.
+- Not tried: a real phone, Safari, a native read of the new Bangla (16 condolences, flower names, the dated lines).

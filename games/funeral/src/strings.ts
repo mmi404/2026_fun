@@ -35,7 +35,29 @@ export type Key =
   | 'invited'
   | 'shareText'
   | 'own'
-  | 'broken';
+  | 'broken'
+  | 'lay'
+  | 'chooseTitle'
+  | 'chooseFlower'
+  | 'chooseWords'
+  | 'layIt'
+  | 'layPrivately'
+  | 'privateNote'
+  | 'privateLaid'
+  | 'noneYet'
+  | 'noneOwner'
+  | 'unseen'
+  | 'sentOne'
+  | 'sentMany'
+  | 'bookTitle'
+  | 'more'
+  | 'earlier'
+  | 'earlierTitle'
+  | 'keptHere'
+  | 'seasonBefore'
+  | 'seasonEighth'
+  | 'seasonTwelfth'
+  | 'seasonAfter';
 
 export const strings: Strings<Key> = {
   en: {
@@ -74,6 +96,28 @@ export const strings: Strings<Key> = {
     shareText: 'You are invited to a funeral.',
     own: 'Arrange one of your own',
     broken: 'This link does not lead to a card we can show. You are welcome to arrange one of your own.',
+    lay: 'Lay a flower',
+    chooseTitle: 'With sympathy',
+    chooseFlower: 'The flower',
+    chooseWords: 'The words',
+    layIt: 'Lay it on the card',
+    layPrivately: 'Lay it in private',
+    privateNote: 'The florist cannot be reached. A flower laid now stays on this phone and is not delivered.',
+    privateLaid: 'Laid in private. It has not been delivered.',
+    noneYet: 'No flowers yet. Yours would be the first.',
+    noneOwner: 'No flowers yet. They are expected.',
+    unseen: 'The flowers cannot be seen just now.',
+    sentOne: '1 flower has been sent. See it',
+    sentMany: '{n} flowers have been sent. See them',
+    bookTitle: 'Flowers received',
+    more: 'and {n} more, equally sincere',
+    earlier: 'Your earlier cards ({n})',
+    earlierTitle: 'Previously departed',
+    keptHere: 'These are kept on this phone only.',
+    seasonBefore: 'Should yours not last, bring it back.',
+    seasonEighth: 'A week gone. If yours went with it, bring it back.',
+    seasonTwelfth: 'Many are lost about now. Bring yours back to us.',
+    seasonAfter: 'If one has since passed, you may still bring it.',
   },
   bn: {
     title: 'সংকল্পের শেষ বিদায়',
@@ -111,6 +155,28 @@ export const strings: Strings<Key> = {
     shareText: 'একটি শেষ বিদায়ে আপনাকে সবিনয় আমন্ত্রণ।',
     own: 'নিজের একটি আয়োজন করুন',
     broken: 'এই লিংকে দেখানোর মতো কোনো কার্ড পাওয়া যায়নি। চাইলে আপনি নিজেও একটি আয়োজন করতে পারেন।',
+    lay: 'একটি ফুল দিন',
+    chooseTitle: 'গভীর সমবেদনাসহ',
+    chooseFlower: 'ফুল',
+    chooseWords: 'দুটি কথা',
+    layIt: 'কার্ডের ওপর রাখুন',
+    layPrivately: 'নিভৃতে রাখুন',
+    privateNote: 'ফুলের দোকানের সঙ্গে যোগাযোগ হচ্ছে না। এখন রাখা ফুল এই ফোনেই থাকবে, কারও কাছে পৌঁছাবে না।',
+    privateLaid: 'নিভৃতে রাখা হলো। এটি পৌঁছে দেওয়া হয়নি।',
+    noneYet: 'এখনও কোনো ফুল আসেনি। আপনারটিই হবে প্রথম।',
+    noneOwner: 'এখনও কোনো ফুল আসেনি। আসবে বলে আশা করা হচ্ছে।',
+    unseen: 'ফুলগুলো এই মুহূর্তে দেখানো যাচ্ছে না।',
+    sentOne: '১টি ফুল এসেছে। দেখুন',
+    sentMany: '{n}টি ফুল এসেছে। দেখুন',
+    bookTitle: 'যেসব ফুল এসেছে',
+    more: 'আরও {n}টি, সমান আন্তরিক',
+    earlier: 'আপনার আগের কার্ড ({n})',
+    earlierTitle: 'যারা আগেই বিদায় নিয়েছে',
+    keptHere: 'এগুলো কেবল এই ফোনেই রাখা আছে।',
+    seasonBefore: 'টিকে না থাকলে এখানে ফিরিয়ে আনুন।',
+    seasonEighth: 'এক সপ্তাহ গেল। আপনারটিও গিয়ে থাকলে নিয়ে আসুন।',
+    seasonTwelfth: 'এ সময় অনেকেই বিদায় নেয়। গিয়ে থাকলে নিয়ে আসুন।',
+    seasonAfter: 'পরে কোনোটি গিয়ে থাকলেও তাকে আনতে পারেন।',
   },
 };
 
