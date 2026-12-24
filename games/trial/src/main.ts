@@ -4,10 +4,11 @@ import '@fontsource/reenie-beanie/latin-400.css';
 import '@fontsource/tiro-bangla/bengali-400.css';
 import '@fontsource/tiro-bangla/latin-400.css';
 import './style.css';
-import type { CardContent } from './card/card';
+import type { Words } from './card/card';
 import { createI18n, type Lang } from '../../../shared/i18n';
-import { siteAddress } from '../../../shared/site';
 import { createSound } from '../../../shared/sound';
+import { createTally } from '../../../shared/tally';
+import type { Counter } from './counters';
 import { TIMELINE, next, runningOut, type Screen, type Step } from './flow';
 import type { Sue } from './sue';
 import { accusedScene, judgeScene } from './scene';
@@ -22,6 +23,7 @@ const all = (selector: string) => [...document.querySelectorAll<HTMLElement>(sel
 
 const i18n = createI18n<Key>(strings, render);
 const sound = createSound();
+const tally = createTally<Counter>('trial');
 const still = matchMedia('(prefers-reduced-motion: reduce)');
 
 const sheet = el('.sheet');
@@ -83,7 +85,7 @@ function dropPicture(): void {
   sheet.classList.remove('pictured');
 }
 
-function cardContent(): CardContent | undefined {
+function cardContent(): Words | undefined {
   if (!confession || !engineModule) return undefined;
   const judged = engineModule.render(confession.id, confession.crime, i18n.lang);
   if (judged.kind !== 'verdict') return undefined;
@@ -97,7 +99,6 @@ function cardContent(): CardContent | undefined {
     chargeTitle: judged.chargeTitle,
     caseNumber: `${i18n.t('caseNo')} ${judged.caseNumber}`,
     invite: i18n.t('invite'),
-    address: `${siteAddress()}/trial`,
     suedBy: confession.line?.(i18n.lang),
   };
 }
@@ -139,10 +140,13 @@ function save(file: File): void {
 function share(): void {
   const file = picture;
   if (!file) return;
+  // counted at the tap: the share sheet may hide the page before it answers
+  tally.add('cards');
   if (!canShare(file)) return save(file);
   navigator.share({ files: [file] }).catch((error: unknown) => {
     // closing the share sheet is a choice, not a failure
     if ((error as Error)?.name !== 'AbortError') save(file);
+    else tally.add('cards', -1);
   });
 }
 
@@ -359,6 +363,7 @@ function finish(): void {
   sheet.classList.add('done');
   for (const node of all('[data-part]')) node.classList.add('on');
   lastVerdict = confession;
+  if (!confession?.line) tally.add('confessions');
   live.textContent = fill();
   el('.guilty').focus({ preventScroll: true });
   drawPicture();
@@ -405,6 +410,7 @@ function loadSue(): Promise<Sue> {
           el('.calm h2').focus({ preventScroll: true });
         },
         say,
+        count: tally.add,
       }));
     },
     (error: unknown) => {
@@ -483,7 +489,11 @@ el('.confess').addEventListener('click', (event) => {
 });
 el('.again').addEventListener('click', (event) => openWitnessBox((event as MouseEvent).detail === 0));
 el('.share').addEventListener('click', share);
-el('.save').addEventListener('click', () => picture && save(picture));
+el('.save').addEventListener('click', () => {
+  if (!picture) return;
+  tally.add('cards');
+  save(picture);
+});
 for (const button of all('.sue')) button.addEventListener('click', () => void withSue((sue) => sue.open()));
 el('.go-back').addEventListener('click', () => history.back());
 el('.did-it').addEventListener('click', () => void submit());

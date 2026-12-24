@@ -10,8 +10,9 @@
     "noUnusedParameters": true,
     "noUncheckedIndexedAccess": true,
     "noEmit": true,
+    "allowImportingTsExtensions": true,
     "skipLibCheck": true,
     "resolveJsonModule": true
   },
-  "include": ["shared", "games", "home.ts", "vite.config.ts", "playwright.config.ts"]
+  "include": ["shared", "games", "home", "scripts/social.ts", "server/api.test.ts", "scripts/*.test.ts", "vite.config.ts", "playwright.config.ts"]
 }

@@ -97,11 +97,3 @@ test('language choice survives a reload', async ({ page }) => {
   await page.goto('/trial/');
   await expect(page.locator('h1')).toHaveText('কাঠগড়ায় ২০২৬');
 });
-
-test('home page links to the trial', async ({ page }) => {
-  const errors = collectErrors(page);
-  await page.goto('/');
-  await page.getByRole('link').click();
-  await expect(page).toHaveURL(/\/trial\/$/);
-  expect(errors).toEqual([]);
-});

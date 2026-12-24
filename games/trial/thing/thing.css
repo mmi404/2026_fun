@@ -1,0 +1,59 @@
+@font-face {
+  font-family: 'Trial Verdict';
+  src: url('../fonts/verdict-en.woff2') format('woff2');
+  font-display: swap;
+}
+.thing-trial {
+  background: #cbb591;
+  color: #2a2522;
+  padding: 10px 10px 16px;
+  rotate: -2.2deg;
+}
+/* two strips of masking tape */
+.thing-trial::before,
+.thing-trial::after {
+  content: '';
+  position: absolute;
+  top: -10px;
+  width: 74px;
+  height: 23px;
+  background: rgb(240 230 200 / 0.78);
+}
+.thing-trial::before { left: -10px; rotate: -38deg; }
+.thing-trial::after { right: -10px; rotate: 37deg; }
+.thing-trial .label {
+  display: block;
+  text-align: center;
+  padding: 6px 6px 0;
+  border-top: 2px solid #2a2522;
+}
+.thing-trial h2 {
+  font: 400 clamp(30px, 10vw, 40px)/1.15 'Trial Verdict', Atma, serif;
+  -webkit-text-stroke: 1px currentColor;
+}
+:root[lang='bn'] .thing-trial h2 {
+  font-weight: 700;
+  -webkit-text-stroke: 0;
+}
+.thing-trial p {
+  font: 25px/1.1 'Reenie Beanie', 'Tiro Bangla', serif;
+  color: #8e2a23;
+  text-wrap: balance;
+}
+:root[lang='bn'] .thing-trial p {
+  font: 17px/1.5 'Tiro Bangla', serif;
+}
+/* the charcoal he put down */
+.thing-trial .label::after {
+  content: '';
+  position: absolute;
+  right: -4px;
+  bottom: -24px;
+  width: 64px;
+  height: 12px;
+  border-radius: 6px 3px 5px 8px;
+  background: #2a2522;
+  border-top: 3px solid #5a524b;
+  rotate: -24deg;
+  box-shadow: 3px 6px 5px rgb(0 0 0 / 0.35);
+}

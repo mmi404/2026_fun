@@ -8,4 +8,6 @@ Five small games to see off 2026, in English and Bangla:
 - **One Global Firework:** one shared sky at midnight
 - **Resolution Funeral:** a dignified goodbye to your gym plan
 
-Work in progress. See `PROGRESS.md`.
+In 2026 on Trial we count how many times summonses are opened, confessions finished, cards shared or saved and suits sent, never what you write; nothing is counted if your browser asks not to be tracked.
+
+Work in progress. See `PROGRESS.md`. Putting it online: `docs/DEPLOY.md`. Server: `docs/SERVER.md`.

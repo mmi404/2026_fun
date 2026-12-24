@@ -1,0 +1,11 @@
+# Static files only; /api sets its own headers. HTML keeps Cloudflare's default (ask again every time).
+# Styles may be inline (the drawings set them); scripts may not, and nothing comes from elsewhere.
+/*
+  Content-Security-Policy: default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: no-referrer
+  X-Frame-Options: DENY
+
+# file names carry a hash of their contents
+/assets/*
+  Cache-Control: public, max-age=31536000, immutable

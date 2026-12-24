@@ -9,7 +9,7 @@
 | 3 | done | see git log "trial: part 3" | full hearing in both languages; 38 browser tests; first load EN 246 KB, BN 282 KB |
 | 4 | done | see git log "trial: part 4" | 1080x1920 card, native share and save; 46 browser tests; card code and 224 KB drawing load only after a confession |
 | 5 | done | see git log "trial: part 5" | suing, summons, objection, counter-suit; full links about 300 characters; 431 unit and 62 browser tests |
-| 6 | not started | | |
+| 6 | code built, awaiting review; not deployed | | server base, four counters, chat preview, icons, licences, headers, home table, `docs/DEPLOY.md`; 498 unit and 74 browser tests; first load EN 241.9, BN 281.6, BN summons 290.3 KB |
 
 ## Decisions
 - 2026-12-24: visual direction and parts fixed after design research (see DESIGN.md).
@@ -17,6 +17,9 @@
 - 2026-12-24 (Part 3): at the hearing and verdict the artist moves closer (the foot of the bench is off the board) so the judge stays large above the words. No colours or fonts changed.
 
 - 2026-12-24 (Part 5): the verdict screen has two main notes side by side (share, sue); the summons adds a white-pastel paper slip and the judge's margin note "yes. YOU.". No colours or fonts changed.
+
+- 2026-12-24 (Part 6): the trimmed Fredericka file is renamed "Trial Verdict" inside (Reserved Font Name) and drops a few symbols (`<=>[\]^_`{|}~`), which paid for the new code. No look changed.
+- 2026-12-24 (Part 6): the home page is not in Trial's world: a teak table and the last leaf of a 2026 day calendar (cream `#F3EBD8`, red `#A3231C`, Tiro Bangla), with each game's own object on it.
 
 ## Link format (Part 5, `src/sue/link.ts`)
 `/trial/#s=<base64url>z`. Bytes: version (1), lang, counter-suit depth, category index, verdict number, friend (1-byte length), sender (1-byte length, may be empty), charge (2-byte length), 24-bit FNV-1a checksum. Text: ASCII and the Bangla block take one byte each. The trailing `z` keeps chat apps from dropping a final `-` or `_`. A full 140-character case is about 305 characters with the address, English or Bangla.
@@ -77,3 +80,11 @@ Part 5
 - To do in Part 6: the chat preview of a shared link cannot name the friend (the fragment never reaches the server), so it needs one good generic preview image.
 - Review of Part 5: accepted. Bangla first-load headroom is down to 8 KB on the summons, so Part 6 must add nothing to first load.
 - Second pass on Part 5: the lead blocked threats, sexual harassment and leak threats in summonses (`isThreat` in `src/sue/serious.ts`); a confession may exaggerate, but a link reaches a real person, so it is stricter.
+
+Part 6
+- A beacon under `Referrer-Policy: no-referrer` arrives with `Origin: null`; the server trusts `Sec-Fetch-Site`.
+- One send per visit means anything done after the first switch away is not counted. Shares and suits are counted at the tap (undone if the sheet is closed).
+- After changing the scene, its filters or fonts: `node scripts/card-art.mjs` and `node scripts/share-art.mjs`.
+- The card prints no address on localhost or a private network.
+- Not verified: anything on Cloudflare itself (no account), real phones, real chat previews, the Workers Builds screens (names from the docs source).
+- Still owed for this part: deploy (owner, `docs/DEPLOY.md`), the phone list there, the five-friend test.

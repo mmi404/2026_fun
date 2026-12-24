@@ -1,0 +1,107 @@
+/* The table on the last day of the year: a tear-off calendar and whatever each game left on it. */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+/* masking tape may hang over the edge; it must not widen the page */
+html, body { overflow-x: clip; }
+html { background: #47291a; }
+body {
+  min-height: 100dvh;
+  padding: 20px 20px calc(16px + env(safe-area-inset-bottom));
+  /* teak: noise pulled long in one direction */
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='600' height='400'%3E%3Cfilter id='w' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.004 .11' numOctaves='4' seed='8' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .1 0 0 0 0 .05 0 0 0 0 .02 2.6 0 0 0 -1'/%3E%3C/filter%3E%3Crect width='600' height='400' filter='url(%23w)'/%3E%3C/svg%3E") #5a3521;
+  color: #f3ebd8;
+  font-family: 'Tiro Bangla', serif;
+}
+main {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: flex-start;
+  gap: 40px 72px;
+  max-width: 1100px;
+  margin: 0 auto;
+}
+
+/* the last leaf of a day calendar, under its tin strip */
+.leaf {
+  position: relative;
+  width: 100%;
+  max-width: 320px;
+  padding: 26px 18px 18px;
+  background: #f3ebd8;
+  color: #231d19;
+  text-align: center;
+  rotate: 1.2deg;
+  box-shadow: 0 1px 0 #cfc4ab, 0 3px 0 #e6dcc4, 0 5px 0 #c4b89d, 6px 12px 16px rgb(0 0 0 / 0.4);
+}
+.leaf::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto;
+  height: 14px;
+  background: #8b8c86;
+  border-bottom: 3px solid #5d5e58;
+}
+.month { color: #a3231c; font-size: 17px; border-bottom: 1px solid #a3231c; padding-bottom: 2px; }
+.when { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.date { color: #a3231c; font-size: 96px; line-height: 1.05; }
+.titles { flex: 1; }
+h1 { font-weight: 400; font-size: 34px; line-height: 1.15; text-wrap: balance; }
+.day { font-size: 15px; color: #5c5148; }
+.note { font-size: 15px; line-height: 1.45; border-top: 3px double #231d19; padding-top: 8px; text-wrap: balance; }
+.lang { display: flex; justify-content: center; margin: 4px 0 -10px; font-size: 16px; align-items: center; }
+.lang button {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  padding: 8px 12px;
+  min-height: 44px;
+  cursor: pointer;
+  text-underline-offset: 5px;
+}
+.lang [aria-pressed='true'] { text-decoration: underline 2px #a3231c; }
+
+.things { display: flex; flex-wrap: wrap; justify-content: center; gap: 56px; width: 100%; max-width: 330px; }
+.thing {
+  position: relative;
+  display: block;
+  width: 100%;
+  max-width: 330px;
+  text-decoration: none;
+  box-shadow: 8px 14px 18px rgb(0 0 0 / 0.45);
+  transition: translate 0.15s;
+}
+.thing img { display: block; width: 100%; height: auto; }
+.thing:hover, .thing:focus-visible { translate: 0 -5px; }
+:focus-visible { outline: 3px dashed #f7d774; outline-offset: 5px; }
+footer { width: 100%; text-align: center; margin-top: 44px; font-size: 14px; }
+footer a { color: #e5d8bd; display: inline-block; padding: 12px; }
+
+/* the ring a cup of tea left, more than once */
+body::before {
+  content: '';
+  /* only a wide table has room for it */
+  display: none;
+  position: fixed;
+  z-index: -1;
+  left: -34px;
+  bottom: 9%;
+  width: 118px;
+  height: 118px;
+  border-radius: 50%;
+  border: 5px solid rgb(30 14 6 / 0.34);
+  box-shadow: 0 0 0 1px rgb(30 14 6 / 0.2), inset 2px 3px 0 rgb(30 14 6 / 0.18);
+}
+body { position: relative; isolation: isolate; }
+
+@media (min-width: 800px) {
+  body { display: flex; flex-direction: column; justify-content: center; }
+  body::before { display: block; left: 14%; bottom: 12%; }
+  main { width: 100%; align-items: center; }
+  .leaf { rotate: -3deg; zoom: 1.18; }
+  .things { width: auto; flex: 1; max-width: 640px; }
+  .thing { max-width: 400px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .thing { transition: none; }
+}

@@ -8,8 +8,8 @@ const preinstalled = '/opt/pw-browsers/chromium';
 const port = Number(process.env.E2E_PORT ?? 4173);
 
 export default defineConfig({
-  testDir: 'games',
-  testMatch: '**/*.spec.ts',
+  testDir: '.',
+  testMatch: ['games/**/*.spec.ts', 'home/**/*.spec.ts', 'server/**/*.spec.ts'],
   // files run side by side, tests inside a file one after another
   workers: 3,
   use: {
@@ -17,9 +17,17 @@ export default defineConfig({
     viewport: { width: 360, height: 740 },
     launchOptions: existsSync(preinstalled) ? { executablePath: preinstalled } : {},
   },
-  webServer: {
-    command: `npm run preview -- --port ${port} --strictPort`,
-    url: `http://localhost:${port}/`,
-    reuseExistingServer: false,
-  },
+  webServer: [
+    {
+      command: `npm run preview -- --port ${port} --strictPort`,
+      url: `http://localhost:${port}/`,
+      reuseExistingServer: false,
+    },
+    // the real Worker and its headers, on this computer (server/e2e)
+    {
+      command: `node scripts/dev-server.mjs --port ${port + 1000} --inspector-port ${port + 2000} --persist-to .wrangler/e2e-${port}`,
+      url: `http://localhost:${port + 1000}/`,
+      reuseExistingServer: false,
+    },
+  ],
 });

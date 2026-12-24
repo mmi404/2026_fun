@@ -5,6 +5,7 @@
 import './sue.css';
 import { seededRandom, stableHash } from '../../../../shared/random';
 import type { Lang } from '../../../../shared/i18n';
+import type { Counter } from '../counters';
 import type { Screen } from '../flow';
 import { verdictIds } from '../verdict';
 import { MAX_CHARGE, MAX_NAME, PREFIX, clean, decode, encode, type Summons } from './link';
@@ -24,6 +25,7 @@ export interface Host {
   hear(crime: string, id: string, line: (lang: Lang) => string): void;
   serious(text: string): void;
   say(text: (lang: Lang) => string): void;
+  count(name: Counter, n?: number): void;
 }
 
 export interface Sue {
@@ -205,10 +207,12 @@ export function createSue(host: Host): Sue {
     const url = address();
     const text = fill(t(MESSAGES[pick(draft.charge, MESSAGES.length)]!), draft.friend);
     const title = host.lang() === 'bn' ? 'কাঠগড়ায় ২০২৬' : '2026 on Trial';
+    host.count('suits');
     if (typeof navigator.share !== 'function') return void copy(text, url);
     navigator.share({ title, text, url }).catch((error: unknown) => {
       // closing the share sheet is a choice, not a failure
       if ((error as Error)?.name !== 'AbortError') void copy(text, url);
+      else host.count('suits', -1);
     });
   }
 
@@ -268,6 +272,7 @@ export function createSue(host: Host): Sue {
       return;
     }
     received = summons;
+    host.count('summons');
     host.follow(summons.lang);
     show('summons');
     el('.summons h2').focus({ preventScroll: true });

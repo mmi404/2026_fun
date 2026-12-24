@@ -28,10 +28,15 @@ If time runs short, drop Bomb first, then Firework.
 - One Vite build with one page per game (`/trial/`, `/smash/`, ...), deployed as one Worker. A home page links them once two games are live.
 - English and Bangla from the first part, not added at the end.
 - No sign-up, no trackers, no AI calls. Private text stays on the device unless the player shares it.
+- The only measurement is anonymous totals: one beacon per visit, numbers only, off under DNT or GPC (`docs/SERVER.md`).
+- Server: one Worker for `/api/*`, SQLite Durable Objects only; each game adds `games/<name>/server.ts`. Deploy steps in `docs/DEPLOY.md`.
+- Home page: a table on 31 December; each live game is an object from its own world (`games/<name>/thing/`, one line in `home/things.ts`). No cards grid, no "coming soon".
+- `shared/site.ts` and the `SITE_URL` build variable set the public address. Files under `/assets/` are cached for a year; HTML is always re-checked; the policy allows only our own origin.
 - First load under 300 KB excluding sound; works with reduced motion and with sound muted.
 
 ## Free hosting limits (Cloudflare docs source, checked 2026-12-24)
 - Static files: free and unlimited.
+- Durable Objects (SQLite only): 100,000 requests and 100,000 rows written a day.
 - Worker requests: 100,000 a day, 10 ms CPU each. Resets 00:00 UTC (6 AM Dhaka).
 - Treat this as one budget shared by all the games. Aim for at most 2 Worker requests per play, and never poll.
 - Outgoing WebSocket messages are free; use the hibernation API.

@@ -4,18 +4,23 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "tsc --noEmit && vite build",
+    "dev:server": "vite build && node scripts/dev-server.mjs",
+    "build": "tsc --noEmit && tsc -p server && vite build",
     "preview": "vite preview",
     "test": "vitest run",
-    "e2e": "playwright test --trace off"
+    "e2e": "playwright test --trace off",
+    "deploy": "wrangler deploy"
   },
   "devDependencies": {
+    "@cloudflare/workers-types": "^5.20261217.1",
     "@playwright/test": "1.63.0",
     "@types/node": "^22.20.8",
+    "fontverter": "^2.1.0",
     "subset-font": "^2.10.0",
     "typescript": "^6.0.3",
     "vite": "^8.4.6",
-    "vitest": "^5.1.2"
+    "vitest": "^5.1.2",
+    "wrangler": "^4.177.0"
   },
   "dependencies": {
     "@fontsource/anek-bangla": "^5.3.1",
@@ -31,5 +36,8 @@
     "@fontsource/shippori-mincho": "^5.3.1",
     "@fontsource/shrikhand": "^5.3.1",
     "@fontsource/tiro-bangla": "^5.3.1"
+  },
+  "engines": {
+    "node": ">=22.19"
   }
 }

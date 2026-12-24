@@ -1,0 +1,19 @@
+// The one Worker for the whole series. Pages and files are static assets (free and unlimited);
+// only /api/* runs code. See docs/SERVER.md and docs/DEPLOY.md.
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "fun2026",
+  "main": "server/index.ts",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./dist",
+    "not_found_handling": "404-page",
+    "run_worker_first": ["/api/*"]
+  },
+  "durable_objects": {
+    "bindings": [{ "name": "TALLY", "class_name": "Tally" }]
+  },
+  // append only: one entry for every new Durable Object class, SQLite-backed (free plan)
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Tally"] }],
+  "send_metrics": false
+}

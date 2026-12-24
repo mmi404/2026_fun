@@ -948,6 +948,14 @@ button {
   font-size: 26px;
   rotate: -4deg;
 }
+/* the Bangla page has the whole of Atma already, so it needs no trimmed copy for one word */
+/* while a summons is on its way its language is not yet known, so neither is the switch */
+[data-screen='wait'] .lang {
+  display: none;
+}
+:root[lang='bn'] .lang {
+  font-family: 'Reenie Beanie', Atma, cursive;
+}
 .lang button {
   min-width: 44px;
   min-height: 44px;

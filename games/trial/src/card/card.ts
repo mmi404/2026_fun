@@ -3,10 +3,12 @@
  * scripts/card-art.mjs) with the words set in the game's own fonts. Loaded only after a confession.
  * No SVG filters here: Safari cannot be trusted with them on a canvas.
  */
+import { siteAddress } from '../../../../shared/site';
 import artUrl from '../../art/card-art.webp';
 import { HEIGHT, WIDTH, layoutCard, type Block, type CardContent } from './layout';
 
-export type { CardContent };
+/** The words the court supplies; the address printed under them is filled in here. */
+export type Words = Omit<CardContent, 'address'>;
 
 const INK = '#2a2522';
 // the accused's own colour, for the accused's own words
@@ -129,7 +131,8 @@ function words(ctx: CanvasRenderingContext2D, block: Block): void {
   });
 }
 
-export async function paintCard(content: CardContent): Promise<HTMLCanvasElement> {
+export async function paintCard(supplied: Words): Promise<HTMLCanvasElement> {
+  const content: CardContent = { ...supplied, address: siteAddress('/trial') };
   const canvas = document.createElement('canvas');
   canvas.width = WIDTH;
   canvas.height = HEIGHT;
@@ -166,7 +169,7 @@ export async function paintCard(content: CardContent): Promise<HTMLCanvasElement
   return canvas;
 }
 
-export async function makeCard(content: CardContent): Promise<File> {
+export async function makeCard(content: Words): Promise<File> {
   const canvas = await paintCard(content);
   const jpeg = (quality: number) =>
     new Promise<Blob>((done, fail) =>
