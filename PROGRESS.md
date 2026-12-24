@@ -1,14 +1,16 @@
 # Overall progress
 
-**Current:** 2026 on Trial waits for the owner to deploy (`docs/DEPLOY.md`) and test on phones; other games in parallel.
+**Current:** Trial, Bomb and Funeral are built and wait for the owner to connect Cloudflare (`docs/DEPLOY.md`) and test on phones. Smash parts 3 to 6 and Firework part 6 are half built in their worktrees.
+
+**Launching a game:** `node scripts/go-live.mjs <game>`, run the tests, commit, push to `main`. Only games in `games/live.json` are public. Dates: trial Dec 26, smash Dec 28, bomb Dec 29, firework Dec 30, funeral Jan 1.
 
 | Game | Parts done | Live |
 |---|---|---|
 | trial | 6 of 6 built, not deployed | no |
 | smash | 2 of 6 | no |
-| bomb | 5 of 6 | no |
+| bomb | 6 of 6 built, not deployed | no |
 | firework | 5 of 6 | no |
-| funeral | 4 of 6 | no |
+| funeral | 6 of 6 built, not deployed | no |
 
 ## Decisions
 - 2026-12-24: one repo and one website instead of five repos (owner's choice).

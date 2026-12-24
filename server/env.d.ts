@@ -3,4 +3,5 @@ interface Env {
   TALLY: DurableObjectNamespace<import('./index').Tally>;
   BOMB: DurableObjectNamespace;
   SKY: DurableObjectNamespace;
+  WREATH: DurableObjectNamespace<import('./index').Wreath>;
 }

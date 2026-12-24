@@ -11,13 +11,14 @@
     "run_worker_first": ["/api/*"]
   },
   "durable_objects": {
-    "bindings": [{ "name": "TALLY", "class_name": "Tally" }, { "name": "BOMB", "class_name": "BombObject" }, { "name": "SKY", "class_name": "FireworkSky" }]
+    "bindings": [{ "name": "TALLY", "class_name": "Tally" }, { "name": "BOMB", "class_name": "BombObject" }, { "name": "SKY", "class_name": "FireworkSky" }, { "name": "WREATH", "class_name": "Wreath" }]
   },
   // append only: one entry for every new Durable Object class, SQLite-backed (free plan)
   "migrations": [
     { "tag": "v1", "new_sqlite_classes": ["Tally"] },
     { "tag": "v2", "new_sqlite_classes": ["BombObject"] },
-    { "tag": "v3", "new_sqlite_classes": ["FireworkSky"] }
+    { "tag": "v3", "new_sqlite_classes": ["FireworkSky"] },
+    { "tag": "v4", "new_sqlite_classes": ["Wreath"] }
   ],
   "send_metrics": false
 }

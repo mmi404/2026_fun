@@ -1,5 +1,8 @@
+import { readFileSync } from 'node:fs';
 import { expect, test } from '@playwright/test';
 import { collectErrors } from '../../games/trial/e2e/helpers';
+
+const live = JSON.parse(readFileSync('games/live.json', 'utf8')) as string[];
 
 const words = {
   en: { title: 'Goodbye 2026', game: /2026 on Trial/, licences: 'Font licences', other: 'বাংলা' },
@@ -15,7 +18,7 @@ for (const lang of ['en', 'bn'] as const) {
       await page.goto(`/?lang=${lang}`);
       await expect(page.locator('h1')).toHaveText(w.title);
       await expect(page.getByRole('link', { name: w.game })).toBeVisible();
-      await expect(page.locator('.thing')).toHaveCount(1);
+      await expect(page.locator('.thing')).toHaveCount(live.length);
       await expect(page.getByText(/coming soon|শীঘ্রই/i)).toHaveCount(0);
       await page.evaluate(() => document.fonts.ready);
       expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
