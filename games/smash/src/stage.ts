@@ -400,6 +400,8 @@ export function createStage(opts: StageOptions) {
         lastClink = 0;
         slow = false;
         enter('settled');
+        // another was asked for while this one was still falling
+        if (next !== undefined) sweep();
       }
     } else if (state === 'sweeping') {
       // the broom crosses from the left and takes whatever it reaches
@@ -574,7 +576,7 @@ export function createStage(opts: StageOptions) {
     const size = Math.min(1, age * 3) * Math.max(0, Math.min(1, (1.1 - age) * 2.4));
     for (const p of puffs) {
       const r = p.r * size;
-      if (r < 2) continue;
+      if (r < 6) continue;
       ctx.beginPath();
       ctx.arc(p.x, p.y, r * 0.85, 0, Math.PI * 2);
       for (let i = 0; i < 5; i++) {

@@ -41,7 +41,7 @@ export async function open(page: Page, query: string, total: number | 'off' = 0)
 
 export const panel = (page: Page) => page.locator('.panel');
 
-type Staged = { smashStage: { tick(ms: number): void; press(): void; release(): void; pieces: number; shards: number; where: { x: number; y: number }[] } };
+export type Staged = { smashStage: { tick(ms: number): void; press(): void; release(): void; pieces: number; shards: number; where: { x: number; y: number }[] } };
 
 /** Steps the stage's own clock (?manual): the same frames as the screen would see, without waiting. */
 export const run = (page: Page, ms: number) =>

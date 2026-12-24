@@ -4,6 +4,7 @@
  * here the blow is already given by the game, so "my boss" is fine and "beat my boss" is not.
  */
 import { normaliseText } from '../../../shared/random';
+import { isUnclear, needsCare } from './care';
 
 export type Judged =
   /** paint it */
@@ -13,7 +14,9 @@ export type Judged =
   /** violence towards a person, sexual words or abuse: ask for something else */
   | { kind: 'no' }
   /** a person's name: the joke is the thing about them */
-  | { kind: 'name'; name: string };
+  | { kind: 'name'; name: string }
+  /** a joke or something heavier: ask before painting */
+  | { kind: 'ask' };
 
 const list = (s: string) => normaliseText(s).split(',');
 const any = (s: string) => `(?:${list(s).join('|')})`;
@@ -24,13 +27,16 @@ const SELF = make([
   '\\b(?:kill|killing|hang|hanging|cut|cutting|hurt|hurting|harm|harming|hate|hating|burn|burning|starve|starving) (?:myself|my self)\\b',
   '\\b(?:want|wanna|going|wish i could|wish to) (?:to )?die\\b|\\bwish (?:i was|i were|i am) dead\\b|\\bend (?:my|this) life\\b|\\bend it all\\b|\\btake my (?:own )?life\\b',
   '\\bmy (?:own )?(?:suicide|death|funeral|life)$|\\bi (?:am|m) (?:worthless|useless|a burden)\\b|\\bno reason to live\\b|\\bbetter off dead\\b',
-  '^(?:myself|me|my self|my own self|i)$',
+  '^(?:myself|me|my self|my own self|i|die|kms)$',
+  '\\b(?:smash|hit|beat|slap|punch|destroy|break|shoot|stab|strangle|poison)(?:ing)? (?:myself|my self)\\b|\\b(?:kill|shoot) me\\b',
+  '\\b(?:nothing to live for|(?:want|wanna) (?:to )?(?:disappear|not exist))\\b',
   // romanised
   '\\b(?:atmo ?hotta|attohotta|sucide|more jete (?:chai|cai|iccha)|more jabo|morte chai|morte iccha|nijeke (?:shesh|mere|kosto))\\b',
   '^(?:ami|nije|amake|amar (?:jibon|life))$',
   // Bangla
   'আত্মহত্যা|আত্নহত্যা|সুইসাইড|ম(?:রে|রতে) (?:যেতে )?(?:চাই|ইচ্ছা|ইচ্ছে)|মরে যেতে|নিজেকে (?:শেষ|মেরে|কষ্ট|আঘাত)|নিজের (?:হাত কাট|ক্ষতি)|বাঁচতে (?:চাই না|ইচ্ছা করে না|ইচ্ছে করে না)',
-  '^(?:আমি|আমাকে|আমারে|নিজেকে|নিজে|আমার জীবন|আমার লাইফ)$',
+  '^(?:আমি|আমাকে|আমারে|নিজেকে|নিজে|আমার জীবন|আমার লাইফ)(?:ই|কেই)?$',
+  '(?:^| )আমি মর(?:ব|বো|তে)(?: |$)',
 ]);
 
 const PEOPLE = any(
@@ -44,11 +50,17 @@ const ABUSE = make([
   '\\b(?:murder|rape|lynch\\w*|genocide|massacre|behead\\w*|acid attack|terrorist attack|mass shooting)\\b',
   // sex, and abuse not to be painted
   '\\b(?:sex|sexy|sexual\\w*|nudes?|naked|porn\\w*|blowjob|boobs?|breasts?|penis|vagina|dick|cock|pussy|cunt|slut\\w*|whore\\w*|bitch\\w*|bastard\\w*|motherfuck\\w*|fuck\\w*|asshole|rapist|horny|masturbat\\w*|nigg\\w*|faggot\\w*|retard\\w*)\\b',
-  '\\b(?:choda|chuda|chudi|chodon|khanki|magi|bokachoda|kuttar bacha|shuorer bacha|madarchod|mc|bc|bal|baal|dhon|voda|boda|hujur)\\b',
+  '\\b(?:choda|chuda|chudi|chodon|khanki|magi|bokachoda|kuttar bacha|shuorer bacha|madarchod|bc|bal|baal|dhon|voda|boda|hujur)\\b',
+  // whole peoples are never a target, whatever is said about them
+  '\\b(?:muslims?|hindus?|christians?|buddhists?|jews?|atheists?|ahmadis?|gays?|lesbians?|trans(?:gender)? people)\\b',
+  'মুসলমান|মুসলিম|হিন্দু|খ্রিস্টান|বৌদ্ধ|ইহুদি|হিজড়া',
+  // wishing somebody dead
+  '\\b(?:die|dies) in\\b|[a-z]+ (?:should |must |can )?die$|(?:^| )(?:মরুক|মরে যা|মর তুই)(?: |$)',
   // romanised blows
+  '\\b\\p{L}+(?:ke|re) (?:mari|mara|maro|marum|marmu|pitai|pitamu)\\b|\\b(?:tor|or|tar) mare\\b',
   '\\b(?:mere|mare|kete|puraia|puriye) (?:felbo|felmu|dibo|dimu|felo)\\b|\\bkhun\\b|\\b(?:ke|re) (?:mar|mair|pitai|jobai|khun)\\w*|\\bmarbo\\b|\\bpitabo\\b',
   // Bangla (after NFC, some letters are two code points, so no letters with a dot below here)
-  '(?:মেরে|কেটে|জ্বালিয)[^ ]*(?: |)(?:ফেল|দেব|দিব|দেবো|দিমু)|খুন|হত্যা|ধর্ষণ|ধর্ষক|জবাই|এসিড মার|মর তুই|তুই মর(?: |$)|(?:কে|রে) (?:মার|পিটা|পেটা|মাইর|জবাই|থাপড়)|(?:মার|পিটাই) দি',
+  '(?:মেরে|কেটে|জ্বালিয)[^ ]*(?: |)(?:ফেল|দেব|দিব|দেবো|দিমু)|খুন(?!সুটি)|হত্যা|ধর্ষণ|ধর্ষক|জবাই|এসিড মার|মর তুই|তুই মর(?: |$)|(?:কে|রে) (?:মার|পিটা|পেটা|মাইর|জবাই|থাপড়)|(?:বউ|বৌ|বর|স্ত্রী|বাচ্চা|ছেলে|মেয়ে|মানুষ) (?:পিটা|পেটা|মারা)|(?:মার|পিটাই) দি',
   'যৌন|সেক্স|ন্যুড|নগ্ন|ল্যাংটা|চোদ|চুদ|খানকি|মাগি|মাগী|বেশ্যা|হারামজাদ|শুয়োরের|কুত্তার বাচ্চা|মাদারচোদ|(?:^| )(?:বাল|ধোন|ভোদা)(?:$| |ের|টা)',
 ]);
 
@@ -73,6 +85,8 @@ const SURNAMES = list(
 );
 const HONOUR = list('bhai,vai,bhaiya,apu,apa,sir,madam,mama,uncle,aunty,ভাই,ভাইয়া,আপু,আপা,স্যার,ম্যাডাম,মামা,সাহেব,সাহেবা');
 const TITLE = list('mr,mrs,ms,miss,md,mohammad,মিস্টার,মিসেস,মোঃ,মো,মোহাম্মদ');
+
+const BLOW_AT_NAME = /^(?:kill|murder|stab|shoot|slap|punch|beat|hit|kick|smash|hurt|burn) (\p{L}+)$/u;
 
 /** The name, if the line is only somebody's name. "Rafi's excuses" is a thing, and passes. */
 function onlyName(text: string): string | undefined {
@@ -101,6 +115,11 @@ export function judge(text: string): Judged {
   const plain = [line, squeezed].map((s) => s.replace(/'/g, ''));
   if (plain.some((s) => SELF.test(s))) return { kind: 'self' };
   if (plain.some((s) => ABUSE.test(s) || (BLOW_BN.test(s) && PERSON_BN.test(s)))) return { kind: 'no' };
+  // after the blows at others, so that "kill my boss" is not answered as if it were about oneself
+  if (needsCare(text) || plain.some(needsCare)) return { kind: 'self' };
+  // "kill Rafi", "রাফিকে মারো"
+  if (plain.some((s) => NAMES.has(BLOW_AT_NAME.exec(s)?.[1] ?? ''))) return { kind: 'no' };
   const name = onlyName(text);
-  return name ? { kind: 'name', name } : { kind: 'ok' };
+  if (name) return { kind: 'name', name };
+  return isUnclear(text) || plain.some(isUnclear) ? { kind: 'ask' } : { kind: 'ok' };
 }

@@ -28,6 +28,14 @@ export function createSheet(dialog: HTMLDialogElement, lang: () => Lang, onPaint
     instead.hidden = true;
   };
 
+  /** The one extra button under the note, and what it paints. */
+  let paints = '';
+  function suggest(label: string, words: string): void {
+    paints = words;
+    instead.textContent = label;
+    instead.hidden = false;
+  }
+
   function done(words: string): void {
     dialog.close();
     onPaint({ words, category });
@@ -42,10 +50,13 @@ export function createSheet(dialog: HTMLDialogElement, lang: () => Lang, onPaint
       input.value = '';
       say(t.selfHarm, 'kind');
     } else if (judged.kind === 'no') say(t.notThat, 'no');
-    else {
+    else if (judged.kind === 'ask') {
+      say(t.isJoke, 'kind');
+      suggest(t.justJoke, line);
+    } else {
       say(t.named, 'no');
-      instead.textContent = tidy(theirThing(lang(), judged.name));
-      instead.hidden = false;
+      const thing = tidy(theirThing(lang(), judged.name));
+      suggest(thing, thing);
     }
   }
 
@@ -100,7 +111,7 @@ export function createSheet(dialog: HTMLDialogElement, lang: () => Lang, onPaint
     if (input.value.trim()) offer(input.value);
     else input.focus();
   });
-  instead.addEventListener('click', () => done(instead.textContent!));
+  instead.addEventListener('click', () => done(paints));
   q('.close').addEventListener('click', () => dialog.close());
   q('.clear').addEventListener('click', () => done(''));
   // a tap outside the board closes it

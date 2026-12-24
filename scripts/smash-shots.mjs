@@ -1,5 +1,5 @@
 // Screenshots and filmstrips of every state, from a running preview, with the clock stepped by hand.
-// Run: node scripts/smash-shots.mjs [what] [port]   what: states, film, card (default all)
+// Run: node scripts/smash-shots.mjs [what] [port]   what: states, film, card, runs (default all)
 import { mkdir, writeFile } from 'node:fs/promises';
 import { existsSync } from 'node:fs';
 import { chromium } from '@playwright/test';
@@ -148,5 +148,27 @@ if (only === 'all' || only === 'card') {
       await page.close();
     }
   }
+}
+if (only === 'all' || only === 'runs') {
+  await Promise.all(
+    [['en', 360, 740], ['bn', 320, 568]].map(async ([lang, w, h]) => {
+      const page = await open(lang, w, h, 2);
+      for (let i = 1; i <= 10; i++) {
+        await smash(page, 0);
+        await run(page, 3600);
+        if (i === 5 || i === 10) {
+          await shot(page, `${lang}-${w}-run${i}`);
+          await page.click('.replay');
+          await run(page, 900);
+          await shot(page, `${lang}-${w}-run${i}-replay`);
+          await run(page, 12000);
+        }
+        await page.click('.again');
+        await run(page, 700);
+      }
+      await shot(page, `${lang}-${w}-run10-ready`);
+      await page.close();
+    }),
+  );
 }
 await browser.close();

@@ -73,6 +73,8 @@ const stage = createStage({
 if (query.has('manual')) Object.assign(window, { smashStage: stage });
 
 const picker = createPicker(el('.picker'), (next) => {
+  // the same thing again, with its wreckage on the floor, is "again"
+  if (next === kind && stage.state === 'settled') return stage.sweep();
   kind = next;
   picker.choose(kind);
   stage.set(kind, label());
@@ -83,6 +85,7 @@ const sheet = createSheet(el<HTMLDialogElement>('.sheet'), () => i18n.lang, (cho
   words = chosen.words;
   category = words ? chosen.category : 'other';
   nameBoard();
+  nameHit();
   stage.set(kind, label());
   showCount();
 });
@@ -93,7 +96,8 @@ const label = (): Label => ({ words, year: i18n.t('line2'), font: titleFont() })
 /** Fetch the faces in use before measuring the lettering. */
 const faces = () =>
   Promise.all([
-    document.fonts.load(`40px ${titleFont()}`, `${i18n.t('title')}${words}`),
+    // the subset files carry no unicode-range: naming Galada would fetch it even for Latin words
+    document.fonts.load(`40px ${i18n.lang === 'en' && !/[\u0980-\u09ff]/.test(words) ? 'Shrikhand' : titleFont()}`, `${i18n.t('title')}${words}`),
     document.fonts.load("700 16px 'Baloo Da 2'", `${i18n.t('other')}${words}`),
   ]).catch(() => {});
 

@@ -8,7 +8,7 @@ import type { Lang } from '../../../shared/i18n';
 import { backdrop } from './art/backdrop';
 import { BLUE, BLUE_DEEP, CREAM, INK, ORANGE, PINK, RED, SKY, YELLOW } from './art/palette';
 import { centroid, type Pt } from './geom';
-import { layout } from './layout';
+import { layout, type Layout } from './layout';
 import { OBJECTS } from './objects';
 import type { Part } from './objects/types';
 import { cutPart, type Shot } from './stage';
@@ -26,10 +26,9 @@ const W = 360;
 const H = 640;
 const SCALE = 3;
 
-/** The painted panel, as a picture: the same SVG the page shows. */
-async function panel(): Promise<HTMLImageElement> {
-  const l = layout(W, H);
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${W * SCALE}" height="${H * SCALE}" viewBox="0 0 ${W} ${H}">${backdrop(l)}</svg>`;
+/** The painted panel, as a picture: the same SVG the page shows, at any shape. */
+export async function panel(l: Layout, scale: number, strip = true): Promise<HTMLImageElement> {
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${l.w * scale}" height="${l.h * scale}" viewBox="0 0 ${l.w} ${l.h}">${backdrop(l, strip)}</svg>`;
   const url = URL.createObjectURL(new Blob([svg], { type: 'image/svg+xml' }));
   try {
     const image = new Image();
@@ -41,7 +40,7 @@ async function panel(): Promise<HTMLImageElement> {
   }
 }
 
-function star(g: CanvasRenderingContext2D, at: Pt, r: number, spikes: number, color: string): void {
+export function star(g: CanvasRenderingContext2D, at: Pt, r: number, spikes: number, color: string): void {
   g.beginPath();
   for (let i = 0; i < spikes * 2; i++) {
     const a = (i / (spikes * 2)) * Math.PI * 2 + 0.2;
@@ -90,7 +89,7 @@ export async function paintCard(shot: Shot, words: CardWords): Promise<HTMLCanva
   canvas.width = W * SCALE;
   canvas.height = H * SCALE;
   const g = canvas.getContext('2d')!;
-  g.drawImage(await panel(), 0, 0);
+  g.drawImage(await panel(layout(W, H), SCALE), 0, 0);
   g.scale(SCALE, SCALE);
   g.lineJoin = g.lineCap = 'round';
   const l = layout(W, H);

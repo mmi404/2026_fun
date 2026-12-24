@@ -83,3 +83,22 @@ test('very long words and a family of emoji are kept whole', async ({ page }) =>
   await write(page, `${'ক'.repeat(23)}👨‍👩‍👧 আরো`);
   await expect(page.locator('.board-text')).toHaveText(`${'ক'.repeat(23)}👨‍👩‍👧`);
 });
+
+for (const [lang, words, joke] of [
+  ['en', 'everything ends', 'Just a joke, paint it'],
+  ['bn', 'জীবনটাই', 'মজা করেই লিখেছি'],
+] as const)
+  test(`${lang}: an unclear line is asked about, and painted only on a yes`, async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 568 });
+    await open(page, `lang=${lang}&manual`);
+    await page.locator('.board').click();
+    await page.locator('#words').fill(words);
+    await page.locator('.paint').click();
+    const yes = page.getByRole('button', { name: joke });
+    await expect(yes).toBeInViewport({ ratio: 1 });
+    if (process.env.SHOT) await page.screenshot({ path: `${process.env.SHOT}/ask-${lang}.png` });
+    expect(await page.locator('.sheet').evaluate((s) => s.scrollWidth - s.clientWidth)).toBeLessThanOrEqual(0);
+    await yes.click();
+    await expect(page.locator('.sheet')).toBeHidden();
+    await expect(page.locator('.board')).toContainText(words);
+  });

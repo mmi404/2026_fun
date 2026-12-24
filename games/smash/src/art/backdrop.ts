@@ -189,10 +189,11 @@ function bumper(l: Layout): string {
   return out;
 }
 
-export function backdrop(l: Layout): string {
+/** `strip` off leaves out the bumper, for pictures that have none. */
+export function backdrop(l: Layout, strip = true): string {
   const tinShine =
     `<linearGradient id="tin" x1="0" y1="0" x2="1" y2="1">` +
     ['#EDF1F7', '#9AA3B8', '#F6F8FC', '#8B93A8', '#DDE2EC'].map((c, i) => `<stop offset="${i / 4}" stop-color="${c}"/>`).join('') +
     `</linearGradient>`;
-  return `<defs>${motifDefs()}${tinShine}</defs>` + sky(l) + birds(l) + pond(l) + frame(l) + bumper(l) + tinEdge(l);
+  return `<defs>${motifDefs()}${tinShine}</defs>` + sky(l) + birds(l) + pond(l) + frame(l) + (strip ? bumper(l) : '') + tinEdge(l);
 }

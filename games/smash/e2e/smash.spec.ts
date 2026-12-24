@@ -1,6 +1,6 @@
 /** The blow itself, with the real clock and the real finger, and what it sounds like. */
 import { expect, test, type Page } from '@playwright/test';
-import { collectErrors, expectNoOverflow, goAgain, LANGS, open, panel, run, smash, smashAndSettle } from './helpers';
+import { collectErrors, expectNoOverflow, goAgain, LANGS, open, panel, run, smash, smashAndSettle, type Staged } from './helpers';
 
 const settled = (page: Page) => expect(panel(page)).toHaveAttribute('data-state', 'settled', { timeout: 6000 });
 
@@ -75,9 +75,14 @@ test('makes noise when smashed, a different one for each thing, and none when mu
   for (const kind of ['bottle', 'tv', 'clock']) {
     await page.locator(`[data-kind="${kind}"]`).click();
     await run(page, 800);
+    // the voices struck at the blow itself; what lands afterwards is left to chance
+    await run(page, 500);
+    await page.evaluate(() => (window as unknown as Staged).smashStage.press());
+    await run(page, 900);
     const before = await started();
-    await smashAndSettle(page);
+    await page.evaluate(() => (window as unknown as Staged).smashStage.release());
     heard.push((await started()) - before);
+    await run(page, 3600);
     await goAgain(page);
   }
   for (const n of heard) expect(n).toBeGreaterThan(20);

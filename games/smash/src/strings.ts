@@ -5,7 +5,7 @@ export type Key =
   | 'title' | 'line1' | 'line2' | 'slogan' | 'other' | 'otherLabel' | 'mute' | 'hint' | 'again' | 'crash' | 'broken'
   | 'hit_bottle' | 'hit_tv' | 'hit_clock' | 'name_bottle' | 'name_tv' | 'name_clock' | 'pick'
   | 'write' | 'change' | 'sheetTitle' | 'field' | 'short' | 'paint' | 'close' | 'clear' | 'kinds' | 'ready'
-  | 'tip' | 'selfHarm' | 'notThat' | 'named' | 'theirThing'
+  | 'tip' | 'selfHarm' | 'isJoke' | 'justJoke' | 'notThat' | 'named' | 'theirThing'
   | 'cat_work' | 'cat_exams' | 'cat_traffic' | 'cat_ex' | 'cat_other'
   | 'worldTop' | 'youTop' | 'smashed' | 'youAre' | 'youAreTail' | 'beFirst' | 'firstTail' | 'soFar'
   | 'combo3' | 'combo5' | 'combo10'
@@ -43,6 +43,8 @@ export const strings: Strings<Key> = {
     ready: 'Ready-made',
     tip: 'Smash the thing, not the person. Your words stay on this phone.',
     selfHarm: 'Not this one. You matter more than any joke. If things feel heavy, please tell someone you trust today.',
+    isJoke: 'Is this one a joke? If it’s about you and it feels heavy, please tell someone you trust today.',
+    justJoke: 'Just a joke, paint it',
     notThat: 'Let’s not paint that one. Try something else?',
     named: 'People we leave alone. Smash the thing about them.',
     theirThing: '{name}’s excuses',
@@ -104,6 +106,8 @@ export const strings: Strings<Key> = {
     ready: 'রেডিমেড',
     tip: 'মানুষ না, তার কাণ্ডটা ভাঙো। তোমার লেখা এই ফোনেই থাকে।',
     selfHarm: 'এইটা না। যেকোনো মজার চেয়ে তুমি অনেক দামি। মন ভারী লাগলে আজই কাছের কাউকে বলো।',
+    isJoke: 'এইটা কি মজা করে লেখা? যদি নিজের কথা হয় আর মন ভারী লাগে, আজই কাছের কাউকে বলো।',
+    justJoke: 'মজা করেই লিখেছি',
     notThat: 'এইটা থাক। অন্য কিছু লিখবে?',
     named: 'মানুষ ভাঙি না। তার কাণ্ডটা ভাঙো।',
     theirThing: '{name} অজুহাত',
