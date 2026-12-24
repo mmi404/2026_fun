@@ -1,0 +1,26 @@
+/* The card, and under it the printed slip it came with, both edged in black. */
+.thing-funeral {
+  background: #111010;
+  color: #111010;
+  padding: 0 9px 9px;
+  rotate: 1.6deg;
+  max-width: 300px;
+}
+.thing-funeral img { margin: 0 -9px; width: calc(100% + 18px); max-width: none; }
+.thing-funeral .label {
+  display: block;
+  text-align: center;
+  background: #f4eedd;
+  padding: 10px 14px 12px;
+  border-block: 3px double #a9a9a4;
+}
+.thing-funeral h2 {
+  font: 400 27px/1.2 'Pirata One', 'Tiro Bangla', serif;
+  text-wrap: balance;
+}
+.thing-funeral p {
+  font: italic 400 16px/1.35 'Old Standard TT', 'Tiro Bangla', serif;
+  text-wrap: balance;
+}
+:root[lang='bn'] .thing-funeral h2 { font: 400 23px/1.45 'Tiro Bangla', serif; }
+:root[lang='bn'] .thing-funeral p { font: 400 16px/1.55 'Tiro Bangla', serif; }
