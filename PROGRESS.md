@@ -12,3 +12,5 @@
 
 ## Decisions
 - 2026-12-24: one repo and one website instead of five repos (owner's choice).
+- 2026-12-24: the judge is জজ সাহেব in Bangla, never হুজুর, which mostly means a cleric in Dhaka and could offend. Owner to confirm.
+- 2026-12-24: all five games are built in parallel, each in its own worktree (see `docs/SERIES.md`).

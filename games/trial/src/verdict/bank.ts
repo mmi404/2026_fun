@@ -16,7 +16,7 @@ export const BANK: Record<Category, readonly (Record<Lang, Lines> & { hint?: str
     {
       hint: 'membership,admission,fee,paid,pay,paying,never went,taka,টাকা,মেম্বারশিপ,ভর্তি',
       en: ['Desertion of a Gym Membership', 'The treadmill has filed a missing person report. The monthly fee attends far more faithfully than you.', 'Visit the gym and explain yourself to the man at the front desk in complete sentences.'],
-      bn: ['জিম মেম্বারশিপ পরিত্যাগ', 'ট্রেডমিল থানায় জিডি করেছে। আপনার টাকা প্রতি মাসে হাজিরা দেয়, আপনাকে সেখানে কালেভদ্রে দেখা যায়।', 'জিমে গিয়ে রিসিপশনের ভাইকে দাঁড়িয়ে বুঝিয়ে বলবেন, এতদিন কোথায় ছিলেন।'],
+      bn: ['জিম মেম্বারশিপ পরিত্যাগ', 'ট্রেডমিল থানায় জিডি করেছে। আপনার টাকা মাসে মাসে হাজিরা দেয়, আপনার কোনো পাত্তা নেই।', 'জিমে গিয়ে রিসিপশনের ভাইকে দাঁড়িয়ে বুঝিয়ে বলবেন, এতদিন কোথায় ছিলেন।'],
     },
     {
       hint: 'shoe,sneaker,towel,bottle,outfit,juta,জুতা,তোয়ালে',
@@ -45,17 +45,17 @@ export const BANK: Record<Category, readonly (Record<Lang, Lines> & { hint?: str
     {
       hint: 'syllabus,chapter,সিলেবাস,অধ্যায়',
       en: ['Abandonment of a Syllabus', 'You have opened Chapter One eleven times. Chapter Two has never heard of you.', 'Read one full page while an elder stands guard over your phone.'],
-      bn: ['সিলেবাস পরিত্যাগ', 'প্রথম অধ্যায় খুলেছেন এগারোবার। দ্বিতীয় অধ্যায় আপনাকে চেনেই না।', 'ফোনটা আম্মার আঁচলে বেঁধে রেখে টানা এক পাতা পড়বেন।'],
+      bn: ['সিলেবাস পরিত্যাগ', 'প্রথম অধ্যায় খুলেছেন এগারোবার। দ্বিতীয় অধ্যায় আপনাকে চেনেই না।', 'ফোনটা মায়ের আঁচলে বেঁধে রেখে টানা এক পাতা পড়বেন।'],
     },
     {
       hint: 'highlight,highlighter,হাইলাইট,দাগ',
       en: ['Reckless Highlighting', 'The whole book is now yellow. Asked to recall one line, the accused requested a short break.', 'Surrender one highlighter and recite three of the lines you attacked with it.'],
-      bn: ['বেপরোয়া হাইলাইটিং', 'পুরো বই এখন হলুদ। একটা লাইন মুখস্থ বলতে বলায় আপনি পানি খাওয়ার বিরতি চেয়েছেন।', 'একটা হাইলাইটার আদালতে জমা দেবেন, আর যা দাগিয়েছেন তার তিন লাইন মুখস্থ বলবেন।'],
+      bn: ['বেপরোয়া হাইলাইটিং', 'পুরো বই এখন হলুদ। একটা লাইন মুখস্থ শুনতে চাইতেই আপনি পানি খাওয়ার বিরতি চেয়েছেন।', 'একটা হাইলাইটার আদালতে জমা দেবেন, আর যা দাগিয়েছেন তার তিন লাইন মুখস্থ বলবেন।'],
     },
     {
       hint: 'night before,last night,last minute,cram,আগের রাত,রাত জেগে,rat jege,raat jege,ager rat',
       en: ['Night-Before Scholarship', 'A year of learning was attempted between 1 a.m. and the gate of the exam hall.', 'Finish your next revision a week early and sit alone with the strange calm that follows.'],
-      bn: ['এক রাতের পাণ্ডিত্য', 'সারা বছরের পড়া ধরেছেন রাত একটায়, বাকিটা সেরেছেন পরীক্ষার হলের গেটে দাঁড়িয়ে।', 'পরের পরীক্ষার পড়া সাত দিন আগে শেষ করে বাকি সাত দিন অস্বস্তিতে বসে থাকবেন।'],
+      bn: ['এক রাতের পাণ্ডিত্য', 'সারা বছরের পড়া ধরেছেন রাত একটায়, বাকিটা সেরেছেন পরীক্ষার হলের গেটে দাঁড়িয়ে।', 'পরের পরীক্ষার পড়া সাত দিন আগে শেষ করে সন্দেহজনক রকম শান্ত মনে একা বসে থাকবেন।'],
     },
     {
       hint: 'group study,গ্রুপ স্টাডি',
@@ -78,11 +78,11 @@ export const BANK: Record<Category, readonly (Record<Lang, Lines> & { hint?: str
     },
     {
       en: ['Offences Against Academia', 'Your books have filed a joint statement. It is long, and they expect you to skim it.', 'Sit at a desk for twenty minutes with one book and nothing that glows.'],
-      bn: ['বিদ্যার বিরুদ্ধে অপরাধ', 'আপনার বইগুলো যৌথ বিবৃতি দিয়েছে। বিবৃতিটা লম্বা, তাদের ধারণা আপনি চোখ বুলিয়ে রেখে দেবেন।', 'একটা বই নিয়ে বিশ মিনিট টেবিলে বসবেন, আশেপাশে আলো জ্বলা কোনো পর্দা থাকবে না।'],
+      bn: ['বিদ্যার বিরুদ্ধে অপরাধ', 'আপনার বইগুলো যৌথ বিবৃতি দিয়েছে। বিবৃতিটা লম্বা, তাদের ধারণা আপনি চোখ বুলিয়ে রেখে দেবেন।', 'একটা বই নিয়ে বিশ মিনিট টেবিলে বসবেন, আশেপাশে আলো জ্বলে এমন কোনো স্ক্রিন থাকবে না।'],
     },
     {
       en: ['Grave Matters of the Classroom', 'His Lordship also sat exams once, and insists on describing them before he rules.', 'Hear an elder\'s full story about their school days without interrupting once.'],
-      bn: ['পড়াশোনা সংক্রান্ত গুরুতর বিষয়', 'হুজুরও একদিন পরীক্ষা দিয়েছিলেন। রায়ের আগে সেই গল্প আপনাকে শুনতেই হবে।', 'কোনো মুরুব্বির “আমাদের সময়ে” গল্পটা মাঝখানে না থামিয়ে পুরোটা শুনবেন।'],
+      bn: ['পড়াশোনা সংক্রান্ত গুরুতর বিষয়', 'জজ সাহেবও একদিন পরীক্ষা দিয়েছিলেন। রায়ের আগে সেই গল্প আপনাকে শুনতেই হবে।', 'কোনো মুরুব্বির “আমাদের সময়ে” গল্পটা মাঝখানে না থামিয়ে পুরোটা শুনবেন।'],
     },
   ],
   food: [
@@ -109,7 +109,7 @@ export const BANK: Record<Category, readonly (Record<Lang, Lines> & { hint?: str
     {
       hint: 'stole,steal,stolen,stealing,roommate*,মেস,রুমমেট,চুরি,churi,chips,চিপস,egg,ডিম',
       en: ['Theft from a Shared Shelf', 'Something belonging to somebody else is now part of you. The owner had counted.', 'Buy a better replacement and present it to the owner with both hands.'],
-      bn: ['ভাগের তাকে চুরি', 'অন্যের একটা জিনিস এখন আপনার পেটে। মালিক কিন্তু গুনে রেখেছিলেন।', 'একই জিনিস আরও ভালো দেখে কিনে দুই হাতে মালিকের কাছে তুলে দেবেন।'],
+      bn: ['যৌথ তাক থেকে চুরি', 'অন্যের একটা জিনিস এখন আপনার পেটে। মালিক কিন্তু গুনে রেখেছিলেন।', 'একই জিনিস আরও ভালো দেখে কিনে দুই হাতে মালিকের কাছে তুলে দেবেন।'],
     },
     {
       en: ['A Grave Matter of Appetite', 'On hearing your statement, the court adjourned to find out what is for lunch.', 'Cook one dish yourself and serve it to a witness who is allowed to be honest.'],
@@ -133,7 +133,7 @@ export const BANK: Record<Category, readonly (Record<Lang, Lines> & { hint?: str
     {
       hint: 'on the way,rastay,রাস্তায়',
       en: ['False Report of Location', 'At 9:40 you said “I\'m on the road.” Investigators traced the road to your pillow.', 'Answer your next call from bed with the words “I am here with my pillow.”'],
-      bn: ['ভুয়া অবস্থান জ্ঞাপন', '৯টা ৪০-এ ফোনে বলেছেন “আমি রাস্তায়”। তদন্তে দেখা যায় রাস্তাটা কোলবালিশ পর্যন্তই।', 'পরেরবার বিছানা থেকে কল ধরলে প্রথমেই বলবেন, “আমি কোলবালিশের সঙ্গে আছি।”'],
+      bn: ['ভুয়া অবস্থান জ্ঞাপন', '৯টা ৪০-এ ফোনে বলেছেন “আমি রাস্তায়”। তদন্তে দেখা গেছে, রাস্তাটা শেষ হয়েছে আপনার কোলবালিশে।', 'পরেরবার বিছানা থেকে কল ধরলে প্রথমেই বলবেন, “আমি কোলবালিশের সঙ্গে আছি।”'],
     },
     {
       hint: 'midnight,all night,late night,3am,4am,3 am,4 am,rat jaga,৩টা,৪টা,raat jaga,রাত জাগ,রাত জেগে,রাত তিনটা',
@@ -143,16 +143,16 @@ export const BANK: Record<Category, readonly (Record<Lang, Lines> & { hint?: str
     {
       hint: 'nap,napped,napping,afternoon,dupur,দুপুর,ভাতঘুম',
       en: ['Aggravated Afternoon Napping', 'A twenty-minute nap began after lunch. You woke in darkness and asked what year it was.', 'Set your next nap alarm on top of the wardrobe and climb up to silence it.'],
-      bn: ['ভাতঘুমে সীমা লঙ্ঘন', 'ভাত খেয়ে বিশ মিনিটের জন্য শুয়েছিলেন। উঠেছেন অন্ধকারে, আর জিজ্ঞেস করেছেন আজ কী বার।', 'পরের ভাতঘুমের অ্যালার্ম রাখবেন আলমারির মাথায়, টুলে উঠে বন্ধ করবেন।'],
+      bn: ['ভাতঘুমে সীমা লঙ্ঘন', 'ভাত খেয়ে বিশ মিনিটের জন্য শুয়েছিলেন। উঠেছেন অন্ধকারে, আর জিজ্ঞেস করেছেন এটা কোন সাল।', 'পরের ভাতঘুমের অ্যালার্ম রাখবেন আলমারির মাথায়, টুলে উঠে বন্ধ করবেন।'],
     },
     {
       hint: '=bed,bichana,বিছানা',
       en: ['Unlawful Occupation of a Bed', 'The mattress now holds your permanent outline and has started claiming tenant rights.', 'Make the bed tight every morning for a week so that climbing back in feels criminal.'],
-      bn: ['বিছানা অবৈধ দখল', 'তোশকে আপনার স্থায়ী ছাপ পড়ে গেছে। সে এখন ভাড়াটিয়ার অধিকার দাবি করছে।', 'সাত দিন সকালে উঠেই বিছানা টানটান করবেন, যাতে আবার শুতে গেলে অপরাধী লাগে।'],
+      bn: ['বিছানা অবৈধ দখল', 'তোশকে আপনার স্থায়ী ছাপ পড়ে গেছে। সে এখন ভাড়াটিয়ার অধিকার দাবি করছে।', 'সাত দিন সকালে উঠেই বিছানা টানটান করবেন, যাতে আবার শুতে গেলে নিজেকে অপরাধী লাগে।'],
     },
     {
       en: ['A Matter Involving Sleep', 'The court has examined your relationship with your pillow and calls it complicated.', 'Inform your pillow, out loud, that the two of you need some boundaries.'],
-      bn: ['নিদ্রাসংক্রান্ত মামলা', 'বালিশের সঙ্গে আপনার সম্পর্ক খতিয়ে দেখে আদালত বলছে, ব্যাপারটা জটিল।', 'বালিশকে শুনিয়ে বলবেন, আপনাদের সম্পর্কে এবার কিছু নিয়ম দরকার।'],
+      bn: ['নিদ্রাসংক্রান্ত মামলা', 'বালিশের সঙ্গে আপনার সম্পর্ক খতিয়ে দেখে আদালত বলছে, ব্যাপারটা জটিল।', 'বালিশকে শুনিয়ে বলবেন, আপনাদের দুজনের মধ্যে এবার কিছু সীমারেখা দরকার।'],
     },
     {
       en: ['Disorder in the Hours of Rest', 'Your body clock was summoned. It arrived at the wrong time and would not say why.', 'For one full day, ask the eldest person present before you are allowed to yawn.'],
@@ -160,7 +160,7 @@ export const BANK: Record<Category, readonly (Record<Lang, Lines> & { hint?: str
     },
     {
       en: ['Dealings with a Mattress', 'The subject is so restful that His Lordship has removed his wig to consider it.', 'Fold your quilt into a perfect square and invite someone to inspect it.'],
-      bn: ['তোশক সংক্রান্ত লেনদেন', 'বিষয়টা এতই আরামদায়ক যে হুজুর পরচুলা খুলে বিবেচনা করছেন।', 'কাঁথাটা নিখুঁত চার ভাঁজ করে কাউকে ডেকে পরিদর্শন করাবেন।'],
+      bn: ['তোশক সংক্রান্ত লেনদেন', 'বিষয়টা এতই আরামদায়ক যে জজ সাহেব পরচুলা খুলে বিবেচনা করছেন।', 'কাঁথাটা নিখুঁত চার ভাঁজ করে কাউকে ডেকে পরিদর্শন করাবেন।'],
     },
   ],
   phone: [
@@ -172,7 +172,7 @@ export const BANK: Record<Category, readonly (Record<Lang, Lines> & { hint?: str
     {
       hint: 'reel,tiktok,video,=রিল,রিলস',
       en: ['Perjury Concerning One Last Reel', 'You swore to watch one video. At 140 the court stopped counting out of pity.', 'Narrate your last five videos from memory to a patient elder.'],
-      bn: ['“আর একটা রিল” মিথ্যা সাক্ষ্য', 'শপথ করেছিলেন একটাই দেখবেন। ১৪০ নম্বরে গিয়ে আদালত মায়া করে গোনা বন্ধ করে দেয়।', 'শেষ দেখা পাঁচটা রিলের কাহিনি এক মুরুব্বিকে না দেখে শোনাবেন।'],
+      bn: ['“আর একটা রিল” বলে মিথ্যা শপথ', 'শপথ করেছিলেন একটাই দেখবেন। ১৪০ নম্বরে গিয়ে আদালত মায়া করে গোনা বন্ধ করে দেয়।', 'শেষ দেখা পাঁচটা রিলের কাহিনি এক মুরুব্বিকে মুখস্থ শোনাবেন।'],
     },
     {
       hint: 'battery,charge,charger,ব্যাটারি,চার্জ',
@@ -191,7 +191,7 @@ export const BANK: Record<Category, readonly (Record<Lang, Lines> & { hint?: str
     },
     {
       en: ['Matters Arising from a Screen', 'The court asked your phone for its side. It lit up and demanded a software update.', 'Keep it face down for one whole meal and talk to whoever sits across from you.'],
-      bn: ['পর্দাঘটিত মামলা', 'আদালত আপনার ফোনের বক্তব্য চেয়েছিল। সে জ্বলে উঠে আগে আপডেট চেয়েছে।', 'পুরো এক বেলা খাওয়ার সময় ফোন উপুড় থাকবে, কথা বলবেন সামনের মানুষের সঙ্গে।'],
+      bn: ['স্ক্রিনঘটিত মামলা', 'আদালত আপনার ফোনের বক্তব্য চেয়েছিল। সে জ্বলে উঠে আগে আপডেট চেয়েছে।', 'এক বেলার খাওয়া শেষ না হওয়া পর্যন্ত ফোন উপুড় থাকবে, গল্প করবেন সামনের মানুষের সঙ্গে।'],
     },
     {
       en: ['Improper Relations with a Device', 'You and your handset have been seen together. Neither party is denying it.', 'Sit your phone beside a potted plant and leave them alone for an hour.'],
@@ -199,7 +199,7 @@ export const BANK: Record<Category, readonly (Record<Lang, Lines> & { hint?: str
     },
     {
       en: ['Digital Misconduct', 'His Lordship cannot operate the evidence and has sent for a nephew.', 'Teach an elder one thing on their phone, patiently, twice if required.'],
-      bn: ['ডিজিটাল অসদাচরণ', 'প্রমাণ হিসেবে জমা পড়া যন্ত্রটা হুজুর চালাতে পারছেন না। ভাগ্নেকে ডাকা হয়েছে।', 'একজন মুরুব্বিকে তাঁর ফোনের একটা জিনিস ধৈর্য ধরে শেখাবেন, দরকারে দুইবার।'],
+      bn: ['ডিজিটাল অসদাচরণ', 'প্রমাণ হিসেবে জমা পড়া যন্ত্রটা জজ সাহেব চালাতে পারছেন না। ভাগ্নেকে ডাকা হয়েছে।', 'একজন মুরুব্বিকে তাঁর ফোনের একটা জিনিস ধৈর্য ধরে শেখাবেন, দরকারে দুইবার।'],
     },
   ],
   love: [
@@ -229,7 +229,7 @@ export const BANK: Record<Category, readonly (Record<Lang, Lines> & { hint?: str
     },
     {
       en: ['A Matter of Romance', 'His Lordship claims no experience of such things and has blushed through his powder.', 'Write one honest sentence by hand and read it before deciding anything.'],
-      bn: ['প্রণয় সংক্রান্ত মামলা', 'হুজুর বলছেন এসব ব্যাপারে তাঁর অভিজ্ঞতা নেই, অথচ তাঁর কান লাল হয়ে গেছে।', 'নিজের হাতে একটা সৎ বাক্য লিখে পড়বেন, তারপর যা করার করবেন।'],
+      bn: ['প্রণয় সংক্রান্ত মামলা', 'জজ সাহেব বলছেন এসব ব্যাপারে তাঁর অভিজ্ঞতা নেই, অথচ তাঁর কান লাল হয়ে গেছে।', 'নিজের হাতে একটা সৎ বাক্য লিখে পড়বেন, তারপর যা করার করবেন।'],
     },
     {
       en: ['Acting Under the Influence of Feelings', 'You appear to have had a feeling, after which you did something, or nothing.', 'Take a walk without rehearsing any conversation, past or future.'],
@@ -250,7 +250,7 @@ export const BANK: Record<Category, readonly (Record<Lang, Lines> & { hint?: str
     {
       hint: 'discount,sale,offer,ডিসকাউন্ট,ছাড়ে,অফার',
       en: ['Self-Deception by Discount', 'You spent 1,200 to save 150 and have been calling yourself clever ever since.', 'Before your next sale purchase, write the reason on your palm and show a friend.'],
-      bn: ['ছাড়ের নামে আত্মপ্রতারণা', 'দেড়শ টাকা বাঁচাতে বারোশ খরচ করে সবাইকে বলেছেন কী দাঁওটাই না মেরেছেন।', 'পরের অফারে কিছু কেনার আগে কারণটা হাতের তালুতে লিখে এক বন্ধুকে দেখাবেন।'],
+      bn: ['ছাড়ের নামে আত্মপ্রতারণা', 'দেড়শ টাকা বাঁচাতে বারোশ খরচ করে বলে বেড়াচ্ছেন, “কী দাঁওটাই না মেরেছি!”', 'পরের অফারে কিছু কেনার আগে কারণটা হাতের তালুতে লিখে এক বন্ধুকে দেখাবেন।'],
     },
     {
       hint: 'savings,piggy bank,মাটির ব্যাংক,সঞ্চয়,জমানো',
@@ -273,11 +273,11 @@ export const BANK: Record<Category, readonly (Record<Lang, Lines> & { hint?: str
     },
     {
       en: ['A Matter of Finance', 'Called to testify, your wallet opened only with the greatest reluctance.', 'Buy somebody a cup of tea and never mention it again.'],
-      bn: ['অর্থনৈতিক মামলা', 'সাক্ষ্য দিতে ডাকা হলে আপনার মানিব্যাগ মুখ খুলেছে খুবই অনিচ্ছায়।', 'একজনকে এক কাপ চা খাওয়াবেন এবং কথাটা আর কখনো তুলবেন না।'],
+      bn: ['টাকাকড়ি সংক্রান্ত মামলা', 'সাক্ষ্য দিতে ডাকা হলে আপনার মানিব্যাগ মুখ খুলেছে খুবই অনিচ্ছায়।', 'একজনকে এক কাপ চা খাওয়াবেন এবং কথাটা আর কখনো তুলবেন না।'],
     },
     {
       en: ['Irregularities in the Accounts', 'His Lordship has tried the arithmetic twice and now wishes to lie down.', 'Hunt down one lost coin at home and enter it formally in a ledger.'],
-      bn: ['হিসাবে গরমিল', 'হুজুর দুইবার হিসাব মেলাতে গিয়ে এখন একটু শুয়ে থাকতে চাইছেন।', 'বাসায় হারিয়ে থাকা একটা কয়েন খুঁজে বের করে খাতায় রীতিমতো জমা দেখাবেন।'],
+      bn: ['হিসাবে গরমিল', 'জজ সাহেব দুইবার হিসাব মেলাতে গিয়ে এখন একটু শুয়ে থাকতে চাইছেন।', 'বাসায় হারিয়ে থাকা একটা কয়েন খুঁজে বের করে খাতায় রীতিমতো জমা দেখাবেন।'],
     },
   ],
   friends: [
@@ -293,8 +293,8 @@ export const BANK: Record<Category, readonly (Record<Lang, Lines> & { hint?: str
     },
     {
       hint: 'trip,=tour,cox,ট্যুর,কক্সবাজার',
-      en: ['Conspiracy to Tour Cox\'s Bazar', 'The tour has a group chat, a budget and three group names. It has never had a date.', 'Post a real date in the group and telephone each member until they commit.'],
-      bn: ['কক্সবাজার ট্যুর ষড়যন্ত্র', 'ট্যুরের গ্রুপ আছে, বাজেট আছে, গ্রুপের নাম বদলেছে তিনবার। শুধু তারিখটাই নেই।', 'গ্রুপে একটা তারিখ দিয়ে সবাই “হ্যাঁ” না বলা পর্যন্ত একে একে ফোন করবেন।'],
+      en: ['Conspiracy to Tour One Day', 'The tour has a group chat, a budget and three group names. It has never had a date.', 'Post a real date in the group and telephone each member until they commit.'],
+      bn: ['“একদিন ট্যুরে যাব” ষড়যন্ত্র', 'ট্যুরের গ্রুপ আছে, বাজেট আছে, গ্রুপের নাম বদলেছে তিনবার। শুধু তারিখটাই নেই।', 'গ্রুপে একটা তারিখ দিয়ে সবাই “হ্যাঁ” না বলা পর্যন্ত একে একে ফোন করবেন।'],
     },
     {
       hint: 'traffic,=jam,জ্যাম',
@@ -304,7 +304,7 @@ export const BANK: Record<Category, readonly (Record<Lang, Lines> & { hint?: str
     {
       hint: 'birthday,জন্মদিন',
       en: ['Forgetting a Birthday', 'Three days late, you sent “belated” and a picture of somebody else\'s cake.', 'Remember the next one unaided and arrive carrying something that can be eaten.'],
-      bn: ['জন্মদিন বিস্মরণ', 'তিন দিন পর “বিলেটেড” লিখে ইন্টারনেট থেকে নামানো কেকের ছবি পাঠিয়েছেন।', 'পরের জন্মদিন কারও সাহায্য ছাড়া মনে রেখে খাওয়ার মতো কিছু হাতে হাজির হবেন।'],
+      bn: ['জন্মদিন বিস্মরণ', 'তিন দিন পর “বিলেটেড” লিখে ইন্টারনেট থেকে নামানো কেকের ছবি পাঠিয়েছেন।', 'পরের জন্মদিন নিজে থেকে মনে রাখবেন এবং খাওয়ার মতো কিছু হাতে নিয়ে হাজির হবেন।'],
     },
     {
       hint: 'catch up,meet up,meetup,দেখা করি,দেখা হয় না,dekha kor*',
@@ -365,7 +365,7 @@ export const BANK: Record<Category, readonly (Record<Lang, Lines> & { hint?: str
     },
     {
       en: ['A Complaint from the Bureau of Effort', 'His Lordship works one day a week, and even he has raised an eyebrow.', 'Tell one person what you will do tomorrow and grant them the right to check.'],
-      bn: ['পরিশ্রম দপ্তরের অভিযোগ', 'হুজুর নিজে সপ্তাহে একদিন কাজ করেন, তবু আপনার বিবরণ শুনে তাঁর ভ্রু কুঁচকে গেছে।', 'কাল কী করবেন তা একজনকে জানিয়ে রাখবেন এবং তাকে খোঁজ নেওয়ার অধিকার দেবেন।'],
+      bn: ['পরিশ্রম দপ্তরের অভিযোগ', 'জজ সাহেব নিজে সপ্তাহে একদিন কাজ করেন, তবু আপনার বিবরণ শুনে তাঁর ভ্রু কুঁচকে গেছে।', 'কাল কী করবেন তা একজনকে জানিয়ে রাখবেন এবং তাকে খোঁজ নেওয়ার অধিকার দেবেন।'],
     },
   ],
   resolutions: [
@@ -400,33 +400,33 @@ export const BANK: Record<Category, readonly (Record<Lang, Lines> & { hint?: str
     },
     {
       en: ['Offences Against the Future', 'The future you was asked to comment and has requested not to be involved.', 'Write a short letter to yourself for next December with no promises in it.'],
-      bn: ['ভবিষ্যতের বিরুদ্ধে অপরাধ', 'ভবিষ্যতের আপনার মন্তব্য চাওয়া হয়েছিল। তিনি এর মধ্যে জড়াতে চান না।', 'আগামী ডিসেম্বরের নিজেকে ছোট একটা চিঠি লিখবেন, তাতে কোনো প্রতিজ্ঞা থাকবে না।'],
+      bn: ['ভবিষ্যতের বিরুদ্ধে অপরাধ', '“ভবিষ্যতের আপনি”র মন্তব্য চাওয়া হয়েছিল। তিনি এসবে জড়াতে চান না।', 'সামনের ডিসেম্বরে পড়ার জন্য নিজেকে ছোট একটা চিঠি লিখবেন, তাতে কোনো প্রতিজ্ঞা থাকবে না।'],
     },
     {
       en: ['Conduct Concerning Ambition', 'His Lordship admires the ambition and would now like to see its papers.', 'With a clock as witness, give any one ambition ten honest minutes today.'],
-      bn: ['উচ্চাকাঙ্ক্ষাঘটিত আচরণ', 'হুজুর আপনার উচ্চাকাঙ্ক্ষার প্রশংসা করেছেন এবং এবার তার কাগজপত্র দেখতে চেয়েছেন।', 'ঘড়িকে সাক্ষী রেখে আজই যেকোনো একটা স্বপ্নের পেছনে পুরো দশ মিনিট দেবেন।'],
+      bn: ['উচ্চাকাঙ্ক্ষাঘটিত আচরণ', 'জজ সাহেব আপনার উচ্চাকাঙ্ক্ষার প্রশংসা করেছেন এবং এবার তার কাগজপত্র দেখতে চেয়েছেন।', 'ঘড়িকে সাক্ষী রেখে আজই যেকোনো একটা স্বপ্নের পেছনে পুরো দশ মিনিট দেবেন।'],
     },
   ],
   other: [
     {
       en: ['An Offence Without a Name', 'The court has searched every law book and two cookbooks. Your deed appears in none.', 'Explain it all to the eldest person at home and accept their ruling.'],
-      bn: ['নামহীন অপরাধ', 'আদালত সব আইনের বই, এমনকি রান্নার বইও ঘেঁটেছে। আপনার কীর্তি কোথাও নেই।', 'বাসার সবচেয়ে মুরুব্বিকে ঘটনা খুলে বলে তাঁর রায় মাথা পেতে নেবেন।'],
+      bn: ['নামহীন অপরাধ', 'আদালত সব আইনের বই, এমনকি রান্নার বইও ঘেঁটেছে। আপনার কীর্তি কোথাও নেই।', 'বাসার সবচেয়ে বড় মুরুব্বিকে ঘটনা খুলে বলে তাঁর রায় মাথা পেতে নেবেন।'],
     },
     {
       en: ['Bewildering a Sitting Judge', 'His Lordship has read your statement four times and removed his wig to think.', 'Draw the incident on paper and mark yourself clearly with an arrow.'],
-      bn: ['বিচারককে বিভ্রান্ত করা', 'হুজুর আপনার জবানবন্দি চারবার পড়ে এখন পরচুলা খুলে মাথা চুলকাচ্ছেন।', 'ঘটনাটা খাতায় এঁকে বোঝাবেন, ছবিতে নিজেকে তীর দিয়ে চিহ্নিত করবেন।'],
+      bn: ['বিচারককে বিভ্রান্ত করা', 'জজ সাহেব আপনার জবানবন্দি চারবার পড়ে এখন পরচুলা খুলে মাথা চুলকাচ্ছেন।', 'ঘটনাটা খাতায় এঁকে বোঝাবেন, ছবিতে নিজেকে তীর দিয়ে চিহ্নিত করবেন।'],
     },
     {
       en: ['Conduct Requiring a Second Wig', 'His Lordship has sent out for a fatter book, a spare wig and a cone of peanuts.', 'Tell it again at the next family gathering and take questions from the floor.'],
-      bn: ['গভীর তদন্তযোগ্য ঘটনা', 'হুজুর একটা মোটা বই, বাড়তি একটা পরচুলা আর এক ঠোঙা বাদাম আনতে পাঠিয়েছেন।', 'পরের পারিবারিক জমায়েতে ঘটনাটা আবার বলবেন এবং সবার প্রশ্নের উত্তর দেবেন।'],
+      bn: ['দুই পরচুলার মামলা', 'জজ সাহেব একটা মোটা বই, বাড়তি একটা পরচুলা আর এক ঠোঙা বাদাম আনতে পাঠিয়েছেন।', 'পরের পারিবারিক জমায়েতে ঘটনাটা আবার বলবেন এবং সবার প্রশ্নের উত্তর দেবেন।'],
     },
     {
       en: ['Troubling an Idle Court', 'The judge had nothing else today and still feels this could have waited.', 'Bring the bench a cup of tea with the sugar exactly right on the first attempt.'],
-      bn: ['অলস আদালতকে বিরক্ত করা', 'হুজুরের আজ আর কোনো কাজ ছিল না, তবু তাঁর মতে কথাটা পরে বললেও চলত।', 'হুজুরের জন্য এক কাপ চা আনবেন, চিনি প্রথমবারেই ঠিক হতে হবে।'],
+      bn: ['অলস আদালতকে বিরক্ত করা', 'জজ সাহেবের আজ আর কোনো কাজ ছিল না, তবু তাঁর মতে কথাটা পরে বললেও চলত।', 'জজ সাহেবের জন্য এক কাপ চা আনবেন, চিনি প্রথমবারেই ঠিক হতে হবে।'],
     },
     {
       en: ['Originality in the First Degree', 'Most people confess the same few things. You went to the trouble of inventing a new one.', 'Re-enact the whole incident before your family, slowly, with sound effects.'],
-      bn: ['অভিনব অপরাধ আবিষ্কার', 'সবাই ঘুরেফিরে একই কয়েকটা দোষ করে। আপনি কষ্ট করে নতুন একটা বানিয়েছেন।', 'শব্দ-টব্দসহ পুরো ঘটনাটা পরিবারের সামনে ধীরে ধীরে অভিনয় করে দেখাবেন।'],
+      bn: ['অভিনব অপরাধ আবিষ্কার', 'সবাই ঘুরেফিরে একই কয়েকটা দোষ করে। আপনি কষ্ট করে নতুন একটা বানিয়েছেন।', 'সাউন্ড ইফেক্টসহ পুরো ঘটনাটা পরিবারের সামনে ধীরে ধীরে অভিনয় করে দেখাবেন।'],
     },
     {
       en: ['Creating Work for the Clerk', 'The clerk tried to file this under three headings and has now gone home.', 'Design a neat label for this offence and stick it on your own notebook.'],
@@ -442,5 +442,5 @@ export const BANK: Record<Category, readonly (Record<Lang, Lines> & { hint?: str
 
 export const SERIOUS_MESSAGE: Record<Lang, string> = {
   en: 'The court is setting this one aside. It sounds heavy, and you deserve a real person beside you. Please talk to someone you trust, or contact local emergency or support services.',
-  bn: 'এই বিষয়টা আদালত সরিয়ে রাখছে। শুনে ভারী কিছু মনে হচ্ছে, আর এমন সময়ে পাশে একজন মানুষ থাকা দরকার। ভরসার কারও সঙ্গে কথা বলুন, অথবা স্থানীয় জরুরি বা সহায়তা সেবায় যোগাযোগ করুন।',
+  bn: 'এই বিষয়টা আদালত সরিয়ে রাখছে। শুনে মনে হচ্ছে ব্যাপারটা কষ্টের, আর এমন সময়ে পাশে একজন মানুষ থাকা দরকার। ভরসার কারও সঙ্গে কথা বলুন, অথবা স্থানীয় জরুরি বা সহায়তা সেবায় যোগাযোগ করুন।',
 };
