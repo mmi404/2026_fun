@@ -183,19 +183,19 @@ export const QUIPS: Record<Lang, readonly string[]> = {
   ],
 };
 
-/** The message that travels with the next link. */
+/** The message that travels with the next link. Read cold in a chat, each must plainly be a game. */
 export const TAUNTS: Record<Lang, readonly string[]> = {
   en: [
-    'I survived. The bomb is yours now.',
-    'Catch! It lights when you touch it.',
-    'I proved I am sensible. Your turn to try.',
-    'A little present for you. It ticks.',
+    'I survived Pass the Bomb. Your turn to play!',
+    'New game: catch the cracker! One silly question, a few seconds.',
+    'I proved I am sensible in this game. Now you try.',
+    'You are next in our cracker game. Do not let it pop!',
   ],
   bn: [
-    'আমি বেঁচে গেছি। বোম এখন তোমার।',
-    'ধরো! ছুঁলেই সলতে জ্বলবে।',
-    'আমি সমঝদার প্রমাণিত। এবার তোমার পরীক্ষা।',
-    'তোমার জন্য ছোট্ট উপহার। টিকটিক করে।',
+    'পাস দ্য বোম গেমে আমি বেঁচে গেছি। এবার তোমার পালা!',
+    'নতুন গেম: পটকা ধরো! একটা আজব প্রশ্ন, কয়েক সেকেন্ড সময়।',
+    'এই গেমে আমি বুঝদার প্রমাণিত। এবার তোমার পরীক্ষা।',
+    'পটকার গেমে এবার তুমি। হাতে ফাটতে দিয়ো না!',
   ],
 };
 

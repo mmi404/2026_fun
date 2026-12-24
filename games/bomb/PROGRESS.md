@@ -1,6 +1,6 @@
 # Progress
 
-**Now:** Parts 1 to 5 built, awaiting review. **Next:** review, wire into the Worker (below), then Part 6 (card and launch).
+**Now:** Part 6, card and launch files. Parts 1 to 5 reviewed and wired into the Worker.
 
 | Part | Status | Commit | Notes |
 |---|---|---|---|
@@ -29,6 +29,8 @@
 - `server/env.d.ts`: add `BOMB: DurableObjectNamespace;`
 - `wrangler.jsonc`: add binding `{ "name": "BOMB", "class_name": "BombObject" }` and migration `{ "tag": "v2", "new_sqlite_classes": ["BombObject"] }` (next free tag).
 - `src/server/http.ts` repeats the checks in `server/http.ts` so the branch builds alone; it can import them after the merge.
+
+- 2026-12-24 (review of Parts 4-5): every ready-made message must say it is a game; "A little present for you. It ticks." could read as a real threat in a chat.
 
 ## Problems and lessons
 Part 1

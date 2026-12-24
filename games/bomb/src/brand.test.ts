@@ -1,3 +1,4 @@
+import { TAUNTS } from './strings';
 import { describe, expect, it } from 'vitest';
 import { BRANDS, POSES, RAY_COUNTS, SCHEMES, makeLabel } from './brand';
 
@@ -29,4 +30,8 @@ describe('brand names', () => {
     expect(new Set(labels.map((l) => l.rays)).size).toBe(RAY_COUNTS.length);
     expect(new Set(labels.map((l) => l.pose)).size).toBe(POSES.length);
   });
+});
+
+describe('messages sent to a friend', () => {
+  it.each([...TAUNTS.en, ...TAUNTS.bn])('plainly a game: %s', (text) => expect(text).toMatch(/game|Pass the Bomb|গেম/));
 });
