@@ -1,53 +1,11 @@
-/** The painted glass bottle, drawn once into its own canvas; shards are cut from that picture. */
-import { BLUE, CREAM, GREEN, GREEN_DEEP, INK, LIME, ORANGE, PINK, PINK_DEEP, PINK_LIGHT, RED, SKY, YELLOW } from './art/palette';
-import { HALF, outline, TALL } from './shape';
-
-export const MARGIN = 6;
-
-export function trace(ctx: CanvasRenderingContext2D, points: { x: number; y: number }[]): void {
-  ctx.beginPath();
-  points.forEach((q, i) => (i ? ctx.lineTo(q.x, q.y) : ctx.moveTo(q.x, q.y)));
-  ctx.closePath();
-}
-
-function blossom(ctx: CanvasRenderingContext2D, x: number, y: number, r: number, petal: string, heart: string): void {
-  ctx.lineWidth = 1.2;
-  ctx.strokeStyle = INK;
-  ctx.fillStyle = petal;
-  for (let i = 0; i < 6; i++) {
-    const a = (i / 6) * Math.PI * 2;
-    ctx.beginPath();
-    ctx.ellipse(x + Math.cos(a) * r * 0.62, y + Math.sin(a) * r * 0.62, r * 0.5, r * 0.34, a, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.stroke();
-  }
-  ctx.fillStyle = heart;
-  ctx.beginPath();
-  ctx.arc(x, y, r * 0.34, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.stroke();
-}
-
-function leafAt(ctx: CanvasRenderingContext2D, x: number, y: number, len: number, turn: number): void {
-  ctx.save();
-  ctx.translate(x, y);
-  ctx.rotate(turn);
-  ctx.beginPath();
-  ctx.moveTo(0, 0);
-  ctx.quadraticCurveTo(len * 0.5, -len * 0.45, len, 0);
-  ctx.quadraticCurveTo(len * 0.5, len * 0.45, 0, 0);
-  ctx.fillStyle = LIME;
-  ctx.fill();
-  ctx.lineWidth = 1.3;
-  ctx.strokeStyle = INK;
-  ctx.stroke();
-  ctx.beginPath();
-  ctx.moveTo(1, 0);
-  ctx.lineTo(len * 0.8, 0);
-  ctx.lineWidth = 0.8;
-  ctx.stroke();
-  ctx.restore();
-}
+/** The painted glass bottle. Its shards are cut from this picture. */
+import { BLUE, CREAM, GREEN, GREEN_DEEP, INK, LIME, ORANGE, PINK, PINK_DEEP, PINK_LIGHT, RED, SKY, YELLOW } from '../art/palette';
+import { HALF, outline, TALL } from '../shape';
+import { shatter } from '../shatter';
+import { breakGlass } from '../sounds';
+import { letter } from '../words';
+import { blossom, leafAt, trace } from './brush';
+import { sheet, type Label, type Smashable } from './types';
 
 function scallops(ctx: CanvasRenderingContext2D, y: number, down: 1 | -1): void {
   ctx.fillStyle = YELLOW;
@@ -65,15 +23,8 @@ function scallops(ctx: CanvasRenderingContext2D, y: number, down: 1 | -1): void 
   ctx.stroke();
 }
 
-/** `scale` is canvas pixels per bottle unit. */
-export function paintBottle(scale: number, year: string, font: string): HTMLCanvasElement {
-  const canvas = document.createElement('canvas');
-  canvas.width = Math.ceil((2 * HALF + 2 * MARGIN) * scale);
-  canvas.height = Math.ceil((TALL + 2 * MARGIN) * scale);
-  const ctx = canvas.getContext('2d')!;
-  ctx.scale(scale, scale);
-  ctx.translate(HALF + MARGIN, MARGIN);
-  ctx.lineJoin = ctx.lineCap = 'round';
+function paintBottle(scale: number, { words, year, font }: Label): HTMLCanvasElement {
+  const { canvas, ctx } = sheet(HALF, TALL, scale);
 
   ctx.save();
   trace(ctx, outline);
@@ -127,48 +78,65 @@ export function paintBottle(scale: number, year: string, font: string): HTMLCanv
     ctx.fill();
   }
 
-  // the label
-  fill(PINK, -HALF, 170, 2 * HALF, 80);
-  fill(PINK_DEEP, 26, 170, HALF, 80);
-  scallops(ctx, 172, 1);
-  scallops(ctx, 248, -1);
-  ctx.beginPath();
-  ctx.ellipse(0, 210, 47, 27, 0, 0, Math.PI * 2);
-  ctx.fillStyle = CREAM;
-  ctx.fill();
-  ctx.lineWidth = 2.4;
-  ctx.strokeStyle = INK;
-  ctx.stroke();
-  ctx.beginPath();
-  ctx.ellipse(0, 210, 43, 23, 0, 0, Math.PI * 2);
-  ctx.lineWidth = 1.4;
-  ctx.strokeStyle = BLUE;
-  ctx.stroke();
-
-  // the year, two colours split across the whole word
-  let size = 36;
-  ctx.textAlign = 'center';
-  ctx.textBaseline = 'alphabetic';
-  ctx.font = `${size}px ${font}`;
-  const wide = ctx.measureText(year).width;
-  if (wide > 74) size *= 74 / wide;
-  ctx.font = `${size}px ${font}`;
-  const m = ctx.measureText(year);
-  const baseline = 210 + (m.actualBoundingBoxAscent - m.actualBoundingBoxDescent) / 2;
-  const half = baseline - (m.actualBoundingBoxAscent - m.actualBoundingBoxDescent) / 2;
-  ctx.fillStyle = INK;
-  ctx.fillText(year, 2.2, baseline + 2.4);
-  for (const [color, top, bottom] of [[RED, 170, half], [BLUE, half, 250]] as const) {
-    ctx.save();
+  if (words) {
+    // a sign-painter's label over the whole body, for the player's own words
+    fill(PINK, -HALF, 156, 2 * HALF, 126);
+    fill(PINK_DEEP, 26, 156, HALF, 126);
+    scallops(ctx, 158, 1);
+    scallops(ctx, 280, -1);
     ctx.beginPath();
-    ctx.rect(-HALF, top, 2 * HALF, bottom - top);
-    ctx.clip();
-    ctx.fillStyle = color;
-    ctx.fillText(year, 0, baseline);
-    ctx.restore();
+    ctx.roundRect(-52, 171, 104, 96, 16);
+    ctx.fillStyle = CREAM;
+    ctx.fill();
+    ctx.lineWidth = 2.4;
+    ctx.strokeStyle = INK;
+    ctx.stroke();
+    letter(ctx, words, { x: -51, y: 172, w: 102, h: 94 }, { font, top: RED, bottom: BLUE, keyline: CREAM });
+  } else {
+    // the label
+    fill(PINK, -HALF, 170, 2 * HALF, 80);
+    fill(PINK_DEEP, 26, 170, HALF, 80);
+    scallops(ctx, 172, 1);
+    scallops(ctx, 248, -1);
+    ctx.beginPath();
+    ctx.ellipse(0, 210, 47, 27, 0, 0, Math.PI * 2);
+    ctx.fillStyle = CREAM;
+    ctx.fill();
+    ctx.lineWidth = 2.4;
+    ctx.strokeStyle = INK;
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.ellipse(0, 210, 43, 23, 0, 0, Math.PI * 2);
+    ctx.lineWidth = 1.4;
+    ctx.strokeStyle = BLUE;
+    ctx.stroke();
+
+    // the year, two colours split across the whole word
+    let size = 36;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'alphabetic';
+    ctx.font = `${size}px ${font}`;
+    const wide = ctx.measureText(year).width;
+    if (wide > 74) size *= 74 / wide;
+    ctx.font = `${size}px ${font}`;
+    const m = ctx.measureText(year);
+    const baseline = 210 + (m.actualBoundingBoxAscent - m.actualBoundingBoxDescent) / 2;
+    const half = baseline - (m.actualBoundingBoxAscent - m.actualBoundingBoxDescent) / 2;
+    ctx.fillStyle = INK;
+    ctx.fillText(year, 2.2, baseline + 2.4);
+    for (const [color, top, bottom] of [[RED, 170, half], [BLUE, half, 250]] as const) {
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(-HALF, top, 2 * HALF, bottom - top);
+      ctx.clip();
+      ctx.fillStyle = color;
+      ctx.fillText(year, 0, baseline);
+      ctx.restore();
+    }
   }
 
-  // a lotus at the foot
+  // a lotus at the foot, tucked away when the sign takes its place
+  if (!words) {
   const petal = (turn: number, len: number, color: string) => {
     ctx.save();
     ctx.translate(0, 291);
@@ -185,6 +153,7 @@ export function paintBottle(scale: number, year: string, font: string): HTMLCanv
     ctx.restore();
   };
   for (const [turn, len, color] of [[-1.35, 26, PINK], [1.35, 26, PINK], [-0.8, 30, PINK_LIGHT], [0.8, 30, PINK_LIGHT], [-0.35, 32, CREAM], [0.35, 32, CREAM], [0, 27, PINK]] as const) petal(turn, len, color);
+  }
   stroke(SKY, 2.4, 'M-50 294q8-5 16 0t16 0M18 294q8-5 16 0t16 0');
 
   // tin crown cap
@@ -202,3 +171,18 @@ export function paintBottle(scale: number, year: string, font: string): HTMLCanv
   ctx.stroke();
   return canvas;
 }
+
+export const bottle: Smashable = {
+  kind: 'bottle',
+  half: HALF,
+  tall: TALL,
+  outline,
+  paint(scale, label) {
+    const whole = paintBottle(scale, label);
+    return { whole, broken: whole };
+  },
+  parts: (hit, power, rand) => shatter(outline, hit, 27 + power * 16 + rand() * 2, rand).map((p) => ({ points: p.points, edge: '#D9FFE6' })),
+  collapse: 0,
+  crumbs: ['#fff', '#D9FFE6', YELLOW, '#8FE3B0'],
+  sound: (sound, power) => sound.play((ac, out) => breakGlass(ac, out, power)),
+};

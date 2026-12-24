@@ -90,13 +90,85 @@ body {
   bottom: 6px;
   height: calc(var(--bumper-h) - 6px);
 }
-.slogan {
+/* the cream plate painted on the bumper */
+.plate {
   position: absolute;
-  left: 80px;
-  right: 80px;
-  top: 16px;
-  bottom: 14px;
+  left: 76px;
+  right: 76px;
+  top: 14px;
+  bottom: 11px;
 }
+.slogan {
+  width: 100%;
+  height: 100%;
+  padding: 2px 4px;
+}
+.world {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  padding: 0 7px;
+  padding-top: 2px;
+  line-height: 1;
+  white-space: nowrap;
+}
+.world[hidden],
+.slogan[hidden] {
+  display: none;
+}
+.w-top {
+  font-size: 11.5px;
+  color: var(--blue);
+}
+.w-line {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  width: 100%;
+  font-size: 14px;
+}
+.w-lead:empty {
+  display: none;
+}
+.w-big {
+  display: flex;
+  align-items: center;
+  gap: 1.5px;
+  font-size: 13px;
+  color: var(--red);
+}
+/* odometer wheels, painted tin */
+.w-big b {
+  display: block;
+  min-width: 14px;
+  height: 19px;
+  overflow: hidden;
+  padding: 1px 1px 0;
+  border: 1.5px solid var(--ink);
+  border-radius: 3px;
+  background: linear-gradient(var(--ink), #3a2a62 30% 70%, var(--ink));
+  color: var(--yellow);
+  font-size: 15px;
+  line-height: 16px;
+  text-align: center;
+}
+.w-big i {
+  font-style: normal;
+  align-self: end;
+  color: var(--ink);
+}
+.w-big b.turn {
+  animation: turn 0.35s ease-out;
+}
+@keyframes turn {
+  from {
+    transform: translateY(-9px) scaleY(0.4);
+  }
+}
+
 button {
   font: inherit;
   color: inherit;
@@ -216,44 +288,405 @@ button:focus-visible {
     transform: scale(0.3);
   }
 }
-/* what to do, painted on a little plate over the pond */
-.hint,
-.again {
+.decor {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+/* what to do, lettered on the painted ledge */
+.hint {
+  position: absolute;
+  left: var(--edge);
+  right: var(--edge);
+  top: calc(var(--floor) - 3px);
+  height: 24px;
+  overflow: hidden;
+  pointer-events: none;
+  text-align: center;
+  white-space: nowrap;
+  font-size: 16px;
+  line-height: 27px;
+  background: var(--yellow);
+}
+:is([data-state='falling'], [data-state='settled'], [data-state='sweeping'], [data-state='impact']) .hint {
+  visibility: hidden;
+}
+
+/* the signboard for the player's words */
+.board {
   position: absolute;
   left: 50%;
-  top: calc(var(--floor) + 8px + (var(--ledge) - 8px) / 2);
-  translate: -50% -50%;
-  white-space: nowrap;
+  translate: -50% 0;
+  top: var(--board-y);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  max-width: calc(100% - 2 * var(--edge) - 12px);
+  height: var(--board-h);
+  padding: 3px 14px 0 10px;
   border: 2.5px solid var(--ink);
-  border-radius: 6px 16px;
-  box-shadow: 3px 3px 0 var(--ink);
+  border-radius: 14px 5px;
+  background: var(--yellow);
+  box-shadow:
+    inset 0 0 0 2.5px var(--cream),
+    inset 0 0 0 4px var(--pink),
+    3px 3px 0 var(--ink);
+  font-size: 15px;
+  white-space: nowrap;
 }
-.hint {
-  pointer-events: none;
-  padding: 3px 14px 1px;
-  background: var(--cream);
+.board svg {
+  flex: none;
+  width: 24px;
+  height: 24px;
+  stroke: var(--ink);
+  stroke-width: 2;
+  stroke-linejoin: round;
+}
+.bristle {
+  fill: var(--blue);
+}
+.ferrule {
+  fill: #dde2ec;
+}
+.stick {
+  fill: var(--pink);
+}
+.board-text {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.board.lettered .board-text {
+  color: var(--red);
   font-size: 17px;
 }
-.again {
-  min-width: 132px;
-  height: 46px;
-  padding: 4px 26px 0;
-  background: var(--yellow);
+:is([data-state='falling'], [data-state='settled'], [data-state='sweeping'], [data-state='impact']) .board {
+  visibility: hidden;
+}
+
+/* the three things, each on its own little plate in the pond */
+.picker {
+  position: absolute;
+  left: var(--edge);
+  right: var(--edge);
+  top: calc(var(--floor) + 21px);
+  height: var(--pond);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 18px;
+}
+.pick {
+  position: relative;
+  width: var(--medal);
+  height: var(--medal);
+  min-width: 44px;
+  min-height: 44px;
+  border: 2.5px solid var(--ink);
+  border-radius: 50%;
+  background: radial-gradient(circle, var(--cream) 58%, #ffe58a 59% 100%);
+  box-shadow: 2.5px 3px 0 var(--ink);
+}
+.pick canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.collar {
+  position: absolute;
+  left: -13%;
+  top: -13%;
+  width: 126%;
+  height: 126%;
+  fill: #f47b16;
+  stroke: var(--ink);
+  stroke-width: 1.6;
+  visibility: hidden;
+  z-index: -1;
+}
+.picker .pick {
+  z-index: 0;
+}
+.pick[aria-pressed='true'] {
+  translate: 0 -2px;
+  background: radial-gradient(circle, #fff 58%, var(--yellow) 59% 100%);
+}
+.pick[aria-pressed='true'] .collar {
+  visibility: visible;
+}
+
+/* where the thing stood: go again, see it again, send it */
+.after {
+  position: absolute;
+  left: 50%;
+  top: var(--sun);
+  translate: -50% -50%;
+  display: grid;
+  grid-template-columns: auto auto;
+  justify-content: center;
+  gap: 12px 10px;
+  visibility: hidden;
+}
+[data-state='settled'] .after {
+  visibility: visible;
+  animation: pop 0.25s cubic-bezier(0.2, 1.6, 0.4, 1);
+}
+.after button {
+  min-height: 46px;
+  padding: 4px 14px 0;
+  border: 2.5px solid var(--ink);
+  border-radius: 6px 16px;
   box-shadow:
     inset 0 0 0 3px var(--cream),
     inset 0 0 0 4.5px var(--red),
     3px 4px 0 var(--ink);
-  font-size: 22px;
+  background: var(--yellow);
+  font-size: 17px;
   line-height: 1;
-  color: var(--ink);
+  white-space: nowrap;
+}
+.after .again {
+  grid-column: 1 / -1;
+  justify-self: center;
+  min-width: 150px;
+  height: 52px;
+  font-size: 24px;
+}
+.after .replay {
+  background: var(--cream);
+  box-shadow:
+    inset 0 0 0 3px #fff,
+    inset 0 0 0 4.5px var(--blue),
+    3px 4px 0 var(--ink);
+}
+.after .share {
+  background: var(--pink);
+  color: #fff;
+  text-shadow: 1.5px 1.5px 0 var(--ink);
+}
+.after .share:disabled {
+  filter: saturate(0.35);
+}
+.after button:active {
+  transform: translate(2px, 2px);
+}
+
+/* a rosette for a run */
+.combo {
+  position: absolute;
+  right: calc(var(--edge) + 2px);
+  top: calc(var(--field-y) - 40px);
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  padding-top: 3px;
+  border-radius: 50%;
+  border: 2.5px solid var(--ink);
+  background: var(--blue);
+  box-shadow:
+    0 0 0 3px var(--yellow),
+    0 0 0 5px var(--ink),
+    3px 4px 0 5px var(--ink);
+  color: #fff;
+  font-size: 19px;
+  rotate: 9deg;
+  pointer-events: none;
+}
+.combo:empty {
+  display: none;
+}
+.slowtag {
+  position: absolute;
+  left: 50%;
+  translate: -50% 0;
+  top: calc(var(--floor) - 3px);
+  padding: 0 14px;
+  height: 24px;
+  line-height: 27px;
+  background: var(--blue);
+  border: 2px solid var(--ink);
+  color: #fff;
+  font-size: 15px;
+  white-space: nowrap;
   visibility: hidden;
 }
-.again:active {
-  translate: calc(-50% + 2px) calc(-50% + 2px);
-}
-[data-state='settled'] .again {
+.panel[data-replay] .slowtag {
   visibility: visible;
 }
-:is([data-state='falling'], [data-state='settled'], [data-state='sweeping'], [data-state='impact']) .hint {
+.panel[data-replay] .after {
   visibility: hidden;
+}
+
+/* the sign painter's board */
+.sheet {
+  width: min(100% - 12px, 420px);
+  max-width: none;
+  max-height: calc(100dvh - 12px);
+  margin: 6px auto auto;
+  padding: 10px 14px 14px;
+  overflow: auto;
+  border: 3px solid var(--ink);
+  border-radius: 18px 6px;
+  background: var(--cream);
+  color: var(--ink);
+  box-shadow:
+    inset 0 0 0 3px var(--yellow),
+    inset 0 0 0 5px var(--red),
+    0 6px 0 var(--ink);
+}
+.sheet::backdrop {
+  background: rgb(27 16 54 / 0.72);
+}
+.sheet-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.sheet h2 {
+  font-size: 19px;
+  line-height: 1.2;
+  color: var(--red);
+  text-wrap: balance;
+}
+.close {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  border: 2.5px solid var(--ink);
+  border-radius: 50%;
+  background: var(--pink);
+  box-shadow: 2px 2px 0 var(--ink);
+}
+.close svg {
+  width: 20px;
+  height: 20px;
+  stroke: #fff;
+  stroke-width: 3.4;
+  stroke-linecap: round;
+  vertical-align: middle;
+}
+.own {
+  display: flex;
+  gap: 8px;
+  margin-top: 8px;
+}
+.own input {
+  flex: 1;
+  min-width: 0;
+  height: 48px;
+  padding: 3px 10px 0;
+  border: 2.5px solid var(--ink);
+  border-radius: 6px;
+  background: #fff;
+  font: inherit;
+  font-size: 17px;
+  color: var(--ink);
+  user-select: text;
+  -webkit-user-select: text;
+}
+.own input:focus-visible {
+  outline: 3px dashed var(--blue);
+  outline-offset: 1px;
+}
+.paint,
+.instead,
+.cat,
+.idea {
+  min-height: 44px;
+  border: 2.5px solid var(--ink);
+  line-height: 1.15;
+}
+.paint {
+  flex: none;
+  padding: 3px 12px 0;
+  border-radius: 6px 14px;
+  background: var(--yellow);
+  box-shadow: 3px 3px 0 var(--ink);
+  font-size: 16px;
+}
+.note {
+  margin-top: 8px;
+  padding: 7px 10px 5px;
+  border-left: 6px solid var(--red);
+  background: #fff;
+  font-size: 15px;
+  line-height: 1.3;
+}
+.note[data-kind='kind'] {
+  border-color: var(--blue);
+}
+.note:empty {
+  display: none;
+}
+.instead {
+  width: 100%;
+  margin-top: 6px;
+  border-radius: 8px;
+  background: var(--yellow);
+  font-size: 16px;
+}
+.instead[hidden] {
+  display: none;
+}
+.cats {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 7px;
+  margin-top: 12px;
+}
+/* little number plates */
+.cat {
+  padding: 3px 11px 0;
+  border-radius: 8px;
+  background: var(--green);
+  box-shadow: inset 0 0 0 2px var(--cream);
+  color: #fff;
+  font-size: 15px;
+}
+.cat[aria-pressed='true'] {
+  background: var(--red);
+  box-shadow:
+    inset 0 0 0 2px var(--yellow),
+    0 0 0 3px var(--yellow),
+    0 0 0 5px var(--ink);
+}
+.ideas {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-top: 12px;
+}
+.idea {
+  padding: 5px 6px 3px;
+  border-radius: 5px 14px;
+  background: #fff;
+  box-shadow: 2.5px 2.5px 0 var(--pink);
+  font-size: 15px;
+}
+.tip {
+  margin-top: 10px;
+  font-size: 13px;
+  line-height: 1.3;
+  text-align: center;
+  color: var(--blue);
+  text-wrap: balance;
+}
+.clear {
+  display: block;
+  margin: 4px auto 0;
+  min-height: 44px;
+  font-size: 14px;
+  text-decoration: underline;
+}
+@media (prefers-reduced-motion: reduce) {
+  .w-big b.turn,
+  [data-state='settled'] .after,
+  :is([data-state='falling'], [data-state='settled']) .crash {
+    animation: none;
+  }
 }

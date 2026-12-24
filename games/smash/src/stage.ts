@@ -1,27 +1,34 @@
-/** The object on its ledge: holding, the blow, the falling glass, and the sweeping up. */
+/** The object on its ledge: holding, the blow, the falling pieces, the replay and the sweeping up. */
 import { INK, ORANGE, PINK, RED, YELLOW } from './art/palette';
 import { burst } from './burst';
 import { inside, type Pt } from './geom';
 import type { Layout } from './layout';
-import { MARGIN, paintBottle, trace } from './paint';
+import { trace } from './objects/brush';
+import { OBJECTS } from './objects';
+import { lay, MARGIN, type Art, type Kind, type Label, type Part, type Smashable } from './objects/types';
 import { advance, createWorld, ground, type Body, type World } from './physics';
-import { HALF, outline, TALL } from './shape';
-import { shatter, SHARD_AREA, type Piece } from './shatter';
 import type { Sound } from '../../../shared/sound';
-import { breakGlass, clink, strain, swish } from './sounds';
+import { clink, strain, swish } from './sounds';
 
 export type State = 'ready' | 'charging' | 'impact' | 'falling' | 'settled' | 'sweeping';
 
 const FULL_CHARGE = 900;
 const SWEEP = 620;
 const ARRIVE = 420;
+/** how fast the replay runs */
+const SLOW = 0.3;
+
+export interface Sprite {
+  canvas: HTMLCanvasElement;
+  /** where the centre of mass sits inside it, in the units it was asked for */
+  ox: number;
+  oy: number;
+}
 
 interface Shard {
   body: Body;
-  sprite: HTMLCanvasElement;
-  /** where the centre of mass sits inside the sprite, in CSS pixels */
-  ox: number;
-  oy: number;
+  sprite: Sprite;
+  spring: boolean;
   swept: number;
 }
 
@@ -36,6 +43,59 @@ interface Glint {
   still: boolean;
 }
 
+interface Puff {
+  x: number;
+  y: number;
+  vx: number;
+  r: number;
+}
+
+/** What was last broken, enough to picture it or break it again. */
+export interface Shot {
+  kind: Kind;
+  label: Label;
+  parts: Part[];
+  hit: Pt;
+}
+
+/**
+ * The picture of one piece, `scale` canvas pixels per object unit. A loose part draws itself;
+ * anything else is cut from the object, so paint and lettering stay where they were.
+ */
+export function cutPart(object: Smashable, art: Art, part: Part, centre: Pt, scale: number, heavy = 1): Sprite {
+  const pad = part.paint ? (part.spring ? 16 : 9) : 3;
+  const xs = part.points.map((q) => q.x);
+  const ys = part.points.map((q) => q.y);
+  const x0 = Math.min(...xs) - pad;
+  const y0 = Math.min(...ys) - pad;
+  const canvas = document.createElement('canvas');
+  canvas.width = Math.ceil((Math.max(...xs) - x0 + pad) * scale);
+  canvas.height = Math.ceil((Math.max(...ys) - y0 + pad) * scale);
+  const g = canvas.getContext('2d')!;
+  g.scale(scale, scale);
+  g.translate(-x0, -y0);
+  g.lineJoin = g.lineCap = 'round';
+  if (part.paint) part.paint(g);
+  else {
+    g.save();
+    trace(g, part.points);
+    g.clip();
+    lay(g, art.broken, object.half, object.tall);
+    // the thickness of the material shows along the break
+    g.strokeStyle = part.edge ?? '#fff';
+    g.lineWidth = 3.8 * heavy;
+    g.stroke();
+    g.restore();
+    // only the parts of the break that have paint on them are inked
+    g.globalCompositeOperation = 'source-atop';
+    trace(g, part.points);
+    g.strokeStyle = INK;
+    g.lineWidth = 3.4 * heavy;
+    g.stroke();
+  }
+  return { canvas, ox: centre.x - x0, oy: centre.y - y0 };
+}
+
 export interface StageOptions {
   canvas: HTMLCanvasElement;
   /** shaken on impact */
@@ -44,6 +104,8 @@ export interface StageOptions {
   rand: () => number;
   still: () => boolean;
   onState: (state: State) => void;
+  /** a real blow, not a replay */
+  onSmash?: (shot: Shot) => void;
   /** frames are driven by hand, for filmstrips */
   manual?: boolean;
 }
@@ -53,9 +115,9 @@ export function createStage(opts: StageOptions) {
   const ctx = canvas.getContext('2d')!;
   let l: Layout;
   let dpr = 1;
-  let year = '';
-  let font = '';
-  let bottle: HTMLCanvasElement;
+  let object: Smashable = OBJECTS.bottle;
+  let label: Label = { words: '', year: '', font: 'cursive' };
+  let art: Art;
   let state: State = 'ready';
   /** ms in the present state */
   let time = 0;
@@ -63,38 +125,45 @@ export function createStage(opts: StageOptions) {
   let charge = 0;
   let power = 0;
   let aim: Pt = { x: 0, y: 190 };
-  let pieces: Piece[] = [];
+  let shot: Shot | undefined;
   let world: World | undefined;
   let shards: Shard[] = [];
   let glints: Glint[] = [];
+  let puffs: Puff[] = [];
+  /** the first moment of the fall, kept for the replay */
+  let kept: { bodies: Body[]; glints: Glint[] } | undefined;
+  let slow = false;
+  let next: Kind | undefined;
   let quake = 0;
   let stopStrain: (() => void) | undefined;
   let lastClink = 0;
   let frame = 0;
   let last = 0;
-  let shardCount = 0;
 
-  const unit = () => l.bottle.h / TALL;
-  const place = (q: Pt): Pt => ({ x: l.bottle.cx + q.x * unit(), y: l.bottle.base - l.bottle.h + q.y * unit() });
+  /** CSS pixels per object unit */
+  const unit = () => Math.min(l.bottle.h / object.tall, (l.w - 2 * l.edge - 6) / (2 * object.half));
+  const top = () => l.bottle.base - object.tall * unit();
+  const place = (q: Pt): Pt => ({ x: l.bottle.cx + q.x * unit(), y: top() + q.y * unit() });
+  const freeze = () => (opts.still() ? 0 : 62 + 28 * power);
 
-  function enter(next: State): void {
-    state = next;
+  function enter(to: State): void {
+    state = to;
     time = 0;
-    opts.onState(next);
+    opts.onState(to);
     wake();
   }
 
-  function repaintBottle(): void {
-    bottle = paintBottle(unit() * dpr, year, font);
+  function repaint(): void {
+    art = object.paint(unit() * dpr, label);
   }
 
-  function resize(next: Layout): void {
-    const moved = l ? { x: next.bottle.cx - l.bottle.cx, y: next.floorY - l.floorY, w: next.w - l.w } : undefined;
-    l = next;
+  function resize(to: Layout): void {
+    const moved = l ? { x: to.bottle.cx - l.bottle.cx, y: to.floorY - l.floorY, w: to.w - l.w } : undefined;
+    l = to;
     dpr = Math.min(2, window.devicePixelRatio || 1);
     canvas.width = Math.round(l.w * dpr);
     canvas.height = Math.round(l.h * dpr);
-    repaintBottle();
+    repaint();
     if (moved?.w) reset();
     else if (moved && world) {
       world.floor = l.floorY;
@@ -103,34 +172,60 @@ export function createStage(opts: StageOptions) {
     draw();
   }
 
-  function setWords(nextYear: string, nextFont: string): void {
-    year = nextYear;
-    font = nextFont;
-    if (l) {
-      repaintBottle();
-      draw();
-    }
-  }
-
-  function reset(): void {
+  function clear(): void {
     world = undefined;
     shards = [];
     glints = [];
-    pieces = [];
-    shardCount = 0;
+    puffs = [];
     charge = 0;
     quake = 0;
+    slow = false;
     kick.style.transform = '';
+  }
+
+  function reset(): void {
+    clear();
+    shot = undefined;
+    kept = undefined;
     arriving = 0;
+    if (next) {
+      object = OBJECTS[next];
+      next = undefined;
+    }
+    if (l) repaint();
     enter('ready');
+  }
+
+  /** A new object or new words. With wreckage on the floor, it is swept away first. */
+  function set(kind: Kind, words: Label): void {
+    const changed = kind !== (next ?? object.kind) || words.words !== label.words || words.year !== label.year || words.font !== label.font;
+    const newThing = kind !== object.kind || words.words !== label.words;
+    label = words;
+    if (state === 'ready' || state === 'charging') {
+      if (state === 'charging') cancel();
+      object = OBJECTS[kind];
+      next = undefined;
+      if (changed && newThing) arriving = 0;
+      if (l) {
+        repaint();
+        draw();
+        wake();
+      }
+    } else if (changed && newThing) {
+      next = kind;
+      if (state !== 'sweeping') sweep();
+    } else if (changed && l) repaint();
   }
 
   /** `at` is where the player touched, in canvas CSS pixels. */
   function press(at?: Pt): void {
     if (state !== 'ready') return;
     const s = unit();
-    const touched = at && { x: (at.x - l.bottle.cx) / s, y: (at.y - (l.bottle.base - l.bottle.h)) / s };
-    aim = touched && inside(touched, outline) ? touched : { x: (rand() - 0.5) * 60, y: 140 + rand() * 90 };
+    const touched = at && { x: (at.x - l.bottle.cx) / s, y: (at.y - top()) / s };
+    aim =
+      touched && inside(touched, object.outline)
+        ? touched
+        : { x: (rand() - 0.5) * object.half, y: object.tall * (0.5 + rand() * 0.25) };
     arriving = ARRIVE;
     sound.unlock();
     sound.play((ac, out) => (stopStrain = strain(ac, out)));
@@ -149,52 +244,24 @@ export function createStage(opts: StageOptions) {
     enter('ready');
   }
 
+  function jolt(): void {
+    if (opts.still()) return;
+    quake = 1;
+  }
+
   function release(): void {
     if (state !== 'charging') return;
     hush();
     charge = Math.min(1, time / FULL_CHARGE);
     power = 0.3 + 0.7 * charge;
-    pieces = shatter(outline, aim, 27 + power * 16 + rand() * 2, rand);
-    shardCount = pieces.filter((q) => q.area >= SHARD_AREA).length;
+    shot = { kind: object.kind, label, hit: aim, parts: object.parts(aim, power, rand, art, label) };
+    kept = undefined;
     enter('impact');
-    sound.play((ac, out) => breakGlass(ac, out, power));
-    if (!opts.still()) {
-      quake = 1;
-      navigator.vibrate?.([Math.round(25 + 45 * power), 40, 18]);
-    }
+    object.sound(sound, power);
+    jolt();
+    if (!opts.still()) navigator.vibrate?.([Math.round(25 + 45 * power), 40, 18]);
+    opts.onSmash?.(shot);
     draw();
-  }
-
-  /** The picture of one piece, cut from the bottle so paint and lettering stay where they were. */
-  function cut(piece: Piece, body: Body): Shard {
-    const s = unit();
-    const xs = piece.points.map((q) => q.x);
-    const ys = piece.points.map((q) => q.y);
-    const x0 = Math.min(...xs) - 3;
-    const y0 = Math.min(...ys) - 3;
-    const sprite = document.createElement('canvas');
-    sprite.width = Math.ceil((Math.max(...xs) - x0 + 3) * s * dpr);
-    sprite.height = Math.ceil((Math.max(...ys) - y0 + 3) * s * dpr);
-    const g = sprite.getContext('2d')!;
-    g.scale(s * dpr, s * dpr);
-    g.translate(-x0, -y0);
-    g.save();
-    trace(g, piece.points);
-    g.clip();
-    g.drawImage(bottle, -HALF - MARGIN, -MARGIN, bottle.width / (s * dpr), bottle.height / (s * dpr));
-    // the thickness of the glass shows along the break
-    g.lineJoin = 'round';
-    g.strokeStyle = '#D9FFE6';
-    g.lineWidth = 3.4 / s;
-    g.stroke();
-    g.restore();
-    trace(g, piece.points);
-    g.lineJoin = 'round';
-    g.strokeStyle = INK;
-    g.lineWidth = 1.9 / s;
-    g.stroke();
-    const centre = { x: (body.x - l.bottle.cx) / s, y: (body.y - (l.bottle.base - l.bottle.h)) / s };
-    return { body, sprite, ox: (centre.x - x0) * s, oy: (centre.y - y0) * s, swept: 0 };
   }
 
   function explode(): void {
@@ -203,9 +270,31 @@ export function createStage(opts: StageOptions) {
       { left: l.field.x0 + 2, right: l.field.x1 - 2, top: l.tin + 4, floor: l.floorY + 2 },
       gentle ? 600 : 2400,
     );
-    const bodies = burst(pieces, place, aim, power, rand, gentle);
+    const { parts } = shot!;
+    const s = unit();
+    const bodies = burst(
+      parts.map((part) => ({ points: part.points })),
+      place,
+      aim,
+      power,
+      rand,
+      gentle,
+    );
+    bodies.forEach((body, i) => {
+      const fling = parts[i]!.fling ?? 1;
+      if (gentle || fling === 1) return;
+      body.vx *= fling;
+      body.vy = body.vy * fling - (fling > 1 ? 120 * power : 0);
+    });
     world.bodies = bodies;
-    shards = bodies.map((body, i) => cut(pieces[i]!, body));
+    shards = bodies.map((body, i) => {
+      const part = parts[i]!;
+      const centre = { x: (body.x - l.bottle.cx) / s, y: (body.y - top()) / s };
+      const sprite = cutPart(object, art, part, centre, s * dpr);
+      sprite.ox *= s;
+      sprite.oy *= s;
+      return { body, sprite, spring: !!part.spring, swept: 0 };
+    });
     const from = place(aim);
     glints = Array.from({ length: gentle ? 10 : Math.round(26 + 30 * power) }, () => {
       const a = rand() * Math.PI * 2;
@@ -217,10 +306,40 @@ export function createStage(opts: StageOptions) {
         vy: Math.sin(a) * v - (gentle ? 0 : 220),
         turn: rand() * 6,
         size: 2 + rand() * 3.4,
-        color: ['#fff', '#D9FFE6', YELLOW, '#8FE3B0'][Math.floor(rand() * 4)]!,
+        color: object.crumbs[Math.floor(rand() * object.crumbs.length)]!,
         still: false,
       };
     });
+    puffs =
+      object.smoke && !gentle
+        ? Array.from({ length: 5 }, (_, i) => ({
+            x: from.x + (rand() - 0.5) * object.half * s,
+            y: from.y + (rand() - 0.5) * 60,
+            vx: (i - 2) * 24,
+            r: 11 + rand() * 9,
+          }))
+        : [];
+    kept = { bodies: bodies.map((b) => ({ ...b })), glints: glints.map((g) => ({ ...g })) };
+  }
+
+  function replay(): void {
+    if (state !== 'settled' || !kept || !world) return;
+    const made = shards;
+    const bodies = kept.bodies.map((b) => ({ ...b }));
+    world = createWorld(
+      { left: l.field.x0 + 2, right: l.field.x1 - 2, top: l.tin + 4, floor: l.floorY + 2 },
+      world.gravity,
+    );
+    world.bodies = bodies;
+    shards = made.map((s, i) => ({ ...s, body: bodies[i]!, swept: 0 }));
+    glints = kept.glints.map((g) => ({ ...g }));
+    puffs = [];
+    lastClink = 0;
+    slow = true;
+    enter('impact');
+    sound.unlock();
+    object.sound(sound, power);
+    jolt();
   }
 
   function moveGlints(dt: number): void {
@@ -239,18 +358,19 @@ export function createStage(opts: StageOptions) {
       const floor = ground(world, g.x) - 1;
       if (g.y > floor) {
         g.y = floor;
-        if (g.vy < 160 || time > 2000) g.still = true;
+        if (g.vy < 160 || world.age > 2) g.still = true;
         g.vy *= -0.35;
         g.vx *= 0.6;
       }
     }
   }
 
-  function update(ms: number): void {
+  function update(real: number): void {
+    const ms = slow && (state === 'impact' || state === 'falling') ? real * SLOW : real;
     time += ms;
     if (arriving < ARRIVE) arriving += ms;
     if (quake > 0) {
-      quake = Math.max(0, quake - ms / 380);
+      quake = Math.max(0, quake - real / 380);
       // one decaying jolt, not a flicker
       const k = quake * quake * (5 + 11 * power);
       const t = (1 - quake) * 380;
@@ -260,21 +380,27 @@ export function createStage(opts: StageOptions) {
     }
     if (state === 'charging') charge = Math.min(1, time / FULL_CHARGE);
     else if (state === 'impact') {
-      // the shards are cut behind the frozen picture, where the work cannot be seen
+      // the pieces are cut behind the frozen picture, where the work cannot be seen
       if (!world) explode();
-      if (time >= (opts.still() ? 0 : 62 + 28 * power)) enter('falling');
+      if (time >= freeze() + object.collapse) enter('falling');
     } else if ((state === 'falling' || state === 'settled') && world) {
       const moving = advance(world, ms / 1000);
       moveGlints(Math.min(ms, 50) / 1000);
+      for (const p of puffs) {
+        p.x += (p.vx * ms) / 1000;
+        p.y -= (46 * ms) / 1000;
+      }
+      if (world.age > 1.1) puffs = [];
       const hard = Math.max(0, ...world.knocks);
-      if (hard > 260 && time - lastClink > 45) {
-        lastClink = time;
+      if (hard > 260 && world.age * 1000 - lastClink > 45) {
+        lastClink = world.age * 1000;
         sound.play((ac, out) => clink(ac, out, hard));
       }
-      if (state === 'falling' && !moving && glints.every((g) => g.still)) {
+      if (state === 'falling' && ((!moving && glints.every((g) => g.still)) || world.age > 2.6)) {
         lastClink = 0;
+        slow = false;
         enter('settled');
-      } else if (state === 'falling' && time > 2600) enter('settled');
+      }
     } else if (state === 'sweeping') {
       // the broom crosses from the left and takes whatever it reaches
       const x = broomX();
@@ -291,20 +417,21 @@ export function createStage(opts: StageOptions) {
 
   const broomX = () => -60 + (l.w + 160) * Math.min(1, time / SWEEP);
 
-  function drawBottle(dx: number, dy: number, turn: number, squash: number): void {
+  function drawObject(dx: number, dy: number, turn: number, squash: number): void {
     ctx.save();
     ctx.translate(l.bottle.cx + dx, l.bottle.base + dy);
     ctx.rotate(turn);
     ctx.scale(1 + squash, 1 - squash);
     const s = unit();
-    ctx.drawImage(bottle, -(HALF + MARGIN) * s, -(TALL + MARGIN) * s, bottle.width / dpr, bottle.height / dpr);
+    ctx.drawImage(art.whole, -(object.half + MARGIN) * s, -(object.tall + MARGIN) * s, art.whole.width / dpr, art.whole.height / dpr);
     ctx.restore();
   }
 
   function shadow(): void {
     ctx.fillStyle = 'rgba(27,16,54,.45)';
     ctx.beginPath();
-    ctx.ellipse(l.bottle.cx + 4, l.bottle.base + 2, HALF * unit() * 1.15, 6, 0, 0, Math.PI * 2);
+    const foot = object.kind === 'bottle' ? 1.15 : 0.9;
+    ctx.ellipse(l.bottle.cx + 4, l.bottle.base + 2, object.half * unit() * foot, 6, 0, 0, Math.PI * 2);
     ctx.fill();
   }
 
@@ -329,14 +456,14 @@ export function createStage(opts: StageOptions) {
     const r = l.w * (0.3 + 0.18 * power);
     star(at, r, 13, YELLOW);
     star(at, r * 0.62, 11, ORANGE);
-    drawBottle(0, 0, 0, 0);
+    drawObject(0, 0, 0, 0);
     // white cracks exactly where it is about to come apart
     ctx.save();
     ctx.lineJoin = 'round';
+    const cracked = shot!.parts.filter((q) => !q.paint);
     for (const [color, width] of [[INK, 4], ['#fff', 2]] as const) {
       ctx.strokeStyle = color;
-      ctx.lineWidth = width;
-      for (const piece of pieces) {
+      for (const piece of cracked) {
         trace(ctx, piece.points.map(place));
         ctx.lineWidth = width * 0.55;
         ctx.stroke();
@@ -344,7 +471,7 @@ export function createStage(opts: StageOptions) {
       // the cracks that run out from the blow are the deep ones
       ctx.lineWidth = width * 1.5;
       ctx.beginPath();
-      for (const piece of pieces) {
+      for (const piece of cracked) {
         const n = piece.points.length;
         for (let i = 0; i < n; i++) {
           const a = piece.points[i]!;
@@ -376,14 +503,25 @@ export function createStage(opts: StageOptions) {
     star(at, 17, 8, '#fff');
   }
 
-  /** Short brush strokes round a bottle that is about to give. */
+  /** The object's own death throes, between the blow and the fall. */
+  function drawDying(t: number): void {
+    ctx.save();
+    ctx.translate(l.bottle.cx, top());
+    ctx.scale(unit(), unit());
+    ctx.lineJoin = ctx.lineCap = 'round';
+    object.dying!(ctx, art, t, opts.still());
+    ctx.restore();
+  }
+
+  /** Short brush strokes round a thing that is about to give. */
   function drawStrain(): void {
     const marks = Math.floor(charge * 5) + 1;
     ctx.lineCap = 'round';
+    const tall = object.tall * unit();
     for (const side of [-1, 1]) {
       for (let i = 0; i < marks; i++) {
-        const y = l.bottle.base - l.bottle.h * (0.2 + 0.14 * i);
-        const x = l.bottle.cx + side * (HALF * unit() + 8 + Math.sin(time / 45 + i) * 2 * charge);
+        const y = l.bottle.base - tall * (0.2 + 0.14 * i);
+        const x = l.bottle.cx + side * (Math.min(object.half * unit() + 6, l.w / 2 - l.edge - 18) + Math.sin(time / 45 + i) * 2 * charge);
         const len = 9 + 15 * charge;
         for (const [color, width] of [[INK, 8], [i % 2 ? '#fff' : PINK, 4]] as const) {
           ctx.strokeStyle = color;
@@ -430,28 +568,54 @@ export function createStage(opts: StageOptions) {
     ctx.restore();
   }
 
+  /** Painted clouds, each a ring of bumps; they swell and then shrink away. */
+  function drawPuffs(): void {
+    const age = world!.age;
+    const size = Math.min(1, age * 3) * Math.max(0, Math.min(1, (1.1 - age) * 2.4));
+    for (const p of puffs) {
+      const r = p.r * size;
+      if (r < 2) continue;
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, r * 0.85, 0, Math.PI * 2);
+      for (let i = 0; i < 5; i++) {
+        const a = (i / 5) * Math.PI * 2;
+        const x = p.x + Math.cos(a) * r * 0.7;
+        const y = p.y + Math.sin(a) * r * 0.7;
+        ctx.moveTo(x + r * 0.5, y);
+        ctx.arc(x, y, r * 0.5, 0, Math.PI * 2);
+      }
+      // the ink goes down first, so only the outer edge of the cloud shows
+      ctx.strokeStyle = INK;
+      ctx.lineWidth = 4;
+      ctx.stroke();
+      ctx.fillStyle = '#FFF4CF';
+      ctx.fill();
+    }
+  }
+
   function draw(): void {
-    if (!l) return;
+    if (!l || !art) return;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.clearRect(0, 0, l.w, l.h);
     if (state === 'ready' || state === 'charging') {
       shadow();
       if (state === 'charging' && !opts.still()) {
         const shake = charge * charge;
-        drawBottle(Math.sin(time / 17) * 3.6 * shake, 0, Math.sin(time / 23) * 0.035 * shake, 0.035 * charge);
+        drawObject(Math.sin(time / 17) * 3.6 * shake, 0, Math.sin(time / 23) * 0.035 * shake, 0.035 * charge);
       } else {
-        // a new bottle is set down with a small bounce
+        // a new one is set down with a small bounce
         const t = Math.min(1, arriving / ARRIVE);
         const drop = opts.still() ? 0 : t < 0.7 ? (1 - (t / 0.7) ** 2) * -l.bottle.h * 0.3 : -Math.sin(((t - 0.7) / 0.3) * Math.PI) * 7;
         ctx.globalAlpha = Math.min(1, t * 3);
-        drawBottle(0, drop, 0, 0);
+        drawObject(0, drop, 0, 0);
         ctx.globalAlpha = 1;
       }
       if (state === 'charging') drawStrain();
       return;
     }
     if (state === 'impact') {
-      if (opts.still()) drawBottle(0, 0, 0, 0);
+      if (object.collapse && time >= freeze()) drawDying(Math.min(1, (time - freeze()) / object.collapse));
+      else if (opts.still()) drawObject(0, 0, 0, 0);
       else drawImpact();
       return;
     }
@@ -463,10 +627,13 @@ export function createStage(opts: StageOptions) {
         const cos = Math.cos(angle) * dpr;
         const sin = Math.sin(angle) * dpr;
         ctx.setTransform(cos, sin, -sin, cos, x * dpr, y * dpr);
-        ctx.drawImage(s.sprite, -s.ox, -s.oy, s.sprite.width / dpr, s.sprite.height / dpr);
+        const { canvas: picture, ox, oy } = s.sprite;
+        const stretch = s.spring && flying && world ? 1 + 0.4 * Math.sin(world.age * 34) * Math.exp(-world.age * 2.4) : 1;
+        ctx.drawImage(picture, -ox, -oy * stretch, picture.width / dpr, (picture.height / dpr) * stretch);
       }
     }
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    if (world && puffs.length) drawPuffs();
     ctx.lineWidth = 0.9;
     ctx.strokeStyle = INK;
     for (const g of glints) {
@@ -491,7 +658,7 @@ export function createStage(opts: StageOptions) {
     draw();
   }
 
-  const busy = () => state !== 'settled' && !(state === 'ready' && arriving >= ARRIVE) ? true : quake > 0;
+  const busy = () => (state !== 'settled' && !(state === 'ready' && arriving >= ARRIVE) ? true : quake > 0);
 
   function loop(now: number): void {
     frame = 0;
@@ -507,25 +674,46 @@ export function createStage(opts: StageOptions) {
     frame = requestAnimationFrame(loop);
   }
 
+  function sweep(): void {
+    if (state !== 'settled' && state !== 'falling') return;
+    slow = false;
+    sound.unlock();
+    sound.play(swish);
+    if (opts.still()) reset();
+    else enter('sweeping');
+  }
+
   return {
     resize,
-    setWords,
+    set,
     press,
     release,
     cancel,
     tick,
-    sweep(): void {
-      if (state !== 'settled' && state !== 'falling') return;
-      sound.unlock();
-      sound.play(swish);
-      if (opts.still()) reset();
-      else enter('sweeping');
-    },
+    sweep,
+    replay,
     get state() {
       return state;
     },
+    get pieces() {
+      return state === 'ready' || state === 'charging' ? 0 : (shot?.parts.length ?? 0);
+    },
+    /** how many are glass or casing cut from the picture */
     get shards() {
-      return shardCount;
+      return state === 'ready' || state === 'charging' ? 0 : (shot?.parts.filter((q) => !q.paint).length ?? 0);
+    },
+    get kind() {
+      return next ?? object.kind;
+    },
+    get replaying() {
+      return slow;
+    },
+    get shot() {
+      return shot;
+    },
+    /** where every piece is, for tests */
+    get where() {
+      return shards.map((s) => ({ x: s.body.x, y: s.body.y }));
     },
   };
 }

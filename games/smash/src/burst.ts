@@ -1,10 +1,9 @@
-/** Turns the pieces of a broken bottle into flying bodies: thrown away from the blow. */
+/** Turns the pieces of a broken object into flying bodies: thrown away from the blow. */
 import type { Pt } from './geom';
 import { makeBody, type Body } from './physics';
-import type { Piece } from './shatter';
 
 export function burst(
-  pieces: Piece[],
+  pieces: { points: Pt[] }[],
   /** bottle units to world */
   place: (p: Pt) => Pt,
   hit: Pt,

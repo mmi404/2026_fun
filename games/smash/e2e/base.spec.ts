@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 import { gzipSync } from 'node:zlib';
-import { collectErrors, expectNoOverflow, LANGS, open, SIZES } from './helpers';
+import { collectErrors, expectNoOverflow, LANGS, open, serve, SIZES } from './helpers';
 
 const words = {
   en: { title: 'Smash 2026', lines: ['Smash', '2026'], face: 'Shrikhand' },
@@ -46,7 +46,8 @@ for (const lang of LANGS) {
     });
 
     test('draws every letter with its own fonts', async ({ page }) => {
-      await open(page, `lang=${lang}`);
+      // with no server the slogan stays up, so it can be checked too
+      await open(page, `lang=${lang}`, 'off');
       const failed = await page.evaluate(() => [...document.fonts].filter((f) => f.status === 'error').length);
       expect(failed).toBe(0);
       const cdp = await page.context().newCDPSession(page);
@@ -55,7 +56,7 @@ for (const lang of LANGS) {
       const { root } = await cdp.send('DOM.getDocument', { depth: -1 });
       const { nodeIds } = await cdp.send('DOM.querySelectorAll', {
         nodeId: root.nodeId,
-        selector: '.title text, .slogan-art text, .lang',
+        selector: '.title text, .slogan-art text, .lang, .hint, .board-text',
       });
       expect(nodeIds.length).toBeGreaterThan(5);
       const families = new Set<string>();
@@ -79,6 +80,7 @@ for (const lang of LANGS) {
           })),
         );
       });
+      await serve(page);
       await page.goto(`/smash/?lang=${lang}`, { waitUntil: 'networkidle' });
       await page.evaluate(() => document.fonts.ready);
       const files = await Promise.all(bodies);
@@ -93,6 +95,7 @@ for (const lang of LANGS) {
 }
 
 test('language and mute survive a reload', async ({ page }) => {
+  await serve(page);
   await open(page, '');
   await page.locator('.lang').click();
   await expect(page.locator('h1 .sr')).toHaveText('ভাঙো ২০২৬');

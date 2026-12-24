@@ -15,17 +15,39 @@
         <svg class="title" aria-hidden="true" focusable="false"></svg>
       </h1>
       <button type="button" class="hit"></button>
+      <svg class="decor" aria-hidden="true" focusable="false"></svg>
       <canvas class="glass" aria-hidden="true"></canvas>
       <svg class="crash" aria-hidden="true" focusable="false"></svg>
+      <button type="button" class="board" aria-haspopup="dialog">
+        <svg viewBox="0 0 32 32" aria-hidden="true">
+          <path class="bristle" d="M3 29q-1-9 6-10l4 4q0 8-10 6z" />
+          <path class="ferrule" d="M9 19l5-5 4 4-5 5z" />
+          <path class="stick" d="M15 13L27 2q4-1 3 3L18 17z" />
+        </svg>
+        <span class="board-text"></span>
+      </button>
+      <p class="combo" aria-hidden="true"></p>
+      <p class="slowtag" data-t="slow" aria-hidden="true"></p>
       <p class="hint" data-t="hint"></p>
-      <button type="button" class="again" data-t="again"></button>
+      <div class="after">
+        <button type="button" class="again" data-t="again"></button>
+        <button type="button" class="replay" data-t="replay"></button>
+        <button type="button" class="share" data-t="share"></button>
+      </div>
+      <div class="picker" role="group"></div>
       <p class="sr live" role="status"></p>
       <div class="bumper">
         <button type="button" class="lang"></button>
-        <p class="slogan">
-          <span class="sr" data-t="slogan"></span>
-          <svg class="slogan-art" aria-hidden="true" focusable="false"></svg>
-        </p>
+        <div class="plate">
+          <p class="slogan">
+            <span class="sr" data-t="slogan"></span>
+            <svg class="slogan-art" aria-hidden="true" focusable="false"></svg>
+          </p>
+          <p class="world" hidden>
+            <span class="w-top"></span>
+            <span class="w-line"><span class="w-lead"></span> <span class="w-big" aria-hidden="true"></span><span class="sr w-said"></span> <span class="w-noun"></span></span>
+          </p>
+        </div>
         <button type="button" class="mute" aria-pressed="false">
           <svg viewBox="0 0 48 48" aria-hidden="true">
             <path class="petals" d="M24 2q7 0 9 6q7-1 9 5q5 4 2 10q4 6-1 11q1 7-6 9q-3 6-9 3q-4 4-10 0q-7 3-9-4q-7-1-6-8q-5-5-1-11q-3-7 3-10q1-7 9-6q3-5 10-4z" />
@@ -38,6 +60,24 @@
       </div>
       <div class="gloss" aria-hidden="true"></div>
     </main>
+    <dialog class="sheet" aria-labelledby="sheet-title">
+      <div class="sheet-head">
+        <h2 id="sheet-title" data-t="sheetTitle"></h2>
+        <button type="button" class="close">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19" /></svg>
+        </button>
+      </div>
+      <form class="own" novalidate>
+        <input id="words" type="text" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="done" />
+        <button type="submit" class="paint" data-t="paint"></button>
+      </form>
+      <p class="note" role="alert"></p>
+      <button type="button" class="instead" hidden></button>
+      <div class="cats" role="group"></div>
+      <div class="ideas" role="group"></div>
+      <p class="tip" data-t="tip"></p>
+      <button type="button" class="clear" data-t="clear"></button>
+    </dialog>
     <script type="module" src="./src/main.ts"></script>
   </body>
 </html>
