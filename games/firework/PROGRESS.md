@@ -1,12 +1,12 @@
 # Progress
 
-**Now:** Parts 1 to 3 built, awaiting lead review. **Next:** Part 4, after review.
+**Now:** Parts 4 and 5. Lead checked all 37 midnights against the system time-zone database: exact match.
 
 | Part | Status | Commit | Notes |
 |---|---|---|---|
-| 1 | built, awaiting review | | catalogue page, plate, paper/sky, turning, both languages |
-| 2 | built, awaiting review | | eight shells as prints and openings; 60 at 4x throttle: mean 16.7-19 ms |
-| 3 | built, awaiting review | | 37 offsets, clock correction, world line; no server |
+| 1 | done | | catalogue page, plate, paper/sky, turning, both languages |
+| 2 | done | | eight shells as prints and openings; 60 at 4x throttle: mean 16.7-19 ms |
+| 3 | done | | 37 offsets, clock correction, world line; no server |
 | 4 | not started | | |
 | 5 | not started | | |
 | 6 | not started | | |

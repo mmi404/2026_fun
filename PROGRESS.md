@@ -7,7 +7,7 @@
 | trial | 5 of 6 | no |
 | smash | 0 of 6 | no |
 | bomb | 3 of 6 | no |
-| firework | 0 of 6 | no |
+| firework | 3 of 6 | no |
 | funeral | 2 of 6 | no |
 
 ## Decisions
