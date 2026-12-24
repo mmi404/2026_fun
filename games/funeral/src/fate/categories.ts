@@ -64,3 +64,7 @@ export function categorise(text: string): Category {
   }
   return best;
 }
+
+/** The text without any topic word: what is left has to be plain too (see ask.ts). */
+export const withoutTopics = (haystack: string): string =>
+  topics.reduce((rest, [, pattern]) => rest.replace(pattern, ' '), haystack);

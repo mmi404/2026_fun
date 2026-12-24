@@ -1,5 +1,6 @@
 import type { Lang } from '../../../../shared/i18n';
 import { normaliseText, seededRandom, stableHash } from '../../../../shared/random';
+import { needsAsk } from './ask';
 import { BANK } from './bank';
 import { categorise, type Category } from './categories';
 import { isFaith, isPerson, isRecovery, needsCare } from './safety';
@@ -36,19 +37,19 @@ export interface Note {
 export const NOTES: Record<NoteKind, Record<Lang, string>> = {
   care: {
     en: 'This sounds heavy, and it matters far more than any game. Please talk to someone you trust today. If you or someone else is in danger now, call your local emergency services. You deserve help, and you do not have to carry this alone.',
-    bn: 'কথাটা ভারী, আর যেকোনো খেলার চেয়ে অনেক বেশি জরুরি। আজই বিশ্বাস করেন এমন কারও সঙ্গে কথা বলুন। আপনি বা অন্য কেউ এখন বিপদে থাকলে স্থানীয় জরুরি সেবায় যোগাযোগ করুন। সাহায্য পাওয়া আপনার অধিকার, এটা একা বইতে হবে না।',
+    bn: 'মনে হচ্ছে আপনার ওপর দিয়ে অনেক কিছু যাচ্ছে। এটা যেকোনো খেলার চেয়ে অনেক বড় ব্যাপার। আজই বিশ্বাস করেন এমন কারও সঙ্গে কথা বলুন। আপনি বা অন্য কেউ এখন বিপদে থাকলে স্থানীয় জরুরি সেবায় যোগাযোগ করুন। আপনি সাহায্য পাওয়ার যোগ্য, এই ভার একা বইতে হবে না।',
   },
   recovery: {
     en: 'This one we will not bury. It is worth keeping alive, and a hard day does not end it. Go gently, begin again as often as you need, and let someone who cares help you. We are on your side.',
-    bn: 'এটাকে আমরা কবর দেব না। এটা বাঁচিয়ে রাখার মতো, একটা খারাপ দিনে শেষ হয়ে যায় না। নিজের ওপর নরম থাকুন, যতবার লাগে আবার শুরু করুন, আর কাছের কাউকে পাশে রাখুন। আমরা আপনার পক্ষে।',
+    bn: 'এটাকে আমরা কবর দেব না। এটা বাঁচিয়ে রাখার মতো, একটা খারাপ দিনে শেষ হয়ে যায় না। নিজের ওপর কঠোর হবেন না, যতবার লাগে আবার শুরু করুন, আর কাছের কাউকে পাশে রাখুন। আমরা আপনার পাশে আছি।',
   },
   faith: {
     en: 'Matters of faith we leave in peace. No funeral here. We wish you well with it.',
-    bn: 'বিশ্বাস আর উপাসনার বিষয় আমরা যেমন আছে তেমনই রাখি। এর কোনো শেষ বিদায় হয় না। আপনার জন্য শুভকামনা।',
+    bn: 'বিশ্বাস আর উপাসনার বিষয়ে আমরা হাত দিই না। এখানে কোনো বিদায়ের আয়োজন নেই। আপনার জন্য শুভকামনা।',
   },
   person: {
     en: 'We only bury resolutions, never people. If someone you love is ill or gone, we are truly sorry. To arrange a funeral, write something you meant to do, such as “call home more often”.',
-    bn: 'আমরা শুধু সংকল্পকে বিদায় দিই, কোনো মানুষকে নয়। প্রিয় কেউ অসুস্থ বা প্রয়াত হলে আমরা আন্তরিকভাবে দুঃখিত। বিদায়ের আয়োজন করতে লিখুন যা করবেন ভেবেছিলেন, যেমন “বাড়িতে আরও ফোন করব”।',
+    bn: 'আমরা শুধু সংকল্পকে বিদায় দিই, কোনো মানুষকে নয়। প্রিয় কেউ অসুস্থ বা প্রয়াত হলে আমরা আন্তরিক সমবেদনা জানাই। বিদায়ের আয়োজন করতে লিখুন যা করবেন ভেবেছিলেন, যেমন “বাড়িতে আরও বেশি ফোন করব”।',
   },
   empty: {
     en: 'There is nothing to remember yet. Write one thing you mean to do in 2027.',
@@ -68,8 +69,17 @@ const LEAD_IN = [
   /^(?:আমি|ami) (?=\S+ )/i,
 ];
 
-/** The deceased's name: the resolution without its "I will", capitalised and short enough to print. */
+/**
+ * The deceased's name: the resolution without its "I will", capitalised and short enough to print.
+ * Tidying a name again changes nothing, so a link that carries the name gives the same card.
+ */
 export function cleanName(input: string): string {
+  let name = tidy(input);
+  for (let next = tidy(name); next !== name; next = tidy(name)) name = next;
+  return name;
+}
+
+function tidy(input: string): string {
   let text = input
     .normalize('NFC')
     .replace(/[\p{Cc}\p{Cf}]/gu, (c) => (c === '\u200c' || c === '\u200d' ? c : ' '))
@@ -157,6 +167,11 @@ export function dateText(iso: string, lang: Lang): string {
 
 const note = (kind: NoteKind, lang: Lang): Note => ({ kind, message: NOTES[kind][lang] });
 
+/** Not refused, but not clearly everyday either: the page asks before anything is computed. */
+export interface Ask {
+  kind: 'ask';
+}
+
 /** The kind reply a text must get instead of a card, if any. */
 export function screen(input: string): NoteKind | undefined {
   // the whole text is screened, not only what fits on the card
@@ -165,19 +180,21 @@ export function screen(input: string): NoteKind | undefined {
   if (isFaith(input)) return 'faith';
   if (isRecovery(input)) return 'recovery';
   const name = cleanName(input);
-  if (isPerson(name, categorise(name) !== 'general')) return 'person';
+  if (isPerson(name, categorise(name) !== 'general') === true) return 'person';
   return undefined;
 }
 
 /**
  * The fate of one resolution. It depends only on the text, so both languages reach the same entry.
- * `id` is for links: an unknown one falls back to the text's own entry. Screening comes first.
+ * `id` is for links: an unknown one falls back to the text's own entry. Screening comes first;
+ * `confirmed` is the player's "it is an ordinary one", and never gets round a refusal.
  */
-export function fate(input: string, lang: Lang, id?: string): Fate | Note {
+export function fate(input: string, lang: Lang, id?: string, confirmed = false): Fate | Note | Ask {
   const refused = screen(input);
   if (refused) return note(refused, lang);
   const name = cleanName(input);
   const category = categorise(name);
+  if (!confirmed && needsAsk(input, category)) return { kind: 'ask' };
   const seed = stableHash(normaliseText(name));
   let chosen = id && fateIds.includes(id) ? id : undefined;
   if (!chosen) {

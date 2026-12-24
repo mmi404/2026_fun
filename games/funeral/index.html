@@ -9,10 +9,13 @@
   </head>
   <body>
     <main class="ground" data-view="card">
-      <div class="lang" role="group" aria-label="Language">
+      <div class="top">
+        <button type="button" class="mute" aria-pressed="false"></button>
+        <div class="lang" role="group" aria-label="Language">
         <button type="button" data-lang="en" lang="en" aria-pressed="false">EN</button>
         <span aria-hidden="true"></span>
         <button type="button" data-lang="bn" lang="bn" aria-pressed="false">বাংলা</button>
+        </div>
       </div>
 
       <div class="mat">
@@ -32,10 +35,48 @@
             </div>
           </div>
         </article>
-        <div class="note" hidden><p class="note-text"></p></div>
+        <form class="sheet" novalidate hidden>
+          <div class="paper">
+            <div class="rules">
+              <h1 class="form-title" data-s="particulars"></h1>
+              <label class="blank-label" for="resolution" data-s="label"></label>
+              <textarea id="resolution" class="blank" rows="3" autocomplete="off" enterkeyhint="done" aria-describedby="warn"></textarea>
+              <p id="warn" class="warn" aria-live="polite"></p>
+              <button type="submit" class="proceed" data-s="proceed"></button>
+              <div class="examples">
+                <p class="label" data-s="examples"></p>
+                <ul></ul>
+              </div>
+              <p class="quiet" data-s="heavier"></p>
+            </div>
+          </div>
+        </form>
+
+        <div class="note" hidden>
+          <p class="note-text"></p>
+          <button type="button" class="plain rewrite"></button>
+        </div>
+
+        <div class="ask" hidden>
+          <p class="ask-text" data-s="askText"></p>
+          <p class="ask-note" data-s="askNote"></p>
+          <div class="answers">
+            <button type="button" class="plain ordinary" data-s="askOrdinary"></button>
+            <button type="button" class="plain heavy" data-s="askHeavy"></button>
+          </div>
+        </div>
       </div>
 
-      <p class="foot"><button type="button" class="arrange" data-s="arrange"></button></p>
+      <div class="foot">
+        <button type="button" class="arrange" data-s="arrange"></button>
+        <button type="button" class="arrange own" data-s="own"></button>
+        <button type="button" class="send" data-s="send"></button>
+        <button type="button" class="link save" data-s="savePicture"></button>
+        <button type="button" class="link copy" data-s="copyLink"></button>
+        <button type="button" class="link again" data-s="again"></button>
+        <p class="status" role="status"></p>
+        <input class="address" readonly hidden />
+      </div>
     </main>
     <script type="module" src="./src/main.ts"></script>
   </body>

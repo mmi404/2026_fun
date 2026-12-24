@@ -16,8 +16,8 @@ export function collectErrors(page: Page): string[] {
 export async function expectNoOverflow(page: Page): Promise<void> {
   await expect(async () => {
     const spill = await page.evaluate(() => {
-      const rules = document.querySelector('.rules')!.getBoundingClientRect();
-      const out = [...document.querySelectorAll<HTMLElement>('.rules > *, .rules dd, .rules dt')]
+      const rules = document.querySelector('.card .rules')!.getBoundingClientRect();
+      const out = [...document.querySelectorAll<HTMLElement>('.card .rules > *, .card dd, .card dt')]
         .filter((node) => node.offsetParent)
         .filter((node) => {
           const r = node.getBoundingClientRect();
@@ -39,7 +39,7 @@ export async function expectOwnFonts(page: Page): Promise<void> {
   const { root } = await cdp.send('DOM.getDocument');
   const { nodeIds } = await cdp.send('DOM.querySelectorAll', {
     nodeId: root.nodeId,
-    selector: '.lang button, .opening, .name, .dates dt, .dates dd, .label, .cause-text, .epitaph, .survived-text, .note-text, .arrange',
+    selector: '.lang button, .opening, .name, .dates dt, .dates dd, .label, .cause-text, .epitaph, .survived-text, .note-text, .arrange, .link, .mute, .form-title, .blank-label, .proceed, .examples button, .quiet, .warn, .ask-text, .ask-note, .plain',
   });
   let drawn = 0;
   for (const nodeId of nodeIds) {
@@ -49,3 +49,18 @@ export async function expectOwnFonts(page: Page): Promise<void> {
   }
   expect(drawn).toBeGreaterThan(1);
 }
+
+export async function open(page: Page, lang: string, hash = ''): Promise<void> {
+  await page.goto(`/funeral/?lang=${lang}${hash}`);
+  await page.evaluate(() => document.fonts.ready);
+}
+
+/** From the front page to the form, the words written, the tap. */
+export async function arrange(page: Page, text: string): Promise<void> {
+  await page.locator('.arrange:visible, .again:visible, .rewrite:visible').first().click();
+  await page.locator('#resolution').fill(text);
+  await page.locator('.proceed').click();
+}
+
+export const noSideScroll = async (page: Page) =>
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBe(0);

@@ -108,26 +108,37 @@ const grass = (() => {
   return `<path fill="none" stroke-width="1" d="${blades}"/><path d="M4 174q146-4 292 0v2.500q-146-2-292 0z"/>`;
 })();
 
-const SHADOW = '#7f6f52';
-const LIGHT = '#ffffff';
+export const SHADOW = '#7f6f52';
+export const LIGHT = '#ffffff';
+/** face gradient across the vignette, and the floor of an incised line */
+export const FACE = ['#f7f1e1', '#e9e0c8'] as const;
+export const INCISED = '#e4dabf';
 
 /** One relief layer set: shadow, light, face. `cut` reverses the light for incised lines. */
 function relief(id: string, cut = false): string {
   const d = cut ? -1 : 1;
-  const use = (dx: number, dy: number, colour: string, extra = '') =>
-    `<use href="#${id}" transform="translate(${dx * d} ${dy * d})" fill="${colour}" stroke="${colour}" ${extra}/>`;
+  // the offsets are also set as variables so the pressing sequence can raise them from nothing
+  const use = (layer: string, dx: number, dy: number, colour: string, extra = '') =>
+    `<use class="${layer}" href="#${id}" style="--x:${dx * d}px;--y:${dy * d}px" transform="translate(${dx * d} ${dy * d})" fill="${colour}" stroke="${colour}" ${extra}/>`;
   return (
-    use(1.6, 1.9, SHADOW, 'filter="url(#soft)"') +
-    use(-1.4, -1.5, LIGHT) +
-    use(0, 0, cut ? '#e4dabf' : 'url(#face)')
+    use('shade', 1.6, 1.9, SHADOW, 'filter="url(#soft)"') +
+    use('lit', -1.4, -1.5, LIGHT) +
+    use('face', 0, 0, cut ? INCISED : 'url(#face)')
   );
 }
+
+/** The three groups of shapes, for the share picture, which strikes them on a canvas. */
+export const embossGroups = (): readonly { shapes: string; cut: boolean }[] => [
+  { shapes: willow(), cut: false },
+  { shapes: `${grass}${column}${urn}${hourglass}${clock}`, cut: false },
+  { shapes: `${columnCuts}${urnCuts}${hourglassCuts}${clockCuts}`, cut: true },
+];
 
 export function embossSvg(): string {
   return `<svg viewBox="0 8 300 174" preserveAspectRatio="xMidYMid meet" aria-hidden="true" focusable="false">
 <defs>
 <linearGradient id="face" gradientUnits="userSpaceOnUse" x1="40" y1="20" x2="260" y2="180">
-<stop offset="0" stop-color="#f7f1e1"/><stop offset="1" stop-color="#e9e0c8"/>
+<stop offset="0" stop-color="${FACE[0]}"/><stop offset="1" stop-color="${FACE[1]}"/>
 </linearGradient>
 <filter id="soft" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur stdDeviation="0.6"/></filter>
 <g id="back" stroke-linecap="round" stroke-linejoin="round">${willow()}</g>
