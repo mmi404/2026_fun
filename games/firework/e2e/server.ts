@@ -3,13 +3,13 @@ import type { Page } from '@playwright/test';
 import { createHandler } from '../src/server/handler';
 import { memoryStorage } from '../src/server/memory';
 import { MESSAGES, SHELLS } from '../src/server/rules';
-import { createStore } from '../src/server/store';
+import { createStore, type Limits } from '../src/server/store';
 
-export async function serve(page: Page, start: string) {
+export async function serve(page: Page, start: string, limits?: Limits) {
   const began = Date.now();
   let base = Date.parse(start);
   const clock = () => base + (Date.now() - began);
-  const store = createStore(memoryStorage(), clock);
+  const store = createStore(memoryStorage(), clock, limits);
   const handle = createHandler(store, clock);
   const calls: string[] = [];
   await page.route('**/api/firework/**', async (route) => {

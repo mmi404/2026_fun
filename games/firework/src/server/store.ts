@@ -2,6 +2,12 @@
  * The order book, inside the one Durable Object. Two rows are written per order (both tables are
  * clustered, so there is no index to pay for), one row once per zone when its list freezes, and
  * nothing for a repeat or a refusal. Nothing here awaits, so no two orders can interleave.
+ *
+ * The brake: there are no accounts and no addresses are read, so all that can be capped is the
+ * whole order book. The free plan writes 100,000 rows a day for all five games together; orders
+ * may use half of that, 25,000 a day (50,000 rows), and 400 in any minute: room for a busy New
+ * Year's Eve, while a script still needs an hour to use up a day. The day's count is the numbers given out since the
+ * day's first, one extra row a day, and it survives a restart; the minute's is in memory.
  */
 import { seededRandom, stableHash } from '../../../../shared/random';
 import {
@@ -32,6 +38,13 @@ export interface Wish {
   player: string;
 }
 
+export interface Limits {
+  minute: number;
+  day: number;
+}
+
+export const LIMITS: Limits = { minute: 400, day: 25_000 };
+
 /** A fair pick of at most `max`, each as likely as any other, the same every time it is asked. */
 export function sample<T>(list: readonly T[], max: number, seed: number): T[] {
   if (list.length <= max) return [...list];
@@ -45,7 +58,7 @@ export function sample<T>(list: readonly T[], max: number, seed: number): T[] {
   return index.slice(0, max).sort((a, b) => a - b).map((i) => list[i]!);
 }
 
-export function createStore(storage: Storage, clock: () => number = Date.now) {
+export function createStore(storage: Storage, clock: () => number = Date.now, limits: Limits = LIMITS) {
   const { sql } = storage;
   const rows = (query: string, ...bindings: unknown[]) => sql.exec(query, ...bindings).toArray();
   rows(
@@ -55,6 +68,10 @@ export function createStore(storage: Storage, clock: () => number = Date.now) {
     'CREATE TABLE IF NOT EXISTS orders (zone INTEGER, n INTEGER, shell INTEGER, message INTEGER, PRIMARY KEY (zone, n)) WITHOUT ROWID',
   );
   rows('CREATE TABLE IF NOT EXISTS frozen (zone INTEGER PRIMARY KEY, body TEXT)');
+  // the free plan's day runs from 00:00 UTC, and so does this one
+  rows('CREATE TABLE IF NOT EXISTS days (day INTEGER PRIMARY KEY, first INTEGER)');
+  let today: { day: number; first: number; stored: boolean } | undefined;
+  let minute = { at: 0, taken: 0 };
 
   // the last number given out: one short look into each zone, once per life of the object
   let last = Math.max(
@@ -92,8 +109,8 @@ export function createStore(storage: Storage, clock: () => number = Date.now) {
   }
 
   return {
-    /** Null once the last midnight has shut. */
-    order({ shell, message, zone, player }: Wish): Ordered | null {
+    /** 'closed' once the last midnight has shut; 'busy' when the brake is on. */
+    order({ shell, message, zone, player }: Wish): Ordered | 'closed' | 'busy' {
       const before = rows('SELECT n, zone, shell, message FROM players WHERE player = ?', player)[0];
       if (before)
         return {
@@ -103,15 +120,28 @@ export function createStore(storage: Storage, clock: () => number = Date.now) {
           zone: before.zone as number,
           repeat: true,
         };
-      const open = openZone(zone, clock());
-      if (open === null) return null;
+      const now = clock();
+      const open = openZone(zone, now);
+      if (open === null) return 'closed';
+      const day = Math.floor(now / 86_400_000);
+      if (today?.day !== day) {
+        const held = rows('SELECT first FROM days WHERE day = ?', day)[0];
+        today = { day, first: held ? Number(held.first) : last, stored: !!held };
+      }
+      const at = Math.floor(now / 60_000);
+      if (minute.at !== at) minute = { at, taken: 0 };
+      if (last - today.first >= limits.day || minute.taken >= limits.minute) return 'busy';
       const number = last + 1;
+      const { first, stored } = today;
       storage.transactionSync(() => {
+        if (!stored) rows('INSERT INTO days (day, first) VALUES (?, ?)', day, first);
         rows('INSERT INTO players (player, n, zone, shell, message) VALUES (?, ?, ?, ?, ?)', player, number, open, shell, message);
         rows('INSERT INTO orders (zone, n, shell, message) VALUES (?, ?, ?, ?)', open, number, SHELLS.indexOf(shell), MESSAGES.indexOf(message));
       });
       // only now: a failed write leaves no gap
       last = number;
+      today.stored = true;
+      minute.taken++;
       const count = totals.get(open);
       if (count !== undefined) totals.set(open, count + 1);
       return { number, shell, message, zone: open, repeat: false };

@@ -3,16 +3,18 @@ import { api, FireworkSky } from '../../server';
 import { createHandler } from './handler';
 import { memoryStorage } from './memory';
 import { DRAW_MAX, MESSAGES, midnightOf, openZone, SHELLS, ZONE_IDS } from './rules';
-import { createStore, sample } from './store';
+import { createStore, LIMITS, sample } from './store';
 
 const ORIGIN = 'https://site.example';
 const DHAKA = 360;
 const token = (i: number) => i.toString(16).padStart(32, '0');
 
-function server(start = midnightOf(DHAKA) - 3_600_000) {
+const FREE = { minute: Infinity, day: Infinity };
+
+function server(start = midnightOf(DHAKA) - 3_600_000, limits = FREE) {
   const storage = memoryStorage();
   const clock = { now: start };
-  const store = createStore(storage, () => clock.now);
+  const store = createStore(storage, () => clock.now, limits);
   const handle = createHandler(store, () => clock.now);
   const call = async (path: string, init?: RequestInit) => {
     const response = await handle(new Request(`${ORIGIN}/api/firework/${path}`, init));
@@ -33,7 +35,8 @@ describe('ordering', () => {
     const replies = await Promise.all(Array.from({ length: 200 }, (_, i) => order(i + 1, ZONE_IDS[i % 14]!)));
     expect(replies.every((r) => r.status === 200)).toBe(true);
     expect(replies.map((r) => r.body.number).sort((a, b) => a - b)).toEqual(Array.from({ length: 200 }, (_, i) => i + 1));
-    expect(storage.writes()).toBe(400);
+    // two rows an order, and one for the day
+    expect(storage.writes()).toBe(401);
   });
 
   test('a second order from the same device is the first one again, and writes nothing', async () => {
@@ -42,7 +45,7 @@ describe('ordering', () => {
     const again = await post({ ...good, shell: 'ring', message: 'seat', zone: 0 });
     expect(again.body).toMatchObject({ number: first.body.number, shell: 'willow', message: 'sleep', zone: DHAKA, repeat: true });
     expect(first.body.repeat).toBe(false);
-    expect(storage.writes()).toBe(2);
+    expect(storage.writes()).toBe(3);
   });
 
   test.each([
@@ -96,7 +99,7 @@ describe('ordering', () => {
     expect([late.status, late.body.error]).toEqual([410, 'closed']);
     expect((await s.order(1)).body).toMatchObject({ number: 1, repeat: true });
     expect(openZone(840, s.clock.now)).toBeNull();
-    expect(s.storage.writes()).toBe(2);
+    expect(s.storage.writes()).toBe(3);
   });
 
   test('a failed write spends no number', async () => {
@@ -115,7 +118,43 @@ describe('ordering', () => {
     await s.order(1);
     await s.order(2, -600);
     const reborn = createStore(s.storage, () => s.clock.now);
-    expect(reborn.order({ shell: 'ring', message: 'seat', zone: DHAKA, player: token(3) })!.number).toBe(3);
+    expect(reborn.order({ shell: 'ring', message: 'seat', zone: DHAKA, player: token(3) })).toMatchObject({ number: 3 });
+  });
+});
+
+describe('the brake', () => {
+  const start = Date.parse('2026-12-30T10:00:00Z');
+
+  test('400 a minute: the next is turned away politely and writes nothing', async () => {
+    const s = server(start, LIMITS);
+    const replies = await Promise.all(Array.from({ length: 405 }, (_, i) => s.order(i + 1)));
+    expect(replies.filter((r) => r.status === 200)).toHaveLength(400);
+    const late = replies.at(-1)!;
+    expect([late.status, late.body.error, late.headers.get('Retry-After')]).toEqual([429, 'busy', '60']);
+    expect(s.storage.writes()).toBe(801);
+    // what is already in the book is still answered and still shown
+    expect((await s.order(1)).body).toMatchObject({ number: 1, repeat: true });
+    expect((await s.call('sky/360')).body.total).toBe(400);
+    s.clock.now += 60_000;
+    expect((await s.order(405)).body.number).toBe(401);
+  });
+
+  test('a day’s cap holds across a restart and lifts at 00:00 UTC', async () => {
+    const limits = { minute: Infinity, day: 5 };
+    const s = server(start, limits);
+    for (let i = 1; i <= 5; i++) expect((await s.order(i)).status).toBe(200);
+    expect((await s.order(6)).status).toBe(429);
+    const reborn = createStore(s.storage, () => s.clock.now, limits);
+    const wish = { shell: 'ring', message: 'seat', zone: DHAKA, player: token(7) } as const;
+    expect(reborn.order(wish)).toBe('busy');
+    s.clock.now = Date.parse('2026-12-31T00:00:01Z');
+    expect(reborn.order(wish)).toMatchObject({ number: 6 });
+  });
+
+  test('the shares of the free plan it promises', () => {
+    // orders at most half of the 100,000 rows, and a script needs an hour to fill a day
+    expect(LIMITS.day * 2).toBeLessThanOrEqual(50_000);
+    expect(LIMITS.day / LIMITS.minute).toBeGreaterThan(60);
   });
 });
 

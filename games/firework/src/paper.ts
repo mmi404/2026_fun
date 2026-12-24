@@ -1,7 +1,9 @@
 /** The sheet itself: a tile of fibres and flecks, drawn once and used as the page background. */
 import { seededRandom } from '../../../shared/random';
 
-export function paperTile(night: boolean, size = 300): string {
+export const paperTile = (night: boolean): string => paperSheet(night).toDataURL('image/png');
+
+export function paperSheet(night: boolean, size = 300): HTMLCanvasElement {
   const canvas = document.createElement('canvas');
   canvas.width = canvas.height = size;
   const ctx = canvas.getContext('2d')!;
@@ -46,5 +48,5 @@ export function paperTile(night: boolean, size = 300): string {
     ctx.fillStyle = `rgba(${tone},${rand() * (night ? 0.16 : 0.28)})`;
     ctx.fillRect(rand() * size, rand() * size, 0.8, 0.8);
   }
-  return canvas.toDataURL('image/png');
+  return canvas;
 }

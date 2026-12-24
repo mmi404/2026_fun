@@ -20,16 +20,18 @@ const browser: Net = {
 /** The longest wait before the second try. */
 export const RETRY_MS = 4000;
 
-async function twice<T>(net: Net, url: string, init?: RequestInit, good?: (body: T) => boolean): Promise<T | 'closed' | null> {
+async function twice<T>(net: Net, url: string, init?: RequestInit, good?: (body: T) => boolean): Promise<T | 'closed' | 'busy' | null> {
   for (let attempt = 0; attempt < 2; attempt++) {
     if (attempt) await net.sleep(500 + net.random() * (RETRY_MS - 500));
     try {
       const response = await net.fetch(url, init);
       if (response.status === 410) return 'closed';
+      // the brake is on: asking again at once would only press on it
+      if (response.status === 429) return 'busy';
       if (response.ok) {
         const body = (await response.json()) as T;
         if (!good || good(body)) return body;
-      } else if (response.status < 500 && response.status !== 429 && response.status !== 404) return null;
+      } else if (response.status < 500 && response.status !== 404) return null;
     } catch {
       // offline, timed out, or not JSON
     }
@@ -39,7 +41,7 @@ async function twice<T>(net: Net, url: string, init?: RequestInit, good?: (body:
 
 export type OrderReply = Ordered & { at: number; now: number };
 
-export function sendOrder(wish: Wish, net: Net = browser): Promise<OrderReply | 'closed' | null> {
+export function sendOrder(wish: Wish, net: Net = browser): Promise<OrderReply | 'closed' | 'busy' | null> {
   return twice<OrderReply>(
     net,
     '/api/firework/order',
@@ -50,7 +52,7 @@ export function sendOrder(wish: Wish, net: Net = browser): Promise<OrderReply | 
 
 export async function fetchSky(zone: number, net: Net = browser): Promise<FrozenSky | null> {
   const sky = await twice<SkyReply>(net, `/api/firework/sky/${zone}`, undefined, (body) => body.frozen === true);
-  return sky && sky !== 'closed' && sky.frozen ? sky : null;
+  return sky && typeof sky === 'object' && sky.frozen ? sky : null;
 }
 
 /**

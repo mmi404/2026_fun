@@ -15,7 +15,11 @@ const SKY = 'fun2026.firework.sky.';
 
 /** Storage can throw; then this visit alone remembers. */
 const held = new Map<string, string>();
+/** A rehearsal neither reads nor writes what the phone really holds. */
+let sandbox = false;
+export const rehearse = (): void => void (sandbox = true);
 function read(key: string): string | null {
+  if (sandbox) return held.get(key) ?? null;
   try {
     return localStorage.getItem(key) ?? held.get(key) ?? null;
   } catch {
@@ -24,6 +28,7 @@ function read(key: string): string | null {
 }
 function write(key: string, value: string): void {
   held.set(key, value);
+  if (sandbox) return;
   try {
     localStorage.setItem(key, value);
   } catch {

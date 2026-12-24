@@ -8,6 +8,7 @@
     <title>One Global Firework</title>
   </head>
   <body>
+    <p class="mark" data-t="rehearsal" hidden></p>
     <main class="book">
       <header class="bar">
         <div class="lang" role="group" data-label="langLabel">
@@ -39,8 +40,14 @@
           <h2 class="name"></h2>
           <p class="desc"></p>
           <p class="what" hidden></p>
+          <p class="remind" hidden>
+            <button type="button" class="calendar" data-t="remind"></button>
+            <span aria-hidden="true">·</span>
+            <a class="gcal" data-t="google" target="_blank" rel="noopener noreferrer"></a>
+          </p>
           <div class="actions">
             <button type="button" class="order"></button>
+            <button type="button" class="share-card" hidden></button>
             <button type="button" class="ticket" hidden></button>
             <button type="button" class="watch" hidden></button>
           </div>
@@ -113,8 +120,19 @@
         <p class="show-line" aria-live="polite"></p>
         <div class="show-end" hidden>
           <button type="button" class="again"></button>
+          <button type="button" class="show-share" hidden></button>
           <label class="another"><span></span> <select></select></label>
         </div>
+      </div>
+    </section>
+    <section class="sheet" hidden role="dialog" aria-modal="true" tabindex="-1">
+      <p class="sheet-state" aria-live="polite"></p>
+      <img alt="" hidden />
+      <div class="sheet-actions">
+        <button type="button" class="sheet-close"></button>
+        <button type="button" class="sheet-retry" hidden></button>
+        <a class="sheet-save" hidden></a>
+        <button type="button" class="sheet-send" hidden></button>
       </div>
     </section>
     <script type="module" src="/games/firework/src/main.ts"></script>

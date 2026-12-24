@@ -10,8 +10,8 @@ const ZONE = 360;
 const at = midnightOf(ZONE);
 
 /** The page's requests, answered by the real handler. */
-function wired(clock: { now: number }, fail: () => boolean = () => false) {
-  const handle = createHandler(createStore(memoryStorage(), () => clock.now), () => clock.now);
+function wired(clock: { now: number }, fail: () => boolean = () => false, limits = { minute: Infinity, day: Infinity }) {
+  const handle = createHandler(createStore(memoryStorage(), () => clock.now, limits), () => clock.now);
   const calls: string[] = [];
   const waits: number[] = [];
   const rand = seededRandom(5);
@@ -42,7 +42,7 @@ describe('the page and the server', () => {
     const numbers = new Set<number>();
     for (let i = 1; i <= 10_000; i++) {
       const reply = await sendOrder(wish(i), net);
-      if (reply && reply !== 'closed') numbers.add(reply.number);
+      if (reply && typeof reply === 'object') numbers.add(reply.number);
     }
     expect(numbers.size).toBe(10_000);
     // everyone is waiting with the page open as the window starts
@@ -84,6 +84,12 @@ describe('the page and the server', () => {
     const { net, calls } = wired({ now: at - 3_600_000 }, () => ++n === 1);
     expect(await sendOrder(wish(1), net)).toMatchObject({ number: 1 });
     expect(calls).toHaveLength(2);
+  });
+
+  test('a full desk is not asked twice', async () => {
+    const full = wired({ now: at - 3_600_000 }, () => false, { minute: 0, day: 0 });
+    expect(await sendOrder(wish(1), full.net)).toBe('busy');
+    expect(full.calls).toHaveLength(1);
   });
 
   test('a refusal and a closed book are not tried again', async () => {

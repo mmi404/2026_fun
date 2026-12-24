@@ -70,6 +70,34 @@ export type Key =
   | 'countLostMine'
   | 'countApart'
   | 'yourLine'
+  | 'busy'
+  | 'remind'
+  | 'remindLabel'
+  | 'google'
+  | 'eventTitle'
+  | 'eventNote'
+  | 'sharePlate'
+  | 'shareSky'
+  | 'sheetLabel'
+  | 'printing'
+  | 'send'
+  | 'save'
+  | 'sendFailed'
+  | 'cardTitle'
+  | 'cardOpens'
+  | 'cardDate'
+  | 'cardInvite'
+  | 'cardClosed'
+  | 'shareText'
+  | 'shareTextAfter'
+  | 'shareTextClosed'
+  | 'allPast'
+  | 'watchAll'
+  | 'rehearsal'
+  | 'rehearsalNote'
+  | 'rehearsalCount'
+  | 'cardFailed'
+  | 'retry'
   | 'noLine'
   | ShellKey
   | `${ShellKey}Note`;
@@ -141,6 +169,34 @@ export const strings: Strings<Key> = {
     countLost: 'The shared sky is out of reach. This one is from the catalogue.',
     countLostMine: 'In your own sky: the shared one is out of reach.',
     countApart: 'Yours goes up too, in your own sky.',
+    busy: 'The order desk is full just now. Unnumbered: it opens in your own sky.',
+    remind: 'Add to calendar',
+    remindLabel: 'A reminder for your midnight',
+    google: 'Google Calendar',
+    eventTitle: 'Firework at {place}’s midnight',
+    eventNote: 'Your shell goes up at this midnight. Open One Global Firework a few minutes before.',
+    sharePlate: 'Send this plate',
+    shareSky: 'Send your sky',
+    sheetLabel: 'Your picture',
+    printing: 'Printing your picture…',
+    send: 'Send',
+    save: 'Save picture',
+    sendFailed: 'It would not send. Save the picture instead.',
+    cardFailed: 'The picture could not be printed on this phone.',
+    retry: 'Try again',
+    cardTitle: 'One Global Firework',
+    cardOpens: 'Opens at {place}’s midnight',
+    cardDate: 'as 2026 turns into 2027',
+    cardInvite: 'Order your own shell',
+    cardClosed: 'Watch the skies again',
+    shareText: 'My firework is ordered for {place}’s midnight. Order your own shell:',
+    shareTextAfter: 'My firework went up at {place}’s midnight. Order your own shell:',
+    shareTextClosed: 'My firework went up at {place}’s midnight. Watch the skies again:',
+    allPast: 'Midnight has been round the whole world. The book is closed, the skies are still here.',
+    watchAll: 'Watch the skies again',
+    rehearsal: 'Rehearsal / মহড়া',
+    rehearsalNote: 'Rehearsal: nothing is sent, and no number is given. Reload to start again.',
+    rehearsalCount: 'Rehearsal. These shells are from the catalogue, not from anyone’s order.',
     yourLine: 'Yours',
     noLine: 'In your own sky',
     chrysanthemum: 'Chrysanthemum',
@@ -226,6 +282,34 @@ export const strings: Strings<Key> = {
     countLost: 'সবার আকাশে পৌঁছানো গেল না। এটি ক্যাটালগ থেকে।',
     countLostMine: 'আপনার নিজের আকাশে: সবার আকাশে পৌঁছানো গেল না।',
     countApart: 'আপনার বাজিও উঠবে, আপনার নিজের আকাশে।',
+    busy: 'অর্ডার দপ্তরে এখন খুব ভিড়। নম্বর ছাড়াই থাকল: ফুটবে আপনার নিজের আকাশে।',
+    remind: 'ক্যালেন্ডারে রাখুন',
+    remindLabel: 'আপনার মাঝরাতের রিমাইন্ডার',
+    google: 'গুগল ক্যালেন্ডার',
+    eventTitle: 'আতশবাজি: {place} সময় রাত ১২টা',
+    eventNote: 'এই মাঝরাতে আপনার বাজি উঠবে। কয়েক মিনিট আগে ‘এক পৃথিবী, এক আতশবাজি’ পাতাটি খুলে রাখুন।',
+    sharePlate: 'পাতাটি পাঠান',
+    shareSky: 'আপনার আকাশ পাঠান',
+    sheetLabel: 'আপনার ছবি',
+    printing: 'আপনার ছবি ছাপা হচ্ছে…',
+    send: 'পাঠান',
+    save: 'ছবি রেখে দিন',
+    sendFailed: 'পাঠানো গেল না। ছবিটি রেখে দিন।',
+    cardFailed: 'এই ফোনে ছবিটি ছাপা গেল না।',
+    retry: 'আবার চেষ্টা করুন',
+    cardTitle: 'এক পৃথিবী, এক আতশবাজি',
+    cardOpens: 'ফুটবে {place} সময় রাত ১২টায়',
+    cardDate: '২০২৬ পেরিয়ে ২০২৭-এ পা রাখার রাতে',
+    cardInvite: 'আপনার বাজিটিও অর্ডার করুন',
+    cardClosed: 'মাঝরাতের আকাশগুলো আবার দেখুন',
+    shareText: '{place} সময় রাত ১২টায় আমার বাজি ফুটবে। আপনার বাজিটিও অর্ডার করুন:',
+    shareTextAfter: '{place} সময় রাত ১২টায় আমার বাজি ফুটেছে। আপনার বাজিটিও অর্ডার করুন:',
+    shareTextClosed: '{place} সময় রাত ১২টায় আমার বাজি ফুটেছে। আকাশগুলো আবার দেখুন:',
+    allPast: 'মাঝরাত গোটা পৃথিবী ঘুরে এসেছে। খাতা বন্ধ, তবে আকাশগুলো রয়ে গেছে।',
+    watchAll: 'আকাশগুলো আবার দেখুন',
+    rehearsal: 'Rehearsal / মহড়া',
+    rehearsalNote: 'মহড়া: কিছুই পাঠানো হয় না, নম্বরও মেলে না। আবার শুরু করতে পাতাটি রিলোড করুন।',
+    rehearsalCount: 'মহড়া। এই বাজিগুলো ক্যাটালগের, কারও অর্ডার নয়।',
     yourLine: 'আপনার',
     noLine: 'আপনার নিজের আকাশে',
     chrysanthemum: 'চন্দ্রমল্লিকা',
