@@ -105,3 +105,88 @@ export function strain(ctx: AudioContext, out: AudioNode): () => void {
     tremor.stop(t + 0.1);
   };
 }
+
+/** A thump of wood or tin giving way. */
+function thud(ctx: AudioContext, out: AudioNode, at: number, from: number, peak: number, length: number): void {
+  const osc = ctx.createOscillator();
+  osc.frequency.setValueAtTime(from, at);
+  osc.frequency.exponentialRampToValueAtTime(from * 0.25, at + length);
+  osc.connect(envelope(ctx, out, at, peak, length));
+  osc.start(at);
+  osc.stop(at + length + 0.02);
+}
+
+/** A struck bell: partials that are not quite in tune, the pitch allowed to sag. */
+function bell(ctx: AudioContext, out: AudioNode, at: number, freq: number, peak: number, length: number, sag = 1): void {
+  for (const [ratio, level] of [[1, 1], [2.41, 0.5], [3.9, 0.25]] as const) {
+    const osc = ctx.createOscillator();
+    osc.frequency.setValueAtTime(freq * ratio, at);
+    osc.frequency.exponentialRampToValueAtTime(freq * ratio * sag, at + length);
+    osc.connect(envelope(ctx, out, at, peak * level, length / Math.sqrt(ratio)));
+    osc.start(at);
+    osc.stop(at + length + 0.02);
+  }
+}
+
+/** A spring let go: a tone that wobbles as it dies. */
+function boing(ctx: AudioContext, out: AudioNode, at: number, freq: number, peak: number): void {
+  const osc = ctx.createOscillator();
+  osc.type = 'triangle';
+  osc.frequency.setValueAtTime(freq, at);
+  const wobble = ctx.createOscillator();
+  wobble.frequency.setValueAtTime(26, at);
+  wobble.frequency.linearRampToValueAtTime(9, at + 0.5);
+  const depth = ctx.createGain();
+  depth.gain.setValueAtTime(freq * 0.45, at);
+  depth.gain.exponentialRampToValueAtTime(1, at + 0.5);
+  wobble.connect(depth).connect(osc.frequency);
+  osc.connect(envelope(ctx, out, at, peak, 0.55));
+  for (const node of [osc, wobble]) {
+    node.start(at);
+    node.stop(at + 0.58);
+  }
+}
+
+/** The tube: a blow, a falling whine as the picture shuts, a crack of spark, then glass and wood. */
+export function breakTv(ctx: AudioContext, out: AudioNode, power: number): void {
+  const now = ctx.currentTime + 0.005;
+  const loud = 0.6 + power * 0.4;
+  thud(ctx, out, now, 160, 0.6 * loud, 0.2);
+  burstOfNoise(ctx, out, now, 'highpass', 2500, 0.3 * loud, 0.05);
+  const whine = ctx.createOscillator();
+  whine.frequency.setValueAtTime(7800, now);
+  whine.frequency.exponentialRampToValueAtTime(130, now + 0.42);
+  whine.connect(envelope(ctx, out, now, 0.14 * loud, 0.46));
+  whine.start(now);
+  whine.stop(now + 0.5);
+  for (let i = 0; i < 6; i++) burstOfNoise(ctx, out, now + 0.42 + i * 0.022 + Math.random() * 0.01, 'bandpass', 3000 + Math.random() * 5000, 0.5 * loud, 0.03);
+  const split = now + 0.58;
+  thud(ctx, out, split, 95, 0.6 * loud, 0.34);
+  burstOfNoise(ctx, out, split, 'lowpass', 900, 0.6 * loud, 0.2);
+  for (let i = 0; i < 5; i++) thud(ctx, out, split + 0.05 + Math.random() * 0.3, 260 + Math.random() * 200, 0.2 * loud, 0.07);
+  burstOfNoise(ctx, out, split + 0.01, 'highpass', 2600, 0.5 * loud, 0.14);
+  for (let i = 0; i < 14; i++) {
+    const late = Math.random() * 0.5;
+    ping(ctx, out, split + late, 1900 + Math.random() * 4800, (0.09 - late * 0.12) * loud, 0.05 + Math.random() * 0.15);
+  }
+}
+
+/** The clock: glass, springs, loose gears, and one last sad ring. */
+export function breakClock(ctx: AudioContext, out: AudioNode, power: number): void {
+  const now = ctx.currentTime + 0.005;
+  const loud = 0.6 + power * 0.4;
+  // the alarm starts up in protest
+  for (let i = 0; i < 6; i++) bell(ctx, out, now + i * 0.045, 1320 + (i % 2) * 90, 0.12 * loud, 0.1);
+  const split = now + 0.3;
+  thud(ctx, out, split, 180, 0.55 * loud, 0.18);
+  burstOfNoise(ctx, out, split, 'highpass', 2400, 0.55 * loud, 0.1);
+  for (let i = 0; i < 4; i++) boing(ctx, out, split + 0.04 + i * 0.09 + Math.random() * 0.05, 220 + Math.random() * 420, 0.16 * loud);
+  for (let i = 0; i < 16; i++) {
+    const late = Math.random() * 0.7;
+    ping(ctx, out, split + late, 1500 + Math.random() * 3600, (0.08 - late * 0.08) * loud, 0.04 + Math.random() * 0.1);
+  }
+  // then, from the floor, slower and flatter each time
+  [0, 0.2, 0.46, 0.82].forEach((later, i) =>
+    bell(ctx, out, split + 0.85 + later, 1180 - i * 70, (0.17 - i * 0.03) * loud, i === 3 ? 1.1 : 0.3, i === 3 ? 0.86 : 0.97),
+  );
+}

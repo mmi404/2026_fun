@@ -135,19 +135,20 @@ function sky(l: Layout): string {
 function pond(l: Layout): string {
   const { w, floorY, field, edge } = l;
   const depth = field.y1 - floorY;
-  let out = `<rect x="0" y="${floorY - 3}" width="${w}" height="12" fill="${YELLOW}" stroke="${INK}" stroke-width="2"/>`;
-  out += `<path d="M0 ${floorY + 3}H${w}" stroke="${PINK}" stroke-width="3" stroke-dasharray="7 5"/>`;
-  out += `<rect x="0" y="${floorY + 9}" width="${w}" height="${depth - 9}" fill="${BLUE}" stroke="${INK}" stroke-width="2"/>`;
-  out += `<rect x="0" y="${floorY + 9 + (depth - 9) * 0.55}" width="${w}" height="${(depth - 9) * 0.45}" fill="${BLUE_DEEP}"/>`;
+  // the ledge is a painted strip wide enough to letter on
+  let out = `<rect x="0" y="${floorY - 3}" width="${w}" height="24" fill="${YELLOW}" stroke="${INK}" stroke-width="2"/>`;
+  out += `<path d="M0 ${floorY}H${w}M0 ${floorY + 18}H${w}" stroke="${PINK}" stroke-width="2" stroke-dasharray="7 5"/>`;
+  out += `<rect x="0" y="${floorY + 21}" width="${w}" height="${depth - 21}" fill="${BLUE}" stroke="${INK}" stroke-width="2"/>`;
+  out += `<rect x="0" y="${floorY + 21 + (depth - 21) * 0.55}" width="${w}" height="${(depth - 21) * 0.45}" fill="${BLUE_DEEP}"/>`;
   let waves = '';
   for (let row = 0; row < 3; row++) {
-    const y = floorY + 17 + row * ((depth - 18) / 2.6);
+    const y = floorY + 29 + row * ((depth - 30) / 2.6);
     for (let x = edge + (row % 2) * 16; x < w - edge - 12; x += 34) waves += `M${n(x)} ${n(y)}q6 -4 12 0`;
   }
   out += `<path d="${waves}" fill="none" stroke="${SKY}" stroke-width="1.8" stroke-linecap="round"/>`;
   const pad = (x: number, y: number, s: number) =>
     `<g transform="translate(${n(x)} ${n(y)}) scale(${s})"><path d="M0 0L18-4C20 6 6 9-6 8C-18 7-22-3-12-6C-2-9 10-8 14-6Z" fill="${GREEN}" stroke="${INK}" stroke-width="1.4"/><path d="M0 0L-12-4M0 0L-10 5M0 0L4 7M0 0L-1-6" stroke="${LIME}" stroke-width="1"/></g>`;
-  const s = Math.min(1.1, depth / 66);
+  const s = Math.min(1, depth / 90);
   const low = field.y1 - 8 * s;
   out += pad(edge + 26 * s, low - 3, s) + pad(w - edge - 24 * s, low - 2, s) + pad(edge + 68 * s, low + 2, s * 0.7) + pad(w - edge - 70 * s, low + 1, s * 0.7);
   out += stamp('lotus', edge + 20 * s, low - 3, s) + stamp('lotus', w - edge - 18 * s, low - 2, s * 0.95) + stamp('lotus', edge + 72 * s, low + 1, s * 0.55) + stamp('lotus', w - edge - 72 * s, low, s * 0.6);
@@ -188,10 +189,11 @@ function bumper(l: Layout): string {
   return out;
 }
 
-export function backdrop(l: Layout): string {
+/** `strip` off leaves out the bumper, for pictures that have none. */
+export function backdrop(l: Layout, strip = true): string {
   const tinShine =
     `<linearGradient id="tin" x1="0" y1="0" x2="1" y2="1">` +
     ['#EDF1F7', '#9AA3B8', '#F6F8FC', '#8B93A8', '#DDE2EC'].map((c, i) => `<stop offset="${i / 4}" stop-color="${c}"/>`).join('') +
     `</linearGradient>`;
-  return `<defs>${motifDefs()}${tinShine}</defs>` + sky(l) + birds(l) + pond(l) + frame(l) + bumper(l) + tinEdge(l);
+  return `<defs>${motifDefs()}${tinShine}</defs>` + sky(l) + birds(l) + pond(l) + frame(l) + (strip ? bumper(l) : '') + tinEdge(l);
 }

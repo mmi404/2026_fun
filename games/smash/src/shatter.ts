@@ -16,8 +16,8 @@ export const SHARD_AREA = 45;
 export const MIN_SHARDS = 25;
 export const MAX_SHARDS = 45;
 
-export function shatter(shape: Pt[], hit: Pt, wanted: number, rand: () => number): Piece[] {
-  const target = Math.max(MIN_SHARDS, Math.min(MAX_SHARDS, Math.round(wanted)));
+export function shatter(shape: Pt[], hit: Pt, wanted: number, rand: () => number, least = MIN_SHARDS): Piece[] {
+  const target = Math.max(least, Math.min(MAX_SHARDS, Math.round(wanted)));
   const pieces: Piece[] = [];
   const add = (region: Pt[]) => {
     const points = clipConvex(shape, region);
