@@ -29,6 +29,8 @@ const api = async (route) => {
 async function phone(size, lang, down = false) {
   const context = await browser.newContext({ viewport: size, deviceScaleFactor: 2, reducedMotion: 'reduce' });
   await context.route('**/api/bomb/**', down ? (route) => route.abort() : api);
+  // the static preview has nowhere to take the counters
+  await context.addInitScript(() => (navigator.sendBeacon = () => true));
   const page = await context.newPage();
   page.on('pageerror', (e) => console.log('PAGE ERROR', e.message));
   page.on('console', (m) => m.type() === 'error' && !down && console.log('CONSOLE', m.text()));

@@ -6,8 +6,9 @@ import { practiceDeck } from './questions/practice';
 
 export type Action = 'new' | 'light' | 'answer' | 'again';
 export type Body = Partial<Record<'bomb' | 'turn' | 'player' | 'choice', string>>;
-/** "gone": there is no such bomb. "down": the server is away, slow or full. */
-export type Outcome = Reply | 'gone' | 'down';
+/** "gone": there is no such bomb. "busy": too many new bombs in a minute. "down": the server is
+    away, slow or full. */
+export type Outcome = Reply | 'gone' | 'busy' | 'down';
 export type Post = (action: Action, body: Body) => Promise<Outcome>;
 
 export const TIMEOUT_MS = 8_000;
@@ -22,6 +23,7 @@ export const server: Post = async (action, body) => {
     });
     const data = (await response.json()) as Reply & { error?: string };
     if (response.status === 404 && data.error === 'gone') return 'gone';
+    if (response.status === 429 && data.error === 'slow-down') return 'busy';
     return response.ok && data.view ? data : 'down';
   } catch {
     return 'down';

@@ -8,9 +8,13 @@ import '@fontsource/bowlby-one/latin-400.css';
 import './style.css';
 import { createI18n, type Lang } from '../../../shared/i18n';
 import { stableHash } from '../../../shared/random';
+import { siteAddress } from '../../../shared/site';
+import { createTally } from '../../../shared/tally';
 import { drawQuestion } from './ask';
 import { drawBorder } from './border';
 import { BRANDS, makeLabel, type Label } from './brand';
+import type { Moment } from './card/card';
+import type { Counter } from './counters';
 import { boomArt } from './label/boom';
 import { medallion, type Mood } from './label/mascot';
 import { brandName, drawBrand } from './label/masthead';
@@ -19,6 +23,7 @@ import { practiceQuestion } from './questions/practice';
 import { IDS, isQuestion, optionIds, question } from './questions';
 import { GRACE_MS, turnMs } from './rules/engine';
 import type { Reply, Summary } from './rules/report';
+import { canSend, pictureFor, send } from './send';
 import { bang, fuse, relief, sound } from './sounds';
 import { playerToken, recall, remember } from './store';
 import { QUIPS, TAUNTS, digits, span, strings, type Key } from './strings';
@@ -62,11 +67,11 @@ type Screen =
   | { k: 'ready' }
   | { k: 'striking' }
   | Ask
-  | { k: 'passed'; hand: number; next: string; news?: 'notYet' | 'cannotAsk'; survived?: number }
+  | { k: 'passed'; hand: number; next: string; took?: number; news?: 'notYet' | 'cannotAsk'; survived?: number }
   | Boom
   | { k: 'note'; note: Note; next?: string; news?: 'notYet' | 'cannotAsk'; survived?: number }
   | { k: 'complete'; hands: number }
-  | { k: 'down'; retry: () => void }
+  | { k: 'down'; retry: () => void; busy?: boolean }
   | { k: 'hand' };
 
 /* ?label=N prints a chosen label. ?burn=0..1 and ?test are for the tests and screenshots only. */
@@ -78,6 +83,7 @@ const root = el('.label');
 const border = el<SVGSVGElement>('.border');
 const art = el('.medallion');
 const ask = el('.ask');
+const tally = createTally<Counter>('bomb');
 const freshSeed = () => crypto.getRandomValues(new Uint32Array(1))[0]!;
 const homeLabel = () => makeLabel(params.has('label') ? Number(params.get('label')) : freshSeed());
 
@@ -133,17 +139,18 @@ function drawTiger(mood: Mood): void {
   art.setAttribute('aria-label', i18n.t(names[mood]));
 }
 
-type Do = { text: string; run?: () => void; main?: boolean };
+type Do = { text: string; run?: () => void; main?: boolean; mount?: (button: HTMLButtonElement) => void };
 
 function buttons(host: HTMLElement, list: Do[]): void {
   host.replaceChildren(
-    ...list.map(({ text, run, main }) => {
+    ...list.map(({ text, run, main, mount }) => {
       const button = document.createElement('button');
       button.type = 'button';
       button.className = main ? 'panel primary' : 'panel';
       button.textContent = text;
       button.disabled = !run;
       if (run) button.addEventListener('click', run);
+      mount?.(button);
       return button;
     }),
   );
@@ -193,6 +200,27 @@ const passing = (next: string): Do[] => [
   { text: t('copyBtn'), run: () => copy(next) },
 ];
 
+/** The button that sends a picture of this moment. It wakes, in place, once the picture is drawn. */
+function pictureButton(moment: Moment): Do[] {
+  const picture = pictureFor(moment, label, i18n.lang);
+  const address = siteAddress('/bomb');
+  const text = `${t(moment.kind === 'boom' ? 'picBoomText' : 'picSafeText')}${address ? ` ${address}` : ''}`;
+  const mount = (button: HTMLButtonElement) =>
+    void picture.then(
+      (file) => {
+        button.textContent = t(canSend(file) ? 'sendPic' : 'savePic');
+        button.disabled = false;
+        button.addEventListener('click', () => {
+          // counted at the tap: the share sheet may hide the page before anything else can run
+          tally.add('cards');
+          send(file, text, () => (button.textContent = t('saved')));
+        });
+      },
+      () => button.remove(),
+    );
+  return [{ text: t('drawing'), mount }];
+}
+
 const NOTES: Record<Note, [Key, Key]> = {
   own: ['ownHead', 'ownPitch'],
   held: ['heldHead', 'heldPitch'],
@@ -214,7 +242,8 @@ function drawBoom(now: Boom): void {
   }
   holder.setAttribute('aria-label', t('mascotSinged'));
   const quips = QUIPS[i18n.lang];
-  el('.quip').textContent = quips[(label.seed + now.hands) % quips.length]!;
+  const quip = quips[(label.seed + now.hands) % quips.length]!;
+  el('.quip').textContent = quip;
   const name = brandName(label, i18n.lang);
   const rows: [string, string][] = [[t('sumHands'), digits(now.hands, i18n.lang)]];
   if (now.ms !== undefined) rows.push([t('sumTime'), span(now.ms, i18n.lang)]);
@@ -231,7 +260,10 @@ function drawBoom(now: Boom): void {
     el('.boom-actions'),
     practice
       ? [{ text: t('again'), run: () => void startPractice(), main: true }, { text: t('realOne'), run: goHome }]
-      : [{ text: t('newBomb'), run: goHome, main: true }],
+      : [
+          { text: t('newBomb'), run: goHome, main: true },
+          ...(now.mine ? pictureButton({ kind: 'boom', hands: now.hands, ms: now.ms, quip }) : []),
+        ],
   );
 }
 
@@ -299,7 +331,12 @@ function render(): void {
       card(
         t('passHead'),
         t('passPitch'),
-        [...passing(now.next), ...(practice ? [] : [{ text: t('didIt'), run: () => void didIt() }])],
+        [
+          ...passing(now.next),
+          ...(practice
+            ? []
+            : [{ text: t('didIt'), run: () => void didIt() }, ...pictureButton({ kind: 'safe', hands: now.hand + 1, took: now.took })]),
+        ],
         {
           slip: taunt(now.next),
           said: now.news === 'notYet' ? t('notYet', now.survived) : now.news && t(now.news),
@@ -322,10 +359,13 @@ function render(): void {
       );
       break;
     case 'complete':
-      card(t('passHead'), t('complete', now.hands), [{ text: t('newBomb'), run: goHome, main: true }]);
+      card(t('passHead'), t('complete', now.hands), [
+        { text: t('newBomb'), run: goHome, main: true },
+        ...pictureButton({ kind: 'safe', hands: now.hands }),
+      ]);
       break;
     case 'down':
-      card(t('downHead'), t('downPitch'), [
+      card(t(now.busy ? 'busyHead' : 'downHead'), t(now.busy ? 'busyPitch' : 'downPitch'), [
         { text: t('practiceBtn'), run: () => void startPractice(), main: true },
         { text: t('retry'), run: now.retry },
       ]);
@@ -381,7 +421,11 @@ function exploded(reply: Reply, mine: boolean, flipped?: boolean): void {
     hands: s?.hands ?? reply.view.hand + 1, survived: s?.survived, ms: s?.ms,
     cause: s?.cause ?? 'timeout',
   };
-  if (!practice) remember(here!.turn, { s: 'boom', hands: boom.hands, cause: boom.cause, mine, flipped, ms: boom.ms });
+  if (!practice) {
+    // still "lit" means this phone has not counted this bang yet
+    if (mine && recall(here!.turn)?.s === 'lit') tally.add('booms');
+    remember(here!.turn, { s: 'boom', hands: boom.hands, cause: boom.cause, mine, flipped, ms: boom.ms });
+  }
   show(boom);
   setBurn(1);
 }
@@ -413,15 +457,19 @@ function settle(reply: Reply, waited = 0): void {
   show({ k: 'note', note: view.status === 'lit' ? 'held' : view.status === 'expired' ? 'expired' : 'used' });
 }
 
-function passed(hand: number, next: string): void {
+function passed(hand: number, next: string, took?: number): void {
   if (practice) {
     here = { ...here!, turn: next };
     show({ k: 'hand' });
     return;
   }
-  remember(here!.turn, { s: 'passed', next });
+  const before = recall(here!.turn);
+  if (before?.s === 'lit') tally.add('passes');
+  // asked again later ("Did it blow up?"), the time taken is still the one from the turn
+  if (before?.s === 'passed') took ??= before.took;
+  remember(here!.turn, { s: 'passed', next, hand, took });
   remember(next, { s: 'own' });
-  show({ k: 'passed', hand, next });
+  show({ k: 'passed', hand, next, took });
 }
 
 function gone(): void {
@@ -441,10 +489,11 @@ async function lightNew(): Promise<void> {
   const sent = performance.now();
   const reply = await post('new');
   if (mine !== era) return;
-  if (reply === 'down' || reply === 'gone') {
-    show({ k: 'down', retry: () => void lightNew() });
+  if (typeof reply === 'string') {
+    show({ k: 'down', retry: () => void lightNew(), busy: reply === 'busy' });
     return;
   }
+  tally.add('lit');
   setBomb(reply.bomb!, reply.turn!);
   burning(reply, performance.now() - sent);
 }
@@ -459,8 +508,8 @@ async function light(): Promise<void> {
   const sent = performance.now();
   const reply = await post('light', here);
   if (mine !== era) return;
-  if (reply === 'down') show({ k: 'down', retry: () => void light() });
-  else if (reply === 'gone') gone();
+  if (reply === 'gone') gone();
+  else if (typeof reply === 'string') show({ k: 'down', retry: () => void light() });
   else settle(reply, performance.now() - sent);
 }
 
@@ -470,11 +519,12 @@ async function choose(choice: string): Promise<void> {
   const mine = era;
   now.sending = choice;
   now.missed = false;
+  const took = Math.max(0, now.total - (now.ends - performance.now()));
   render();
   const reply = await post('answer', { ...here!, choice });
   if (mine !== era) return;
   if (reply === 'gone') return gone();
-  if (reply === 'down') {
+  if (typeof reply === 'string') {
     now.sending = undefined;
     // time left: say so and let them tap again; none left: find out what the server has
     if (performance.now() >= now.ends) return void timeUp(now);
@@ -486,8 +536,11 @@ async function choose(choice: string): Promise<void> {
   if (view.status === 'passed') {
     relief();
     putOut();
-    if (reply.chain === 'complete') return settle(reply);
-    passed(view.hand, reply.next!);
+    if (reply.chain === 'complete') {
+      if (!practice) tally.add('passes');
+      return settle(reply);
+    }
+    passed(view.hand, reply.next!, took);
   } else if (view.status === 'exploded') {
     putOut();
     bang();
@@ -500,7 +553,10 @@ async function timeUp(was: Ask): Promise<void> {
   putOut();
   bang();
   const boom: Boom = { k: 'boom', mine: true, cause: 'timeout', hands: was.hand + 1 };
-  if (!practice) remember(here!.turn, { s: 'boom', hands: boom.hands, cause: 'timeout', mine: true });
+  if (!practice) {
+    tally.add('booms');
+    remember(here!.turn, { s: 'boom', hands: boom.hands, cause: 'timeout', mine: true });
+  }
   const mine = show(boom);
   setBurn(1);
   // not before the server has closed the turn, or it would still call it lit
@@ -523,7 +579,7 @@ async function didIt(): Promise<void> {
   if (mine !== era) return;
   if (reply === 'gone') return gone();
   if (now.k !== 'passed' && now.k !== 'note') return;
-  if (reply === 'down') {
+  if (typeof reply === 'string') {
     now.news = 'cannotAsk';
     return render();
   }
@@ -541,8 +597,8 @@ async function comeBack(): Promise<void> {
   const sent = performance.now();
   const reply = await post('again', here);
   if (mine !== era) return;
-  if (reply === 'down') show({ k: 'down', retry: () => void comeBack() });
-  else if (reply === 'gone') gone();
+  if (reply === 'gone') gone();
+  else if (typeof reply === 'string') show({ k: 'down', retry: () => void comeBack() });
   else settle(reply, performance.now() - sent);
 }
 
@@ -584,7 +640,7 @@ function open(): void {
   if (!memory) show({ k: 'ready' });
   else if (memory.s === 'lit') void comeBack();
   else if (memory.s === 'own') show({ k: 'note', note: 'own', next: here.turn });
-  else if (memory.s === 'passed') show({ k: 'passed', hand: 0, next: memory.next });
+  else if (memory.s === 'passed') show({ k: 'passed', hand: memory.hand ?? 0, next: memory.next, took: memory.took });
   else {
     const { s: _, ...boom } = memory;
     show({ k: 'boom', ...boom });
