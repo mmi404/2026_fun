@@ -1,6 +1,8 @@
 import { expect, test } from '@playwright/test';
 import { gzipSync } from 'node:zlib';
-import { collectErrors, DAY, NIGHT, noOverflow, ready } from './helpers';
+import { collectErrors, credit, DAY, NIGHT, noSideways, ready } from './helpers';
+
+test.describe.configure({ mode: 'parallel' });
 
 const sizes = [
   { width: 360, height: 740 },
@@ -22,9 +24,9 @@ for (const { lang, title, first, second, no } of cases) {
         await expect(page.locator('html')).toHaveAttribute('lang', lang);
         await expect(page.getByRole('heading', { name: title })).toBeInViewport({ ratio: 1 });
         for (let plate = 1; plate <= 8; plate++) {
-          await noOverflow(page);
+          await noSideways(page);
           await expect(page.locator('.desc')).toBeInViewport({ ratio: 1 });
-          await expect(page.locator('.credit')).toBeInViewport({ ratio: 1 });
+          await credit(page);
           expect((await page.locator('.picture').boundingBox())!.height).toBeGreaterThan(150);
           await page.locator('.next').click();
         }
@@ -85,7 +87,7 @@ for (const { lang, title, first, second, no } of cases) {
         await page.setViewportSize(size);
         await ready(page, `/firework/?lang=${lang}&now=${NIGHT}`);
         expect(await ground()).toBe('rgb(14, 26, 51)');
-        await noOverflow(page);
+        await noSideways(page);
       }
       expect(errors).toEqual([]);
     });

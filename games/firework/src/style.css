@@ -332,62 +332,348 @@ h1 {
   text-wrap: balance;
   margin-top: 4px;
 }
-:root[lang='bn'] .world {
-  text-align: center;
-  font-size: 11.5px;
-  line-height: 1.45;
-  margin-top: 2px;
-  font-variant-numeric: tabular-nums;
-}
-:root[lang='bn'] .world {
-  line-height: 1.4;
-}
-.world p {
-  min-height: 1.45em;
-}
-.world .head {
-  font-size: 12.5px;
-  font-weight: 700;
-}
-.world .tally {
-  font-size: 10.5px;
-}
-.line {
-  display: block;
-  width: 100%;
-  height: 36px;
-  font-family: var(--serif);
-  font-size: 9px;
-  overflow: visible;
-}
-.line text {
-  fill: currentColor;
-}
-.line .rule {
-  stroke: currentColor;
-  stroke-width: 1.2;
-  fill: none;
-}
-.line .thin {
-  stroke: currentColor;
-  stroke-width: 0.6;
-  fill: none;
-}
-.line .gone {
-  fill: var(--orange);
-}
-.line .still {
-  fill: none;
-  stroke: var(--rule);
-  stroke-width: 0.6;
-}
-.line .here {
-  fill: var(--vermilion);
-  stroke: var(--ground);
-}
-
 .credit {
   font-size: 10.5px;
+}
+
+/* the order: a double rule and square corners, like everything else on the page */
+.actions {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 14px;
+  margin-top: 6px;
+  font-size: 12.5px;
+  white-space: nowrap;
+}
+.order,
+.slip-send {
+  min-height: 34px;
+  padding: 2px 16px;
+  border: 1px solid var(--rule);
+  outline: 0.5px solid var(--rule);
+  outline-offset: 2px;
+  font-weight: 700;
+}
+button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+.ticket,
+.watch,
+.slip-back {
+  min-height: 34px;
+  text-decoration: underline;
+  text-decoration-color: var(--faint);
+  text-underline-offset: 5px;
+}
+.actions [hidden],
+.what[hidden],
+.plate[hidden],
+.turn[hidden],
+.world[hidden],
+.slip[hidden],
+.show[hidden],
+.show [hidden] {
+  display: none;
+}
+.name.said {
+  font-size: 19px;
+  line-height: 1.4;
+  text-wrap: balance;
+}
+.what {
+  font-size: 11px;
+  line-height: 1.45;
+  margin-top: 3px;
+  text-wrap: balance;
+}
+/* the number, stamped by hand: a vermilion box a little out of true */
+.number.stamped {
+  border: 1.5px solid currentColor;
+  padding: 0 7px;
+  font-size: 18px;
+  transform: rotate(-2.5deg);
+}
+.number.fresh {
+  animation: stamp 0.45s cubic-bezier(0.3, 0, 0.7, 1) both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .number.fresh {
+    animation: none;
+  }
+}
+@keyframes stamp {
+  from {
+    transform: rotate(-9deg) scale(1.7);
+    opacity: 0;
+  }
+}
+[data-view='yours'] .world {
+  margin-top: 10px;
+}
+
+.slip {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  border: 1.5px solid var(--rule);
+  outline: 0.5px solid var(--rule);
+  outline-offset: 3px;
+  margin: 3px 0 8px;
+}
+.slip-title {
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+:root[lang='bn'] .slip-title {
+  letter-spacing: 0.02em;
+  font-size: 13px;
+}
+.slip-no {
+  color: var(--number);
+  font-weight: 700;
+  font-size: 15px;
+  white-space: nowrap;
+}
+.slip-shell {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 4px 10px;
+  border-bottom: 0.5px solid var(--faint);
+}
+.slip-print {
+  width: 66px;
+  height: 66px;
+  flex: none;
+}
+.slip-name {
+  font-size: 17px;
+  font-weight: 700;
+}
+.slip-chosen {
+  font-size: 12.5px;
+  min-height: 1.5em;
+}
+.slip-row {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  padding: 5px 10px 0;
+  font-size: 12px;
+}
+select {
+  flex: 1;
+  min-width: 0;
+  height: 32px;
+  font: inherit;
+  color: var(--ink);
+  background: var(--ground);
+  border: 0;
+  border-bottom: 1px solid var(--rule);
+  border-radius: 0;
+}
+.slip-when {
+  padding: 4px 10px 5px;
+  font-size: 11.5px;
+  line-height: 1.45;
+  font-variant-numeric: tabular-nums;
+  text-wrap: balance;
+}
+.slip-when.rolled {
+  color: var(--vermilion);
+  font-weight: 700;
+}
+:root.night .slip-when.rolled {
+  color: var(--gold);
+}
+fieldset {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  border: 0;
+  border-top: 0.5px solid var(--rule);
+  border-bottom: 0.5px solid var(--rule);
+}
+legend {
+  float: left;
+  width: 100%;
+  padding: 3px 10px;
+  font-size: 11px;
+  letter-spacing: 0.04em;
+  border-bottom: 0.5px solid var(--faint);
+}
+.choices {
+  clear: both;
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  list-style: none;
+  overscroll-behavior: contain;
+}
+.choices label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 34px;
+  padding: 2px 10px;
+  font-size: 13px;
+  line-height: 1.35;
+  border-bottom: 0.5px solid var(--faint);
+  cursor: pointer;
+}
+/* a printed box to tick */
+.choices input {
+  appearance: none;
+  flex: none;
+  width: 13px;
+  height: 13px;
+  border: 1px solid var(--ink);
+}
+.choices input:checked {
+  background: var(--vermilion);
+  box-shadow: inset 0 0 0 2px var(--ground);
+}
+.choices input:focus-visible {
+  outline: 2px solid var(--vermilion);
+  outline-offset: 2px;
+}
+.choices label:has(:checked) {
+  font-weight: 700;
+}
+.slip-once {
+  padding: 4px 10px 0;
+  font-size: 10.5px;
+  text-align: center;
+}
+.slip-actions {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 6px 10px 9px;
+  font-size: 12.5px;
+}
+
+/* the sky at midnight: the whole screen, and almost nothing on it but the sky */
+html.showing,
+html.showing body {
+  overflow: hidden;
+}
+html.showing .book {
+  visibility: hidden;
+}
+.show {
+  --ground: var(--indigo);
+  --ink: var(--paper);
+  --rule: rgba(234, 223, 198, 0.72);
+  --faint: rgba(234, 223, 198, 0.32);
+  position: fixed;
+  inset: 0;
+  z-index: 2;
+  background: var(--indigo);
+  color: var(--paper);
+  text-align: center;
+}
+.show canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.show-bar,
+.show-title,
+.show-count,
+.show-foot {
+  position: absolute;
+  left: 0;
+  right: 0;
+}
+.show-bar {
+  top: 4px;
+  display: flex;
+  justify-content: space-between;
+  padding: 0 14px;
+  font-size: 12.5px;
+}
+.show-close {
+  min-height: 40px;
+  padding: 0 4px;
+  text-decoration: underline;
+  text-decoration-color: var(--faint);
+  text-underline-offset: 5px;
+}
+.show .mute {
+  margin-right: -6px;
+}
+.show-title {
+  top: 48px;
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+}
+.show-count {
+  top: 76px;
+  padding: 0 24px;
+  font-size: 11.5px;
+  line-height: 1.5;
+  text-wrap: balance;
+}
+.show-foot {
+  bottom: max(12px, env(safe-area-inset-bottom));
+  padding: 0 20px;
+}
+.show-line {
+  min-height: 3.6em;
+  text-wrap: balance;
+}
+.show-line span {
+  display: block;
+}
+.show-line .who {
+  font-size: 11.5px;
+  letter-spacing: 0.06em;
+  line-height: 1.6;
+}
+.show-line .said {
+  font-size: 17px;
+  line-height: 1.5;
+  font-style: italic;
+}
+:root[lang='bn'] .show-line .said {
+  font-style: normal;
+}
+.show:focus {
+  outline: none;
+}
+.show-end {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 14px;
+  font-size: 12px;
+  margin-top: 6px;
+}
+.again {
+  min-height: 34px;
+  padding: 2px 14px;
+  border: 1px solid var(--rule);
+  white-space: nowrap;
+}
+.another {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  min-width: 0;
+  white-space: nowrap;
+}
+.another select {
+  flex: 0 1 11em;
+  width: 11em;
 }
 
 .stress {
@@ -429,5 +715,47 @@ h1 {
   .next,
   .ticks button {
     height: 36px;
+  }
+}
+
+/* a short phone: the credit goes under the fold and the picture takes its room */
+@media (max-height: 620px) {
+  .book {
+    height: calc(100dvh + 52px);
+  }
+  .credit {
+    height: 44px;
+    margin-top: 8px;
+  }
+  /* the slip fits the screen itself */
+  [data-view='slip'] .book {
+    height: 100dvh;
+  }
+  [data-view='slip'] .credit {
+    display: none;
+  }
+  .actions {
+    margin-top: 4px;
+    font-size: 11.5px;
+  }
+  .order {
+    min-height: 30px;
+  }
+  .ticket,
+  .watch {
+    min-height: 30px;
+  }
+  .name.said {
+    font-size: 16px;
+  }
+  .what {
+    font-size: 10.5px;
+  }
+  .slip-print {
+    width: 46px;
+    height: 46px;
+  }
+  .slip-once {
+    display: none;
   }
 }
