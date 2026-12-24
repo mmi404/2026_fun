@@ -14,6 +14,10 @@ export const SIZES = [
 
 /** Nothing may spill off the label or out of its own box, and the page never scrolls. */
 export async function expectNoOverflow(page: Page): Promise<void> {
+  // measured at rest: a stamp being slapped on starts bigger than the label
+  await page.waitForFunction(() =>
+    document.getAnimations().every((a) => a.playState !== 'running' || a.effect?.getTiming().iterations === Infinity),
+  );
   const spill = await page.evaluate(() => {
     const inner = document.querySelector('.print')!.getBoundingClientRect();
     const out = [...document.querySelectorAll<HTMLElement>('.print p, .print button')]

@@ -3,11 +3,11 @@ import { gzipSync } from 'node:zlib';
 import { SIZES, collectErrors, expectNoOverflow } from './helpers';
 
 const cases = [
-  { lang: 'en', another: 'Print another label', brand: /Brand$/ },
-  { lang: 'bn', another: 'আরেকটা লেবেল ছাপাও', brand: /মার্কা$/ },
+  { lang: 'en', light: 'Light a bomb', brand: /Brand$/ },
+  { lang: 'bn', light: 'একটা বোম ধরাও', brand: /মার্কা$/ },
 ] as const;
 
-for (const { lang, another, brand } of cases) {
+for (const { lang, light, brand } of cases) {
   test.describe(lang, () => {
     test('one label, nothing spilling, no errors', async ({ page }) => {
       const errors = collectErrors(page);
@@ -18,7 +18,7 @@ for (const { lang, another, brand } of cases) {
           await page.evaluate(() => document.fonts.ready);
           await expect(page.locator('html')).toHaveAttribute('lang', lang);
           await expect(page.getByRole('heading', { name: brand })).toBeInViewport({ ratio: 1 });
-          const button = page.getByRole('button', { name: another });
+          const button = page.getByRole('button', { name: light });
           await expect(button).toBeInViewport({ ratio: 1 });
           expect((await button.boundingBox())!.height).toBeGreaterThanOrEqual(44);
           expect((await page.locator('.medallion').boundingBox())!.height).toBeGreaterThan(180);
@@ -81,6 +81,14 @@ for (const { lang, another, brand } of cases) {
             }
           }
         }
+        // the one-line brand, shown while a question is up on a short phone
+        (window as unknown as { bombTest: { showQuestion(i: number): void } }).bombTest.showQuestion(0);
+        const tag = document.querySelector<HTMLElement>('.tag')!;
+        for (let i = 0; i < test.brands && tag.offsetParent; i++) {
+          test.showBrand(i);
+          if (tag.scrollWidth > tag.clientWidth + 1) out.push(`${i} line ${tag.textContent}`);
+          if (parseFloat(getComputedStyle(tag).fontSize) < 12) out.push(`${i} tiny ${tag.textContent}`);
+        }
         return out;
       });
       expect(bad).toEqual([]);
@@ -88,30 +96,38 @@ for (const { lang, another, brand } of cases) {
 
     test('every question and its answers fit a 320 x 568 and a 360 x 740 phone', async ({ page }) => {
       const errors = collectErrors(page);
+      // measured at rest, not while the turned banner is being slapped on
+      await page.emulateMedia({ reducedMotion: 'reduce' });
       for (const size of SIZES) {
         await page.setViewportSize(size);
         await page.goto(`/bomb/?lang=${lang}&label=1&test`);
         await page.evaluate(() => document.fonts.ready);
         await page.waitForFunction(() => 'bombTest' in window);
-        const bad = await page.evaluate(() => {
-          const test = (window as unknown as { bombTest: { questions: number; showQuestion(i: number): void } }).bombTest;
+        for (const flip of [false, true]) {
+        const bad = await page.evaluate((flip) => {
+          const test = (window as unknown as { bombTest: { questions: number; showQuestion(i: number, flipped: boolean): void } }).bombTest;
           const out: string[] = [];
           const inner = document.querySelector('.print')!.getBoundingClientRect();
           for (let i = 0; i < test.questions; i++) {
-            test.showQuestion(i);
+            test.showQuestion(i, flip);
             for (const node of document.querySelectorAll<HTMLElement>('.rule, .q, .choice')) {
               const r = node.getBoundingClientRect();
               const tall = node.matches('.q') ? r.height > 60 : node.matches('.choice') && r.height > 48;
-              if (tall || r.left < inner.left + 22 || r.right > inner.right - 22 || r.bottom > inner.bottom - 22 || node.scrollWidth > node.clientWidth + 1) {
+              // the turned banner is stamped crooked, so its corners may reach a little further
+              const edge = node.matches('.rule') && flip ? 14 : 22;
+              if (tall || r.left < inner.left + edge || r.right > inner.right - edge || r.bottom > inner.bottom - 22 || node.scrollWidth > node.clientWidth + 1) {
                 out.push(`${i} ${node.textContent}`);
               }
             }
-            if (document.querySelector('.medallion')!.getBoundingClientRect().height < 130) out.push(`${i} no room for the tiger`);
+            if (document.querySelector('.medallion')!.getBoundingClientRect().height < (flip ? 110 : 130)) out.push(`${i} no room for the tiger`);
+            const tag = document.querySelector<HTMLElement>('.tag')!;
+            if (tag.offsetParent && tag.scrollWidth > tag.clientWidth + 1) out.push(`${i} brand line`);
             if (document.documentElement.scrollHeight > innerHeight) out.push(`${i} scrolls`);
           }
           return out;
-        });
+        }, flip);
         expect(bad).toEqual([]);
+        }
       }
       expect(errors).toEqual([]);
     });
@@ -151,19 +167,16 @@ test('the border burns away clockwise', async ({ page }) => {
   expect(at30.x).toBeGreaterThan(300); // right side
   expect(at70.x).toBeLessThan(40); // left side
   await page.evaluate(() => (window as unknown as { bombTest: { burn(p: number): void } }).bombTest.burn(1));
-  await expect(page.locator('.border .flame')).toHaveCount(0);
+  await expect(page.locator('.border .flame')).toBeHidden();
   expect(errors).toEqual([]);
 });
 
-test('another label changes the brand, and the language choice keeps it', async ({ page }) => {
+test('the language button swaps the label and keeps the same brand', async ({ page }) => {
   await page.goto('/bomb/?lang=en&label=1');
-  const heading = page.getByRole('heading');
+  const heading = page.getByRole('heading', { level: 1 });
   const first = await heading.getAttribute('aria-label');
-  await page.getByRole('button', { name: 'Print another label' }).click();
-  expect(await heading.getAttribute('aria-label')).not.toBe(first);
-  const second = await heading.getAttribute('aria-label');
   await page.getByRole('button', { name: 'বাং' }).click();
   await expect(heading).toHaveAttribute('aria-label', /মার্কা$/);
   await page.getByRole('button', { name: 'EN' }).click();
-  await expect(heading).toHaveAttribute('aria-label', second!);
+  await expect(heading).toHaveAttribute('aria-label', first!);
 });

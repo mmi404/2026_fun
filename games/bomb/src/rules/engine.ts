@@ -36,6 +36,8 @@ export interface Turn {
   endedAt?: number;
   choice?: string;
   cause?: 'wrong' | 'timeout';
+  /** The rule is turned round: the sensible answer blows up, every other one passes. */
+  flipped?: true;
 }
 
 export interface Bomb {
@@ -48,7 +50,10 @@ export interface Bomb {
 export interface Deck {
   question(seed: number, hand: number): string;
   options(seed: number, hand: number): readonly string[];
+  /** Whether this option is the sensible one, whatever the hand's rule. */
   isCorrect(questionId: string, optionId: string): boolean;
+  /** Hands on which the rule is turned round. */
+  flipped?(seed: number, hand: number): boolean;
 }
 
 export interface Deps {
@@ -81,7 +86,7 @@ export type Result<T = object> =
   | { ok: false; reason: Refusal; bomb: Bomb };
 
 const ALPHABET = 'abcdefghijkmnpqrstuvwxyz23456789';
-const token = (random: () => number, length = 20): string =>
+export const token = (random: () => number, length = 20): string =>
   Array.from({ length }, () => ALPHABET[Math.floor(random() * ALPHABET.length)]).join('');
 
 /** A player is identified by a random token their browser keeps. */
@@ -96,6 +101,7 @@ function newTurn(seed: number, hand: number, deps: Deps): Turn {
     questionId: deps.deck.question(seed, hand),
     options: deps.deck.options(seed, hand),
     openedAt: deps.now(),
+    ...(deps.deck.flipped?.(seed, hand) ? { flipped: true as const } : {}),
   };
 }
 
@@ -167,7 +173,7 @@ export function answer(current: Bomb, move: Move & { choice: string }, deps: Dep
   if (turn.status !== 'lit') return refuse(bomb, OVER[turn.status]);
   if (!turn.options.includes(move.choice)) return refuse(bomb, 'bad-choice');
 
-  const right = deps.deck.isCorrect(turn.questionId, move.choice);
+  const right = deps.deck.isCorrect(turn.questionId, move.choice) !== Boolean(turn.flipped);
   const done: Turn = {
     ...turn,
     status: right ? 'passed' : 'exploded',
@@ -211,7 +217,7 @@ export interface View {
   survived: number;
   complete: boolean;
   /** Only for the holder of a lit turn. */
-  question?: { id: string; options: readonly string[]; msLeft: number };
+  question?: { id: string; options: readonly string[]; msLeft: number; flipped?: true };
 }
 
 /** What one browser may know: never another link's token, never a question before it is lit. */
@@ -227,7 +233,14 @@ export function view(current: Bomb, move: Move, now: number): View | undefined {
     survived,
     complete: survived === MAX_HANDS,
     ...(turn.status === 'lit' && youHold
-      ? { question: { id: turn.questionId, options: turn.options, msLeft: Math.max(0, turn.deadline! - now) } }
+      ? {
+          question: {
+            id: turn.questionId,
+            options: turn.options,
+            msLeft: Math.max(0, turn.deadline! - now),
+            ...(turn.flipped ? { flipped: true as const } : {}),
+          },
+        }
       : {}),
   };
 }
