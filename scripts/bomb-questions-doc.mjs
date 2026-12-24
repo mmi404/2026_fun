@@ -9,7 +9,8 @@ const load = async (path) => (await runnerImport(resolve(root, `games/bomb/src/$
 const { EN } = await load('questions/en');
 const { BN } = await load('questions/bn');
 const { ANSWERS } = await load('server/answers');
-const { strings } = await load('strings');
+const { strings, QUIPS, TAUNTS } = await load('strings');
+const { PRACTICE } = await load('questions/practice');
 
 const cell = (id, bank) => {
   const [q, ...options] = bank[id];
@@ -26,6 +27,18 @@ const out = [
   '| id | English | Bangla |',
   '|---|---|---|',
   ...Object.keys(EN).map((id) => `| ${id} | ${cell(id, EN)} | ${cell(id, BN)} |`),
+  '',
+  '## Practice cracker (played on the phone when the server is away)',
+  '',
+  '| no. | English | Bangla |',
+  '|---|---|---|',
+  ...PRACTICE.map(([right, en, bn], n) => `| ${n} | ${[en, bn].map(([q, ...options]) => [`**${q}**`, ...options.map((o, i) => `${i === right ? '✔' : '·'} ${o}`)].join('<br>')).join(' | ')} |`),
+  '',
+  '## Lines under the explosion, and messages sent with a link',
+  '',
+  '| English | Bangla |',
+  '|---|---|',
+  ...[QUIPS, TAUNTS].flatMap((list) => list.en.map((line, i) => `| ${line} | ${list.bn[i]} |`)),
   '',
 ];
 await mkdir(resolve(root, 'games/bomb/docs'), { recursive: true });

@@ -4,35 +4,61 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="theme-color" content="#F6C21C" />
+    <meta name="referrer" content="no-referrer" />
     <link rel="icon" href="data:," />
     <title>Pass the Bomb</title>
   </head>
   <body>
-    <main class="label">
+    <main class="label" data-screen="home">
       <div class="print">
         <header class="masthead">
-          <button type="button" class="stamp" data-lang="en" lang="en" aria-pressed="false">EN</button>
-          <p class="reg"></p>
-          <button type="button" class="stamp" data-lang="bn" lang="bn" aria-pressed="false">বাং</button>
+          <button type="button" class="stamp lang"></button>
+          <div class="top">
+            <p class="reg"></p>
+            <p class="count" role="timer" hidden></p>
+          </div>
+          <button type="button" class="stamp mute" aria-pressed="false">
+            <svg viewBox="-12 -12 24 24" aria-hidden="true" focusable="false">
+              <path d="M-9 -4H-5L1 -9V9L-5 4H-9Z" fill="currentColor" />
+              <path class="waves" d="M4 -4Q7 0 4 4M7 -7Q12 0 7 7" fill="none" stroke="currentColor" stroke-width="2" />
+              <path class="cross" d="M4 -4L11 4M11 -4L4 4" fill="none" stroke="currentColor" stroke-width="2.4" />
+            </svg>
+          </button>
         </header>
 
         <h1 class="brand"></h1>
+        <p class="tag" hidden></p>
 
         <div class="medallion" role="img"></div>
         <p class="twin-name"></p>
 
         <section class="ask" hidden>
-          <p class="rule" data-t="rule"></p>
+          <div class="rule">
+            <p class="kicker" hidden></p>
+            <p class="rule-text"></p>
+          </div>
           <h2 class="q"></h2>
           <div class="choices"></div>
+          <p class="missed" role="alert" hidden></p>
         </section>
 
         <section class="counter">
-          <p class="grade" data-t="grade"></p>
-          <p class="pitch" data-t="pitch"></p>
-          <button type="button" class="panel another" data-t="another"></button>
+          <h2 class="grade"></h2>
+          <p class="pitch"></p>
+          <p class="slip" hidden></p>
+          <p class="said" role="status" hidden></p>
+          <div class="actions"></div>
         </section>
       </div>
+      <section class="boom" hidden aria-labelledby="bang">
+        <h2 class="bang" id="bang"></h2>
+        <p class="cause"></p>
+        <div class="art" role="img"></div>
+        <p class="quip"></p>
+        <dl class="chain"></dl>
+        <p class="boom-tag" hidden></p>
+        <div class="boom-actions"></div>
+      </section>
       <svg class="border" aria-hidden="true" focusable="false"></svg>
     </main>
     <script type="module" src="/games/bomb/src/main.ts"></script>

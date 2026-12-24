@@ -75,64 +75,93 @@ function words(w: number, h: number): string {
   ].join('');
 }
 
-/** A ragged flake of burnt paper. */
-function flake(x: number, y: number, r: number, random: () => number): string {
-  return Array.from({ length: 6 }, (_, i) => {
-    const a = (i * Math.PI) / 3 + random();
-    const d = r * (0.45 + random() * 0.9);
-    return `${(x + Math.cos(a) * d).toFixed(1)},${(y + Math.sin(a) * d).toFixed(1)}`;
-  }).join(' ');
+const xy = (x: number, y: number) => `${x.toFixed(1)},${y.toFixed(1)}`;
+
+/** A place on the band, given as distance along a side (clockwise) and depth from the outer edge. */
+function onSide(w: number, h: number, side: number) {
+  return (u: number, v: number): string =>
+    side === 0 ? xy(u, v) : side === 1 ? xy(w - v, u) : side === 2 ? xy(w - u, h - v) : xy(v, h - u);
 }
 
-/** Char along both edges where the border has been, with embers still glowing behind the flame. */
-function ash(w: number, h: number, p: number): string {
-  const length = 2 * (w + h - 2 * BAND);
+/** What the whole band looks like once burnt; the drawing reveals it as far as the flame has been.
+    Each side: char left clinging along the inner edge, its torn rim wandering deep and shallow with
+    an ember line on it, and bare paper beyond, strewn with crumbs of ash. */
+function char(w: number, h: number): string {
   const random = seededRandom(1965);
   let out = '';
-  for (let at = 0; at < p * length; at += 3.4) {
-    const point = burnPoint(w, h, at / length);
-    const behind = p * length - at;
-    for (const side of [-1, 1]) {
-      // flakes hug the two edges of the band, a few drift into the middle
-      const off = side * (BAND / 2 - 1 - random() * random() * 9);
-      const upright = Math.abs(point.x - BAND / 2) < 0.6 || Math.abs(point.x - w + BAND / 2) < 0.6;
-      const x = point.x + (upright ? off : random() * 3);
-      const y = point.y + (upright ? random() * 3 : off);
-      const ember = behind < 60 && random() < 0.45;
-      out += `<polygon points="${flake(x, y, 1 + random() * 2.8, random)}" class="${ember ? 'ember' : 'char'}" fill="var(--${ember ? 'red' : 'black'})"/>`;
+  for (let side = 0; side < 4; side++) {
+    const at = onSide(w, h, side);
+    const length = side % 2 ? h : w;
+    // the torn rim, as depth from the outer edge: a slow wander with sharp teeth on it
+    const rim: [number, number][] = [[0, 9]];
+    let drift = 10;
+    for (let u = 0; u < length; ) {
+      u = Math.min(length, u + 2 + random() * 5);
+      drift = Math.min(13, Math.max(7, drift + (random() - 0.5) * 5));
+      const bite = random() < 0.13 ? (random() < 0.5 ? -5 : 4) : 0;
+      rim.push([u, Math.min(16, Math.max(3, drift + bite + (random() - 0.5) * 3))]);
+    }
+    const line = rim.map(([u, v]) => at(u, v)).join(' ');
+    out += `<polygon class="char" points="${at(0, BAND)} ${line} ${at(length, BAND)}" fill="var(--black)"/>
+      <polyline class="ember" points="${line}" fill="none" stroke="var(--red)" stroke-width="2.4" stroke-linejoin="bevel"/>
+      <polyline points="${line}" fill="none" stroke="var(--yellow)" stroke-width="1.2" stroke-dasharray="3 ${side % 2 ? 29 : 19} 6 37"/>`;
+    // ash: flakes of all sizes, a few still clinging near the outer edge
+    for (let u = 1; u < length; u += 1.5 + random() * 5) {
+      const v = 1 + random() ** 2 * 7;
+      const r = 0.4 + random() ** 3 * 2.6;
+      out += `<polygon points="${[at(u - r, v), at(u - r * 0.2, v - r * 0.8), at(u + r, v - r * 0.1), at(u + r * 0.2, v + r * 0.6)].join(' ')}" fill="var(--black)"/>`;
+    }
+    // pale cracks through the char
+    for (let u = 12; u < length - 3; u += 14 + random() * 30) {
+      out += `<polyline points="${at(u, 14)} ${at(u + 3, 16)} ${at(u + 1, BAND)}" fill="none" stroke="var(--paper)" stroke-width="0.8"/>`;
     }
   }
   return out;
 }
 
-/** Draws the border into an svg of the given pixel size, burnt by `progress` (0 whole, 1 gone). */
-export function drawBorder(svg: SVGSVGElement, w: number, h: number, progress: number): void {
-  const p = clamp(progress);
+/** The layers that never change for one size of label. */
+function paint(svg: SVGSVGElement, w: number, h: number): void {
   const path = borderPath(w, h);
-  const burnt = `${(p * 1000).toFixed(1)} 1000`;
-  const flame = burnPoint(w, h, p);
-  svg.setAttribute('viewBox', `0 0 ${w} ${h}`);
-  svg.dataset.burn = String(p);
+  const mask = (id: string, ground: string, stroke: string, width: number) =>
+    `<mask id="${id}" maskUnits="userSpaceOnUse" x="0" y="0" width="${w}" height="${h}">
+      <rect width="${w}" height="${h}" fill="${ground}"/>
+      <path class="reach" d="${path}" pathLength="1000" fill="none" stroke="${stroke}" stroke-width="${width}" stroke-dasharray="0 1001"/>
+    </mask>`;
   svg.innerHTML = `
-    <pattern id="scorch" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><circle cx="2.5" cy="2.5" r="1.1" fill="var(--black)"/></pattern>
-    <mask id="unburnt" maskUnits="userSpaceOnUse" x="0" y="0" width="${w}" height="${h}">
-      <rect width="${w}" height="${h}" fill="#fff"/>
-      ${p > 0 ? `<path d="${path}" pathLength="1000" fill="none" stroke="#000" stroke-width="${BAND + 6}" stroke-dasharray="${burnt}"/>` : ''}
-    </mask>
-    ${p > 0 ? `<path d="${path}" pathLength="1000" fill="none" stroke="var(--paper)" stroke-width="${BAND}" stroke-dasharray="${burnt}"/><path d="${path}" pathLength="1000" fill="none" stroke="url(#scorch)" stroke-width="${BAND}" stroke-dasharray="${burnt}"/><g class="ash">${ash(w, h, p)}</g>` : ''}
+    ${mask('unburnt', '#fff', '#000', BAND + 6)}
+    ${mask('burnt', '#000', '#fff', BAND + 1)}
+    <g class="ash" mask="url(#burnt)">
+      <path d="${path}" fill="none" stroke="var(--paper)" stroke-width="${BAND}" stroke-linejoin="miter"/>
+      ${char(w, h)}
+    </g>
     <g mask="url(#unburnt)">
       <path class="band" d="${path}" fill="none" stroke="var(--black)" stroke-width="${BAND}" stroke-linejoin="miter"/>
       ${words(w, h)}
     </g>
-    ${
-      p > 0 && p < 1
-        ? `<g class="flame" transform="translate(${flame.x.toFixed(1)} ${flame.y.toFixed(1)})">
+    <g class="flame">
       <g class="flicker">
         <polygon points="${spark(19, 9)}" fill="var(--red)" stroke="var(--black)" stroke-width="1.5"/>
         <polygon points="${spark(11, 8, 0.4)}" fill="var(--yellow)"/>
         <circle r="3" fill="var(--paper)"/>
       </g>
-    </g>`
-        : ''
-    }`;
+    </g>`;
+  svg.dataset.size = `${w}x${h}`;
+}
+
+/** Draws the border into an svg of the given pixel size, burnt by `progress` (0 whole, 1 gone). */
+export function drawBorder(svg: SVGSVGElement, w: number, h: number, progress: number): void {
+  const p = clamp(progress);
+  if (svg.dataset.size !== `${w}x${h}`) {
+    svg.setAttribute('viewBox', `0 0 ${w} ${h}`);
+    paint(svg, w, h);
+  }
+  svg.dataset.burn = String(p);
+  for (const reach of svg.querySelectorAll('.reach')) reach.setAttribute('stroke-dasharray', `${(p * 1000).toFixed(1)} 1001`);
+  svg.querySelector('.ash')!.setAttribute('visibility', p > 0 ? 'visible' : 'hidden');
+  const flame = svg.querySelector('.flame')!;
+  if (p > 0 && p < 1) {
+    const at = burnPoint(w, h, p);
+    flame.setAttribute('transform', `translate(${at.x.toFixed(1)} ${at.y.toFixed(1)})`);
+    flame.removeAttribute('display');
+  } else flame.setAttribute('display', 'none');
 }
