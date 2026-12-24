@@ -18,7 +18,7 @@ If time runs short, drop Bomb first, then Firework.
 3. The subagent gets the root `CLAUDE.md`, the game's `DESIGN.md` and `PROGRESS.md`, and the one part from its `PLAN.md`. It must not start the next part.
 4. The lead does not take the subagent's word for it: rerun the tests, look at phone screenshots, read the diff.
 5. If a part fails review twice, the lead re-plans it as smaller parts.
-6. Only one subagent edits the working tree at a time. Subagents do not commit; the lead commits after review.
+6. Games are built in parallel, one subagent per game, each in its own git worktree (`/home/user/worktrees/<game>`, branch `game/<game>`) with its own `E2E_PORT`. Subagents do not commit; the lead reviews, commits on the branch and merges to `main` part by part. Subagents change only their own `games/<game>/` folder; changes to `shared/` or root files go through the lead.
 
 ## Shared technical decisions
 - Vite + TypeScript, no UI framework, Canvas or SVG for the art. Hosted on Cloudflare Workers with static assets.

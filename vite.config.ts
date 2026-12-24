@@ -1,10 +1,13 @@
 import { rename, mkdir, rm } from 'node:fs/promises';
+import { existsSync, readdirSync } from 'node:fs';
 import { resolve } from 'node:path';
 import type { Plugin } from 'vite';
 import { defineConfig } from 'vitest/config';
 
-/** One entry per live page. Sources stay in games/<name>/, the page is served at /<name>/. */
-const GAMES = ['trial'];
+/** Every games/<name>/ that has an index.html is a page, served at /<name>/. */
+const GAMES = readdirSync(resolve(import.meta.dirname, 'games')).filter((name) =>
+  existsSync(resolve(import.meta.dirname, 'games', name, 'index.html')),
+);
 
 function gamePages(): Plugin {
   return {

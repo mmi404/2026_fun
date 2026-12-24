@@ -18,9 +18,18 @@
     "vitest": "^5.1.2"
   },
   "dependencies": {
+    "@fontsource/anek-bangla": "^5.3.1",
     "@fontsource/atma": "^5.3.1",
+    "@fontsource/baloo-da-2": "^5.3.1",
+    "@fontsource/bowlby-one": "^5.3.1",
     "@fontsource/fredericka-the-great": "^5.3.1",
+    "@fontsource/galada": "^5.3.1",
+    "@fontsource/noto-serif-bengali": "^5.3.1",
+    "@fontsource/old-standard-tt": "^5.3.1",
+    "@fontsource/pirata-one": "^5.3.1",
     "@fontsource/reenie-beanie": "^5.3.1",
+    "@fontsource/shippori-mincho": "^5.3.1",
+    "@fontsource/shrikhand": "^5.3.1",
     "@fontsource/tiro-bangla": "^5.3.1"
   }
 }
