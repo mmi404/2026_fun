@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#34302c" />
+    <link rel="icon" href="data:," />
+    <title>Resolution Funeral</title>
+  </head>
+  <body>
+    <main class="ground" data-view="card">
+      <div class="lang" role="group" aria-label="Language">
+        <button type="button" data-lang="en" lang="en" aria-pressed="false">EN</button>
+        <span aria-hidden="true"></span>
+        <button type="button" data-lang="bn" lang="bn" aria-pressed="false">বাংলা</button>
+      </div>
+
+      <div class="mat">
+        <article class="card" style="--w: 1">
+          <div class="paper">
+            <div class="rules">
+              <div class="emboss" role="img"></div>
+              <p class="opening" data-s="opening"></p>
+              <h1 class="name"></h1>
+              <dl class="dates">
+                <div><dt data-s="born"></dt><dd class="born"></dd></div>
+                <div><dt data-s="died"></dt><dd class="died"></dd></div>
+              </dl>
+              <p class="cause"><span class="label" data-s="cause"></span> <span class="cause-text"></span></p>
+              <p class="epitaph"></p>
+              <p class="survived"><span class="label" data-s="survived"></span> <span class="survived-text"></span></p>
+            </div>
+          </div>
+        </article>
+        <div class="note" hidden><p class="note-text"></p></div>
+      </div>
+
+      <p class="foot"><button type="button" class="arrange" data-s="arrange"></button></p>
+    </main>
+    <script type="module" src="./src/main.ts"></script>
+  </body>
+</html>
