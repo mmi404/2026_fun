@@ -76,7 +76,7 @@ function band(ctx: CanvasRenderingContext2D, w: number, from: number, to: number
 /** Sky bands, ground line and the mortar tube the shell leaves from. */
 export function drawSetting(ctx: CanvasRenderingContext2D, layout: PlateLayout, night: boolean): void {
   const { width: w, height: h } = ctx.canvas;
-  const { cx, ground, unit: u } = layout;
+  const { ground, unit: u } = layout;
   const line = night ? PAPER : INDIGO;
   if (night) {
     band(ctx, w, 0, h * 0.2, '#000000', 0.45);
@@ -116,8 +116,17 @@ export function drawSetting(ctx: CanvasRenderingContext2D, layout: PlateLayout, 
       ctx.stroke();
     }
   }
-  // mortar: a bound bamboo tube with its two stakes
+  ctx.restore();
+  drawMortar(ctx, layout, night);
+}
+
+/** A bound bamboo tube with its two stakes. */
+export function drawMortar(ctx: CanvasRenderingContext2D, layout: PlateLayout, night = true): void {
+  const { cx, ground, unit: u } = layout;
+  const line = night ? PAPER : INDIGO;
   const top = ground - 17 * u;
+  ctx.save();
+  ctx.strokeStyle = line;
   ctx.globalAlpha = 1;
   ctx.fillStyle = night ? INDIGO : PAPER;
   ctx.fillRect(cx - 4.5 * u, top, 9 * u, 17 * u);

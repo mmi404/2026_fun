@@ -1,16 +1,8 @@
+import { SHELLS } from './server/rules';
 import type { ShellKey } from './strings';
 
 /** The order of the plates in the book. */
-export const PLATES: readonly ShellKey[] = [
-  'chrysanthemum',
-  'willow',
-  'ring',
-  'twins',
-  'leaves',
-  'comet',
-  'seeds',
-  'lantern',
-];
+export const PLATES: readonly ShellKey[] = SHELLS;
 
 /** Turning wraps round, like leafing past the last page back to the first. */
 export const turnTo = (index: number, step: number, count = PLATES.length): number =>

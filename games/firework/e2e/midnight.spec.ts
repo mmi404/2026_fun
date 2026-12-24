@@ -1,8 +1,9 @@
 import { expect, test } from '@playwright/test';
 import { midnights } from '../src/midnight/midnight';
-import { collectErrors, noOverflow, ready } from './helpers';
+import { collectErrors, credit, noSideways, ready } from './helpers';
 
 test.use({ timezoneId: 'Asia/Dhaka' });
+test.describe.configure({ mode: 'parallel' });
 
 const sizes = [
   { width: 360, height: 740 },
@@ -39,8 +40,8 @@ for (const lang of ['en', 'bn'] as const) {
       for (const [name, at] of Object.entries(moments)) {
         await ready(page, `/firework/?lang=${lang}&now=${at}`);
         await expect(page.locator('.world .head')).toHaveText(words[lang][name as keyof typeof moments]);
-        await noOverflow(page);
-        await expect(page.locator('.credit')).toBeInViewport({ ratio: 1 });
+        await noSideways(page);
+        await credit(page);
         await expect(page.locator('.tally')).toBeInViewport({ ratio: 1 });
         expect((await page.locator('.picture').boundingBox())!.height).toBeGreaterThan(150);
         // each line of the world line stays one line
@@ -64,7 +65,7 @@ for (const lang of ['en', 'bn'] as const) {
           .map((p) => p.textContent),
       );
       expect(tall).toEqual([]);
-      await noOverflow(page);
+      await noSideways(page);
     }
   });
 }

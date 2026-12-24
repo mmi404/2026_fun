@@ -1,14 +1,7 @@
 import type { Strings } from '../../../shared/i18n';
+import type { ShellId } from './server/rules';
 
-export type ShellKey =
-  | 'chrysanthemum'
-  | 'willow'
-  | 'ring'
-  | 'twins'
-  | 'leaves'
-  | 'comet'
-  | 'seeds'
-  | 'lantern';
+export type ShellKey = ShellId;
 
 export type Key =
   | 'pageTitle'
@@ -37,6 +30,47 @@ export type Key =
   | 'yoursIn'
   | 'youAreIn'
   | 'share'
+  | 'order'
+  | 'closed'
+  | 'yours'
+  | 'leaf'
+  | 'slip'
+  | 'slipShell'
+  | 'slipZone'
+  | 'slipMessage'
+  | 'zoneOption'
+  | 'opensAt'
+  | 'opensRolled'
+  | 'once'
+  | 'place'
+  | 'sending'
+  | 'back'
+  | 'opensIn'
+  | 'opened'
+  | 'whatNext'
+  | 'unnumbered'
+  | 'already'
+  | 'stampNo'
+  | 'watchOwn'
+  | 'watchLast'
+  | 'showTitle'
+  | 'close'
+  | 'again'
+  | 'another'
+  | 'showLabel'
+  | 'waiting'
+  | 'countMineOne'
+  | 'countMine'
+  | 'countOther'
+  | 'countOtherOne'
+  | 'countSampleMine'
+  | 'countSample'
+  | 'countNone'
+  | 'countLost'
+  | 'countLostMine'
+  | 'countApart'
+  | 'yourLine'
+  | 'noLine'
   | ShellKey
   | `${ShellKey}Note`;
 
@@ -68,6 +102,47 @@ export const strings: Strings<Key> = {
     yoursIn: 'Yours in {time}',
     youAreIn: 'You are in 2027',
     share: '{n} of {total} time zones in 2027',
+    order: 'Order this shell',
+    closed: 'The order book is closed',
+    yours: 'Your plate',
+    leaf: 'Leaf through the catalogue',
+    slip: 'Order slip',
+    slipShell: 'Shell',
+    slipZone: 'Send it up at',
+    slipMessage: 'Printed under it',
+    zoneOption: '{place} ({zone})',
+    opensAt: 'Opens at {place}’s midnight, in {time}.',
+    opensRolled: 'Too late for {from}. It will open at {place}’s midnight, in {time}.',
+    once: 'One order for each phone. It cannot be changed.',
+    place: 'Place the order',
+    sending: 'Sending to the catalogue desk…',
+    back: 'Back to the plates',
+    opensIn: '{place}’s midnight, in {time}',
+    opened: 'Opened at {place}’s midnight',
+    whatNext: 'At midnight this page becomes sky, and yours goes up with the others.',
+    unnumbered: 'No number: the desk did not answer. It still opens, in your own sky.',
+    already: 'This phone has ordered before. Here is that order.',
+    stampNo: 'No.',
+    watchOwn: 'Watch your sky',
+    watchLast: 'Last sky: {place}',
+    showTitle: '{place} · 2027',
+    close: 'Close',
+    again: 'Watch again',
+    another: 'Other skies',
+    showLabel: 'The sky at midnight',
+    waiting: 'Opening the order book…',
+    countMineOne: '1 firework for this midnight. It is yours.',
+    countMine: '{n} fireworks for this midnight. Yours is one of them.',
+    countOther: '{n} fireworks for this midnight.',
+    countOtherOne: '1 firework for this midnight.',
+    countSampleMine: '{n} fireworks, {shown} drawn here. Yours is one of them.',
+    countSample: '{n} fireworks, {shown} drawn here.',
+    countNone: 'No one ordered for this midnight. This one is from the catalogue.',
+    countLost: 'The shared sky is out of reach. This one is from the catalogue.',
+    countLostMine: 'In your own sky: the shared one is out of reach.',
+    countApart: 'Yours goes up too, in your own sky.',
+    yourLine: 'Yours',
+    noLine: 'In your own sky',
     chrysanthemum: 'Chrysanthemum',
     chrysanthemumNote: 'Three crowns of petals, opening from the heart outwards.',
     willow: 'Willow',
@@ -96,22 +171,63 @@ export const strings: Strings<Key> = {
     platesLabel: 'পাতা',
     prev: 'আগের পাতা',
     next: 'পরের পাতা',
-    credit: 'নকশার প্রেরণা জিন্তা হিরায়ামার আতশবাজির ক্যাটালগ, ইয়োকোহামা, ১৮৮৩। ছবিগুলো আমাদের আঁকা।',
+    credit: 'নকশার অনুপ্রেরণা জিন্তা হিরায়ামার আতশবাজির ক্যাটালগ, ইয়োকোহামা, ১৮৮৩। ছবিগুলো আমাদের আঁকা।',
     worldLabel: 'বিশ্বরেখা: মাঝরাত এখন কোথায়',
-    orangeOnly: 'মাঝরাত না এগোনো পর্যন্ত শুধু কমলা',
+    orangeOnly: 'মাঝরাত না এগোনো পর্যন্ত শুধু কমলা রং',
     moreInks: 'মাঝরাত এগোলে নতুন রং যোগ হয়',
     dhaka: 'ঢাকা',
     utc: 'ইউটিসি',
     dayUnit: ' দিন',
     firstAt: 'প্রথম মাঝরাত: {place} ({zone})',
     firstIn: 'বাজবে {time} পরে',
-    nowAt: 'মাঝরাত এখন {place} ({zone})',
+    nowAt: 'এখন মাঝরাত: {place} ({zone})',
     nextIn: 'এরপর {place}, {time} পরে',
     allRound: 'মাঝরাত পুরো পৃথিবী ঘুরে এসেছে।',
     lastAt: 'সবশেষে {place} ({zone})',
-    yoursIn: 'আপনার {time} বাকি',
+    yoursIn: 'আপনার আর {time} বাকি',
     youAreIn: 'আপনি এখন ২০২৭-এ',
-    share: '২০২৭-এ {total}টির {n}টি অঞ্চল',
+    share: '{total}টির {n}টি টাইম জোন ২০২৭-এ',
+    order: 'এই বাজি অর্ডার করুন',
+    closed: 'অর্ডারের খাতা বন্ধ',
+    yours: 'আপনার পাতা',
+    leaf: 'ক্যাটালগ উল্টে দেখুন',
+    slip: 'অর্ডার স্লিপ',
+    slipShell: 'বাজি',
+    slipZone: 'ফুটবে যেখানে',
+    slipMessage: 'নিচে যা ছাপা হবে',
+    zoneOption: '{place} ({zone})',
+    opensAt: 'ফুটবে {place} সময় রাত ১২টায়, {time} পরে।',
+    opensRolled: '{from}: দেরি হয়ে গেছে। ফুটবে {place} সময় রাত ১২টায়, {time} পরে।',
+    once: 'এক ফোনে একটাই অর্ডার। পরে বদলানো যায় না।',
+    place: 'অর্ডার দিন',
+    sending: 'ক্যাটালগ দপ্তরে পাঠানো হচ্ছে…',
+    back: 'পাতায় ফিরুন',
+    opensIn: '{place} সময় রাত ১২টা, {time} পরে',
+    opened: 'ফুটেছে {place} সময় রাত ১২টায়',
+    whatNext: 'মাঝরাতে এই পাতা আকাশ হবে, সবার সঙ্গে আপনার বাজিও উঠবে।',
+    unnumbered: 'দপ্তর সাড়া দেয়নি, তাই নম্বর নেই। তবু ফুটবে, আপনার নিজের আকাশে।',
+    already: 'এই ফোন থেকে আগেই অর্ডার হয়েছে। এই সেটা।',
+    stampNo: 'নং',
+    watchOwn: 'আপনার আকাশ দেখুন',
+    watchLast: 'শেষ আকাশ: {place}',
+    showTitle: '{place} · ২০২৭',
+    close: 'বন্ধ করুন',
+    again: 'আবার দেখুন',
+    another: 'অন্য মাঝরাত',
+    showLabel: 'মাঝরাতের আকাশ',
+    waiting: 'অর্ডারের খাতা খোলা হচ্ছে…',
+    countMineOne: 'এই মাঝরাতে ১টি বাজি। সেটি আপনার।',
+    countMine: 'এই মাঝরাতে {n}টি বাজি। তার একটি আপনার।',
+    countOther: 'এই মাঝরাতে {n}টি বাজি।',
+    countOtherOne: 'এই মাঝরাতে ১টি বাজি।',
+    countSampleMine: '{n}টি বাজি, এখানে {shown}টি। তার একটি আপনার।',
+    countSample: '{n}টি বাজি, এখানে আঁকা {shown}টি।',
+    countNone: 'এই মাঝরাতে কেউ অর্ডার দেয়নি। এটি ক্যাটালগ থেকে।',
+    countLost: 'সবার আকাশে পৌঁছানো গেল না। এটি ক্যাটালগ থেকে।',
+    countLostMine: 'আপনার নিজের আকাশে: সবার আকাশে পৌঁছানো গেল না।',
+    countApart: 'আপনার বাজিও উঠবে, আপনার নিজের আকাশে।',
+    yourLine: 'আপনার',
+    noLine: 'আপনার নিজের আকাশে',
     chrysanthemum: 'চন্দ্রমল্লিকা',
     chrysanthemumNote: 'তিন স্তরের পাপড়ি, মাঝখান থেকে বাইরের দিকে ফোটে।',
     willow: 'বটের ঝুরি',
@@ -119,13 +235,13 @@ export const strings: Strings<Key> = {
     ring: 'বলয়',
     ringNote: 'ছোট্ট একটি ফুল ঘিরে পুঁতির একটি গোল মালা।',
     twins: 'জোড়া বলয়',
-    twinsNote: 'আড়াআড়ি দুটি চক্র, যে দুজন একসাথে দেখে তাদের জন্য।',
+    twinsNote: 'আড়াআড়ি দুটি চক্র, একসাথে দেখছেন যে দুজন, তাঁদের জন্য।',
     leaves: 'ঝরা পাতা',
-    leavesNote: 'আলগা পাতারা রাতের হাওয়ায় ধীরে ধীরে নেমে আসে।',
+    leavesNote: 'খসে পড়া পাতা রাতের হাওয়ায় ধীরে ধীরে নেমে আসে।',
     comet: 'ধূমকেতু',
     cometNote: 'সাতটি উজ্জ্বল মাথা উপরে ওঠে, পেছনে চওড়া লেজ।',
-    seeds: 'ফটফটে বীজ',
-    seedsNote: 'ছোট গোল বীজের থোকা, একে একে ফট করে খোলে।',
+    seeds: 'পটপটে বীজ',
+    seedsNote: 'ছোট গোল বীজের থোকা, একে একে ফট করে ফাটে।',
     lantern: 'ফানুস',
     lanternNote: 'দিনের বাজি: রেশমি ছাতায় ঝুলে নেমে আসা কাগজের ফানুস।',
   },

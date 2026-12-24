@@ -22,12 +22,37 @@ export interface SkyOptions {
   still: () => boolean;
   /** Called once as each shell opens. */
   onBurst?: () => void;
+  /** The clock the shells' `at` is read against; the page's own if not given. */
+  now?: () => number;
+  /** The height of a water line, in canvas pixels, to reflect the shells in. */
+  water?: () => number;
   /** Called when a shell has faded away, so another may be sent up. */
   onDone?: (shell: Shell) => void;
 }
 
 /** Canvas pixels per CSS pixel for a sky holding this many shells. */
 export const crowdDpr = (count: number, device: number): number => Math.min(device, count > 12 ? 1 : 2);
+
+/** A print's image in the river: upside down, pressed flat and faint. */
+export function reflect(
+  ctx: CanvasRenderingContext2D,
+  image: HTMLCanvasElement,
+  x: number,
+  y: number,
+  size: number,
+  water: number,
+  alpha: number,
+): void {
+  const height = size * 0.3;
+  // the higher the shell, the further down the river its image lies
+  const at = water + Math.max(0, water - y) * 0.14 + height / 2;
+  ctx.save();
+  ctx.globalAlpha = alpha * 0.17;
+  ctx.translate(x, at);
+  ctx.scale(1, -1);
+  ctx.drawImage(image, -size / 2, -height / 2, size, height);
+  ctx.restore();
+}
 
 export class Sky {
   private shells: (Shell & { burst: boolean })[] = [];
@@ -40,9 +65,13 @@ export class Sky {
     this.options = options;
   }
 
-  launch(shell: Shell): void {
-    // print the sprites now, so the burst itself costs nothing
+  /** Prints a shell's blocks ahead of time, so the burst itself costs nothing. */
+  prepare(shell: Shell): void {
     for (let layer = WHOLE; layer < LAYERS; layer++) this.print(shell, layer);
+  }
+
+  launch(shell: Shell): void {
+    this.prepare(shell);
     this.shells.push({ ...shell, burst: false });
     this.frame ||= requestAnimationFrame(this.tick);
   }
@@ -60,7 +89,7 @@ export class Sky {
 
   private tick = (): void => {
     this.frame = 0;
-    const now = performance.now();
+    const now = this.options.now?.() ?? performance.now();
     const ctx = this.canvas.getContext('2d')!;
     ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
     const still = this.options.still();
@@ -83,6 +112,12 @@ export class Sky {
       if (open) this.paint(ctx, shell, WHOLE, y, 1, state.layers[0]!.alpha);
       else state.layers.forEach((l, layer) => this.paint(ctx, shell, layer, y, l.scale, l.alpha));
       ctx.globalAlpha = 1;
+      const water = this.options.water?.();
+      const alpha = state.layers[0]!.alpha;
+      if (water && alpha > 0.05) {
+        const image = this.print(shell, WHOLE);
+        reflect(ctx, image, shell.x, y, image.width * state.layers[0]!.scale, water, alpha);
+      }
       return true;
     });
     for (const shell of finished) this.options.onDone?.(shell);

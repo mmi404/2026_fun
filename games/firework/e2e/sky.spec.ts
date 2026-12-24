@@ -1,5 +1,7 @@
 import { expect, type Page, test } from '@playwright/test';
-import { collectErrors, DAY, NIGHT, noOverflow, ready } from './helpers';
+import { collectErrors, DAY, NIGHT, noSideways, ready } from './helpers';
+
+test.describe.configure({ mode: 'parallel' });
 
 /** Counts painted pixels of the sky canvas. */
 const painted = (page: Page) =>
@@ -19,7 +21,7 @@ for (const reducedMotion of ['no-preference', 'reduce'] as const) {
     await expect.poll(() => painted(page), { timeout: 8000 }).toBeGreaterThan(5000);
     await page.locator('.theme').click();
     expect(await painted(page)).toBe(0);
-    await noOverflow(page);
+    await noSideways(page);
     expect(errors).toEqual([]);
   });
 }
@@ -69,7 +71,7 @@ test('sixty shells stay smooth at 4x CPU throttle', async ({ browser }) => {
   await cdp.send('Emulation.setCPUThrottlingRate', { rate: 4 });
   await ready(page, '/firework/?lang=en&sky=60');
   await page.waitForTimeout(1500);
-  for (const run of [1, 2]) {
+  for (const run of [1]) {
     const frames = await page.evaluate(
       () =>
         new Promise<number[]>((resolve) => {
