@@ -7,6 +7,8 @@ const preinstalled = '/opt/pw-browsers/chromium';
 export default defineConfig({
   testDir: 'games',
   testMatch: '**/*.spec.ts',
+  // files run side by side, tests inside a file one after another
+  workers: 3,
   use: {
     baseURL: 'http://localhost:4173',
     viewport: { width: 360, height: 740 },

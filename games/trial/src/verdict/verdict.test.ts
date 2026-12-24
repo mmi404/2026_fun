@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { normaliseText, seededRandom, stableHash } from '../../../../shared/random';
+import { strings } from '../strings';
 import { BANK } from './bank';
 import { judge, render, verdictIds, type Verdict } from './index';
 import { categorise, isSerious, type Category } from './match';
@@ -413,4 +414,14 @@ describe('second review: serious phrases that once got a joke', () => {
     'my phone disappeared for a week', 'I never touched my books', 'forced my friend to watch cricket',
     'I pet every dog on the street', 'this story touched my heart',
   ])('stays a joke: %s', (text) => expect(judge(text, 'en').kind).toBe('verdict'));
+});
+
+describe('the three examples on the confess screen land their best jokes', () => {
+  it.each(['en', 'bn'] as const)('%s', (lang) => {
+    const ids = (['example1', 'example2', 'example3'] as const).map((k) => {
+      const result = judge(strings[lang][k], lang);
+      return result.kind === 'verdict' ? result.id : result.kind;
+    });
+    expect(ids).toEqual(['gym-1', 'sleep-3', 'phone-4']);
+  });
 });

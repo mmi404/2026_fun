@@ -14,7 +14,7 @@ export type Lines = readonly [string, string, string];
 export const BANK: Record<Category, readonly (Record<Lang, Lines> & { hint?: string })[]> = {
   gym: [
     {
-      hint: 'membership,admission,fee,মেম্বারশিপ,ভর্তি',
+      hint: 'membership,admission,fee,paid,pay,paying,never went,taka,টাকা,মেম্বারশিপ,ভর্তি',
       en: ['Desertion of a Gym Membership', 'The treadmill has filed a missing person report. The monthly fee attends far more faithfully than you.', 'Visit the gym and explain yourself to the man at the front desk in complete sentences.'],
       bn: ['জিম মেম্বারশিপ পরিত্যাগ', 'ট্রেডমিল থানায় জিডি করেছে। আপনার টাকা প্রতি মাসে হাজিরা দেয়, আপনাকে সেখানে কালেভদ্রে দেখা যায়।', 'জিমে গিয়ে রিসিপশনের ভাইকে দাঁড়িয়ে বুঝিয়ে বলবেন, এতদিন কোথায় ছিলেন।'],
     },
@@ -136,7 +136,7 @@ export const BANK: Record<Category, readonly (Record<Lang, Lines> & { hint?: str
       bn: ['ভুয়া অবস্থান জ্ঞাপন', '৯টা ৪০-এ ফোনে বলেছেন “আমি রাস্তায়”। তদন্তে দেখা যায় রাস্তাটা কোলবালিশ পর্যন্তই।', 'পরেরবার বিছানা থেকে কল ধরলে প্রথমেই বলবেন, “আমি কোলবালিশের সঙ্গে আছি।”'],
     },
     {
-      hint: 'midnight,all night,late night,3am,4am,3 am,4 am,rat jaga,raat jaga,রাত জাগ,রাত জেগে,রাত তিনটা',
+      hint: 'midnight,all night,late night,3am,4am,3 am,4 am,rat jaga,৩টা,৪টা,raat jaga,রাত জাগ,রাত জেগে,রাত তিনটা',
       en: ['Trespassing into the Small Hours', 'You announced bedtime at 11. At 3 you were still investigating the private life of octopuses.', 'Be in bed by 11 for five nights while your charger sleeps in another room.'],
       bn: ['গভীর রাতে অনধিকার জাগরণ', 'এগারোটায় “ঘুমাচ্ছি” ঘোষণা দিয়ে রাত তিনটায় অক্টোপাসের সংসার নিয়ে গবেষণা করছিলেন।', 'পাঁচ রাত এগারোটায় বিছানায় যাবেন, চার্জার ঘুমাবে পাশের ঘরে।'],
     },
@@ -180,7 +180,7 @@ export const BANK: Record<Category, readonly (Record<Lang, Lines> & { hint?: str
       bn: ['ব্যাটারির জীবন বিপন্ন করা', 'তিন পার্সেন্ট চার্জে প্লাগের পাশে উবু হয়ে বসে ছিলেন, ভাত খেতেও ওঠেননি।', 'ফোন চার্জে থাকবে অন্য ঘরে, দেখা করতে যাবেন শুধু খাওয়ার সময়, দূরের মামার মতো।'],
     },
     {
-      hint: 'seen,reply,রিপ্লাই,সিন করে',
+      hint: 'seen,on read,reply,রিপ্লাই,সিন করে',
       en: ['Desertion After “Seen”', 'You read it, smiled and composed a fine reply in your heart. Nine days have passed.', 'Answer your three oldest chats today without once typing “just saw this”.'],
       bn: ['মেসেজ সিন করে গায়েব', 'পড়েছেন, হেসেছেন, মনে মনে চমৎকার উত্তরও লিখেছেন। এরপর কেটে গেছে নয় দিন।', 'পুরোনো তিনটা মেসেজের উত্তর দেবেন, “এইমাত্র দেখলাম” লেখা সম্পূর্ণ নিষেধ।'],
     },

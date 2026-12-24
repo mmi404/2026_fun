@@ -49,8 +49,8 @@ export interface Stroke {
   t?: number;
 }
 
-const path = (d: string, c: Colour, w: number, o: number) =>
-  `<path d="${d}" style="stroke:var(--${c})" stroke-width="${n1(w)}" opacity="${n1(o)}"/>`;
+const path = (d: string, c: Colour, w: number, o: number, mark = '') =>
+  `<path ${mark}d="${d}" style="stroke:var(--${c})" stroke-width="${n1(w)}" opacity="${n1(o)}"/>`;
 
 /** A line gone over several times, never quite in the same place. */
 export function line(
@@ -59,7 +59,9 @@ export function line(
 ): string {
   let out = '';
   for (let i = 0; i < n; i++) {
-    out += path(curve(jitter(pts, j), false, t), c, i ? w * (0.3 + rand() * 0.35) : w, i ? o * 0.7 : o);
+    // "m" marks the first pass: the underdrawing in the opening is traced from these
+    const [width, opacity, mark] = i ? [w * (0.3 + rand() * 0.35), o * 0.7, ''] : [w, o, 'class="m" '];
+    out += path(curve(jitter(pts, j), false, t), c, width, opacity, mark);
   }
   return out;
 }

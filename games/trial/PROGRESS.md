@@ -1,18 +1,19 @@
 # Progress
 
-**Now:** Part 3, the trial. **Next:** Part 4, verdict card.
+**Now:** Part 4, verdict card. **Next:** Part 5, sue a friend.
 
 | Part | Status | Commit | Notes |
 |---|---|---|---|
 | 1 | done | see git log "trial: part 1" | build, 7 unit, 10 browser tests pass; first load EN 212 KB, BN 248 KB |
 | 2 | done | see git log "trial: part 2" | 88 verdicts per language in `docs/verdicts.md`; 381 unit tests; about 25.5 KB gzipped |
-| 3 | not started | | |
+| 3 | done | see git log "trial: part 3" | full hearing in both languages; 38 browser tests; first load EN 246 KB, BN 282 KB |
 | 4 | not started | | |
 | 5 | not started | | |
 | 6 | not started | | |
 
 ## Decisions
 - 2026-12-24: visual direction and parts fixed after design research (see DESIGN.md).
+- 2026-12-24 (Part 3): at the hearing and verdict the artist moves closer (the foot of the bench is off the board) so the judge stays large above the words. No colours or fonts changed.
 
 ## Problems and lessons
 Part 1
@@ -37,3 +38,16 @@ Part 2
 - Harm detection is in `harm.ts` (who hits whom, in English, Bangla and Banglish), with fixed phrases in `keywords.ts`. Bangla মার- is mostly idiom, so the word before it is checked (মশা, আড্ডা, ফাঁকি). Add both a serious and a joking test for any change.
 - Review of Part 2: two rounds. Fresh confessions, unseen by the builder, found gaps both times; always test harm detection with new phrases. Word lists will still miss some, so the confession screen (Part 3) must carry a quiet line for people with something heavier.
 - Owner still to check the Bangla in `docs/verdicts.md`.
+
+Part 3
+- The court is a stack of same-sized SVG layers (`judgeScene()` in `scene.ts`). Move whole layers only: animating a group inside a filtered SVG repaints the pastel filter every frame. Chromium at 4x CPU throttle, 360x740: opening and gavel about 59-60 fps (headless, no real phone yet).
+- The opening traces unfiltered "draft" copies of the first pencil pass (`class="m"` paths from `pastel.ts`), then fades the pastel layers in and removes the drafts.
+- `flow.ts` holds screen changes and timings, `main.ts` the page, `sounds.ts` the three noises, `shared/sound.ts` only context and mute.
+- Part 4 and 5 put their margin notes in `.share-slot`. `confession` in `main.ts` holds the crime and verdict id. Check 320x568 again after adding them: the longest verdict there leaves the judge under 90 px.
+- The share card cannot screenshot the layered court; it has to draw the layers again (with the two filters) into its own SVG.
+- Full-sized moving layers and the scaled GUILTY widen the page unless `.court` and `.ruling` clip sideways.
+- Stop any `vite preview` before `npm run e2e`; a stray one blocks it.
+- Emoji typed by the player use the phone's emoji font (an emoji webfont would break the budget).
+- BN budget headroom is now about 18 KB for Part 4 and 5.
+- Not yet checked: sound by ear, a real phone (keyboard on iOS, speed), native read of the new Bangla strings in `strings.ts`.
+- Review of Part 3: accepted. The lead tuned hints so the three built-in examples reach gym-1, sleep-3 and phone-4. Still untested: a real phone, the iOS keyboard, and the sounds by ear.

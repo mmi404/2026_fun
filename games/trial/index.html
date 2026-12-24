@@ -2,7 +2,7 @@
 <html lang="en">
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content" />
     <meta name="theme-color" content="#CBB591" />
     <link rel="icon" href="data:," />
     <title>2026 on Trial</title>
@@ -27,39 +27,114 @@
       </filter>
     </svg>
 
-    <main class="sheet">
+    <main class="sheet" data-screen="start">
       <div class="lang" role="group">
         <button type="button" data-lang="en" lang="en" aria-pressed="false">EN</button>
         <span aria-hidden="true">/</span>
         <button type="button" data-lang="bn" lang="bn" aria-pressed="false">বাংলা</button>
       </div>
+      <button type="button" class="mute" aria-pressed="false">
+        <svg viewBox="0 0 44 36" aria-hidden="true">
+          <path d="M5 13c3 1 6 0 8 0l9-8c1 9 0 18 0 26l-9-8H5c1-3-1-7 0-10M13 13v10" />
+          <path class="waves" d="M28 12c4 3 4 9 0 12M33 7c7 6 7 16 0 22" />
+          <path class="cross" d="M28 12c4 4 8 8 12 12M40 11c-4 5-8 9-12 14" />
+        </svg>
+      </button>
 
-      <div id="judge" class="judge-area"></div>
+      <div class="court">
+        <div class="scene" role="img">
+          <div class="stage"></div>
+        </div>
+        <p class="quip" aria-hidden="true"></p>
+      </div>
 
-      <h1 data-t="title"></h1>
+      <!-- before the trial -->
+      <div class="intro">
+        <h1 data-t="title"></h1>
+        <div class="below">
+          <div class="dock-area"></div>
+          <div class="notes">
+            <p class="note">
+              <svg viewBox="0 0 40 40" aria-hidden="true" class="note-arrow">
+                <path d="M34 36C32 20 22 9 6 8M6 8l11-5M6 8l9 9" />
+              </svg>
+              <span data-t="judgeNote"></span>
+            </p>
+            <p class="charge" data-t="charge"></p>
+          </div>
+        </div>
+        <button type="button" class="margin-note confess">
+          <span data-t="confess"></span>
+          <svg class="underline" viewBox="0 0 200 14" preserveAspectRatio="none" aria-hidden="true">
+            <path d="M3 8C40 4 86 9 122 6s56-2 74-1M14 12c46-4 100-1 150-5" />
+          </svg>
+          <svg class="arrow" viewBox="0 0 56 30" aria-hidden="true">
+            <path d="M3 19C16 9 32 9 50 15M50 15L39 5M50 15L37 22" />
+          </svg>
+        </button>
+      </div>
 
-      <div class="below">
-        <div id="accused" class="dock-area"></div>
-        <div class="notes">
-          <p class="note">
-            <svg viewBox="0 0 40 40" aria-hidden="true" class="note-arrow">
-              <path d="M34 36C32 20 22 9 6 8M6 8l11-5M6 8l9 9" />
+      <!-- the confession, written straight onto the board -->
+      <div class="witness">
+        <label for="crime" data-t="writeLabel"></label>
+        <textarea id="crime" rows="3" maxlength="140" enterkeyhint="done" autocomplete="off" aria-describedby="heavy"></textarea>
+        <p class="paper" role="status"></p>
+        <div class="examples" role="group">
+          <span class="examples-label" data-t="examplesLabel"></span>
+          <button type="button" class="example" data-t="example1"></button>
+          <button type="button" class="example" data-t="example2"></button>
+          <button type="button" class="example" data-t="example3"></button>
+        </div>
+        <div class="stand">
+          <div class="dock-slot"></div>
+          <button type="button" class="margin-note did-it">
+            <span data-t="didIt"></span>
+            <svg class="underline" viewBox="0 0 200 14" preserveAspectRatio="none" aria-hidden="true">
+              <path d="M3 8C40 4 86 9 122 6s56-2 74-1M14 12c46-4 100-1 150-5" />
             </svg>
-            <span data-t="judgeNote"></span>
-          </p>
-          <p class="charge" data-t="charge"></p>
+          </button>
+        </div>
+        <p class="heavy" id="heavy" data-t="heavy"></p>
+      </div>
+
+      <!-- the hearing and the verdict share one layout, so nothing jumps at the gavel -->
+      <div class="ruling">
+        <p class="case" data-part="caseNumber"></p>
+        <p class="title" data-part="charge"></p>
+        <div class="slam">
+          <p class="psst" aria-hidden="true"><span data-t="psst1"></span><span data-t="psst2"></span><span data-t="psst3"></span></p>
+          <h2 class="guilty" data-part="guilty" tabindex="-1" data-t="guilty"></h2>
+          <div class="waiting"></div>
+        </div>
+        <p class="remark" data-part="remark"></p>
+        <p class="sentence" data-part="sentence"></p>
+        <p class="crime"></p>
+        <div class="actions">
+          <button type="button" class="skip" data-t="skip"></button>
+          <button type="button" class="margin-note again">
+            <span data-t="again"></span>
+            <svg class="underline" viewBox="0 0 200 14" preserveAspectRatio="none" aria-hidden="true">
+              <path d="M3 8C40 4 86 9 122 6s56-2 74-1M14 12c46-4 100-1 150-5" />
+            </svg>
+          </button>
+          <!-- PART 4 (share card) and PART 5 (sue a friend) add their margin notes here -->
+          <div class="share-slot"></div>
         </div>
       </div>
 
-      <button type="button" class="confess">
-        <span data-t="confess"></span>
-        <svg class="underline" viewBox="0 0 200 14" preserveAspectRatio="none" aria-hidden="true">
-          <path d="M3 8C40 4 86 9 122 6s56-2 74-1M14 12c46-4 100-1 150-5" />
-        </svg>
-        <svg class="arrow" viewBox="0 0 56 30" aria-hidden="true">
-          <path d="M3 19C16 9 32 9 50 15M50 15L39 5M50 15L37 22" />
-        </svg>
-      </button>
+      <!-- something heavier: no hearing, no gavel, no jokes -->
+      <div class="calm">
+        <h2 tabindex="-1" data-t="seriousTitle"></h2>
+        <p class="message"></p>
+        <button type="button" class="margin-note go-back">
+          <span data-t="goBack"></span>
+          <svg class="underline" viewBox="0 0 200 14" preserveAspectRatio="none" aria-hidden="true">
+            <path d="M3 8C40 4 86 9 122 6s56-2 74-1M14 12c46-4 100-1 150-5" />
+          </svg>
+        </button>
+      </div>
+
+      <p class="sr" aria-live="polite"></p>
     </main>
     <script type="module" src="/games/trial/src/main.ts"></script>
   </body>

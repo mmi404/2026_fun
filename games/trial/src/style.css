@@ -54,33 +54,262 @@ body {
 .sheet {
   position: relative;
   width: min(100%, 440px);
-  height: 100dvh;
-  min-height: 540px;
+  height: var(--app-h, 100dvh);
   display: flex;
   flex-direction: column;
   padding: 6px 14px max(8px, env(safe-area-inset-bottom));
 }
 
-.judge-area {
+/* the court: always the top of the sheet, taking whatever room the words leave */
+.court {
+  position: relative;
   flex: 1 1 0;
   min-height: 0;
   margin: 0 -10px;
+  /* moving layers are full-sized: keep their corners from widening the page */
+  overflow-x: clip;
 }
-.scene,
+.scene {
+  position: absolute;
+  inset: 0;
+  container-type: size;
+  /* the sketch stays unfinished at its edges */
+  -webkit-mask-image: linear-gradient(to bottom, #000 86%, transparent 101%);
+  mask-image: linear-gradient(to bottom, #000 86%, transparent 101%);
+}
+/* exactly the drawing's shape, so percentages below are drawing units (360 x 410) */
+.stage {
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  width: min(100cqw, 100cqh * 360 / 410);
+  aspect-ratio: 360 / 410;
+  translate: -50% 0;
+}
+.layer,
+.judge,
+.arm {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.judge,
+.arm,
+.l-brow,
+.l-gavel,
+.l-lids {
+  will-change: transform;
+}
+.judge {
+  transform-origin: 50% 65%;
+  transition: transform 0.7s cubic-bezier(0.3, 0, 0.2, 1);
+}
+.l-brow {
+  transition: transform 0.35s ease-out;
+}
+.l-lids {
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+/* the fist, at 310,134 in the drawing before it looms, and the shoulder at 300,215 */
+.l-gavel {
+  transform-origin: 89.4% 32.2%;
+  transition: transform 0.55s cubic-bezier(0.3, 0, 0.2, 1);
+}
+.arm {
+  transform-origin: 86.3% 53.7%;
+  transition: transform 0.55s cubic-bezier(0.3, 0, 0.2, 1);
+}
+/* at the hearing the artist moves closer: the foot of the bench goes off the board */
+:is([data-screen='hearing'], [data-screen='verdict']) .stage {
+  width: min(100cqw, 100cqh * 360 / 305);
+  translate: -50% 25%;
+  -webkit-mask-image: linear-gradient(to bottom, #000 64%, transparent 75%);
+  mask-image: linear-gradient(to bottom, #000 64%, transparent 75%);
+}
+:is([data-screen='hearing'], [data-screen='verdict']) .scene {
+  -webkit-mask-image: none;
+  mask-image: none;
+}
+/* while the court murmurs, the accused waits where the word will fall */
+.waiting {
+  position: absolute;
+  left: 50%;
+  top: 4px;
+  width: 190px;
+  height: min(232px, 34dvh);
+  translate: -50% 0;
+  transition: opacity 0.15s;
+  pointer-events: none;
+}
+.guilty.on ~ .waiting {
+  opacity: 0;
+}
 .dock {
   display: block;
   width: 100%;
   height: 100%;
   overflow: visible;
 }
-/* the sketch stays unfinished at its edges */
-.scene {
-  -webkit-mask-image: linear-gradient(to bottom, #000 86%, transparent 101%);
-  mask-image: linear-gradient(to bottom, #000 86%, transparent 101%);
+
+/* the hearing: he leans in, narrows his eyes, lowers one brow and lifts the other */
+.listening .judge,
+.struck .judge {
+  transform: translateY(2.5%) scale(1.09);
 }
-.gavel {
-  transform-box: view-box;
-  transform-origin: 310px 134px;
+:is(.listening, .struck, .done) .l-lids {
+  opacity: 1;
+}
+.listening .brow-left {
+  transform: translate(0.6%, 1.2%);
+}
+.listening .brow-right {
+  transform: translateY(-1.6%);
+}
+.winding .arm {
+  transform: rotate(5deg);
+}
+.winding .l-gavel {
+  transform: rotate(18deg);
+}
+.struck .arm {
+  animation: strike-arm 0.9s both;
+}
+.struck .l-gavel {
+  animation: strike-gavel 0.9s both;
+}
+@keyframes strike-arm {
+  0% { transform: rotate(5deg); animation-timing-function: cubic-bezier(0.6, 0, 1, 0.6); }
+  20% { transform: translateY(5%) rotate(-50deg); }
+  34% { transform: translateY(3%) rotate(-41deg); }
+  50%, 100% { transform: translateY(5%) rotate(-50deg); }
+}
+@keyframes strike-gavel {
+  0% { transform: rotate(18deg); animation-timing-function: cubic-bezier(0.6, 0, 1, 0.6); }
+  20% { transform: rotate(-118deg); }
+  34% { transform: rotate(-104deg); }
+  50%, 100% { transform: rotate(-118deg); }
+}
+/* and there the gavel stays: on the block */
+:is(.done, [data-screen='serious']) .l-gavel {
+  transform: rotate(-118deg);
+}
+:is(.done, [data-screen='serious']) .arm {
+  transform: translateY(5%) rotate(-50deg);
+}
+.eyebrow .brow-right {
+  animation: eyebrow 1.6s both;
+}
+@keyframes eyebrow {
+  15%, 75% { transform: translateY(-3%) rotate(-3deg); }
+}
+/* the judge's remark, scrawled across the bench on a rub of white chalk */
+.quip {
+  position: absolute;
+  z-index: 1;
+  left: 8%;
+  right: 8%;
+  bottom: 4%;
+  padding: 8px 12px 10px;
+  background: radial-gradient(closest-side, var(--white) 68%, rgb(247 241 228 / 0));
+  text-align: center;
+  font-family: var(--hand);
+  font-size: var(--note-size);
+  line-height: 1.05;
+  rotate: -3deg;
+  opacity: 0;
+  pointer-events: none;
+}
+.quip.on {
+  opacity: 1;
+  animation: fade 0.3s;
+}
+/* something heavier: no accusing finger, and the brows turn from anger to concern */
+[data-screen='serious'] .l-pointing {
+  opacity: 0;
+  transition: opacity 0.6s;
+}
+[data-screen='serious'] .brow-left {
+  transform: translateY(-0.6%) rotate(-33deg);
+}
+[data-screen='serious'] .brow-right {
+  transform: translateY(0.4%) rotate(41deg);
+}
+.brow-left { transform-origin: 42.7% 22.4%; }
+.brow-right { transform-origin: 57.3% 20.4%; }
+
+/* chalk dust shaken off the bench */
+.dust {
+  position: absolute;
+  left: 70%;
+  top: 62%;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+}
+.dust i {
+  position: absolute;
+  width: var(--s);
+  height: calc(var(--s) * 0.55);
+  border-radius: 46% 54% 40% 60%;
+  background: var(--c);
+  opacity: 0;
+}
+.struck .dust i {
+  animation: dust 1s 0.16s cubic-bezier(0.1, 0.7, 0.4, 1);
+}
+@keyframes dust {
+  0% { opacity: 0.95; transform: translate(0, 0) rotate(var(--r)) scale(0.6); }
+  55% { opacity: 0.8; transform: translate(var(--x), var(--y)) rotate(var(--r)) scale(1); }
+  100% { opacity: 0; transform: translate(calc(var(--x) * 1.25), calc(var(--y) + 46px)) rotate(var(--r)) scale(1.3); }
+}
+.shake {
+  animation: shake 0.42s linear;
+}
+@keyframes shake {
+  15% { transform: translate(-5px, 6px) rotate(-0.5deg); }
+  35% { transform: translate(5px, -3px) rotate(0.4deg); }
+  55% { transform: translate(-3px, 2px); }
+  75% { transform: translate(2px, -1px); }
+}
+
+/* the opening: pencil first, pastel after, the face last */
+.draft path {
+  stroke: var(--ink) !important;
+  stroke-width: 1.6px;
+  stroke-dasharray: 1 2;
+  opacity: 0;
+  animation: trace 0.45s ease-out forwards;
+}
+.draft {
+  animation: lift 0.35s forwards;
+}
+.draft-lines, .draft-bench { animation-delay: 1.15s; }
+.draft-judge { animation-delay: 1.8s; }
+.draft-face { animation-delay: 2.25s; }
+@keyframes trace {
+  from { stroke-dashoffset: 1; opacity: 0.75; }
+  to { stroke-dashoffset: 0; opacity: 0.75; }
+}
+@keyframes lift {
+  to { opacity: 0; }
+}
+.opening :is(.l-back, .l-bench, .l-robe, .l-bands, .l-pointing, .l-sleeve, .l-gavel, .l-head, .l-brow) {
+  animation: paint 0.4s both;
+  will-change: opacity;
+}
+.opening .l-bench { animation-delay: 0.75s; }
+.opening .l-back { animation-delay: 1s; }
+.opening :is(.l-robe, .l-bands, .l-pointing, .l-sleeve, .l-gavel) { animation-delay: 1.45s; }
+.opening :is(.l-head, .l-brow) { animation-delay: 2.1s; }
+/* not quite zero, so each layer is painted once before its turn comes */
+@keyframes paint {
+  from { opacity: 0.011; }
+}
+@keyframes fade {
+  from { opacity: 0; }
 }
 
 h1 {
@@ -148,23 +377,23 @@ button {
 }
 
 /* an underlined margin note, not a button shape */
-.confess {
+.margin-note {
   position: relative;
   align-self: center;
   flex: none;
   min-height: 52px;
   margin-top: 6px;
-  padding: 0 62px 8px 8px;
+  padding: 0 8px 8px;
   color: var(--blue);
   font-family: var(--hand);
   font-size: 40px;
   line-height: 1.2;
   rotate: -2deg;
 }
-:root[lang='bn'] .confess {
+:root[lang='bn'] .margin-note {
   font-size: 30px;
 }
-.confess svg {
+.margin-note svg {
   position: absolute;
   fill: none;
   stroke: currentColor;
@@ -172,11 +401,17 @@ button {
   stroke-linecap: round;
   stroke-linejoin: round;
 }
-.confess .underline {
+.margin-note .underline {
   left: 0;
   bottom: 2px;
-  width: calc(100% - 56px);
+  width: 100%;
   height: 12px;
+}
+.confess {
+  padding-right: 62px;
+}
+.confess .underline {
+  width: calc(100% - 56px);
 }
 .confess .arrow {
   right: 2px;
@@ -189,6 +424,417 @@ button {
 }
 .confess .arrow {
   transition: translate 0.2s;
+}
+
+/* which parts of the sheet belong to which moment */
+.intro,
+.witness,
+.ruling,
+.calm {
+  display: none;
+  flex-direction: column;
+  min-width: 0;
+}
+[data-screen='start'] .intro,
+[data-screen='confess'] .witness,
+[data-screen='hearing'] .ruling,
+[data-screen='verdict'] .ruling,
+[data-screen='serious'] .calm {
+  display: flex;
+}
+:not([data-screen='start'], [data-screen='confess']) > .court .quip,
+[tabindex='-1']:focus {
+  outline: none;
+}
+
+/* the confession: chalk-ruled lines on the bare board, no box */
+.witness label {
+  font-family: var(--hand);
+  font-size: calc(var(--note-size) + 3px);
+  line-height: 1.2;
+  rotate: -1deg;
+}
+.witness textarea {
+  --row: 34px;
+  display: block;
+  width: 100%;
+  height: calc(var(--row) * 3);
+  resize: none;
+  border: 0;
+  border-radius: 0;
+  outline: 0;
+  overflow-x: hidden;
+  overflow-wrap: anywhere;
+  color: var(--ink);
+  caret-color: var(--oxblood);
+  font-family: var(--hand);
+  font-size: 27px;
+  line-height: var(--row);
+  /* one hand-ruled chalk line under every row, scrolling with the words */
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='412' height='34' viewBox='0 0 412 34' preserveAspectRatio='none' fill='none' stroke-linecap='round'%3E%3Cpath d='M4 31C50 27 96 32 150 29.5s92 2 138 0 70-3 104-1' stroke='%23F7F1E4' stroke-width='2.6'/%3E%3Cpath d='M12 32.5C70 29 120 33.5 190 31s130 2.5 215-3.5' stroke='%232A2522' stroke-opacity='.5' stroke-width='.9'/%3E%3C/svg%3E") 0 0 / 100% var(--row) repeat local;
+}
+:root[lang='bn'] .witness textarea {
+  font-size: 20px;
+}
+.witness textarea::placeholder {
+  color: var(--ink);
+  opacity: 0.55;
+}
+/* the lines darken where the pencil is */
+.witness textarea:focus-visible {
+  box-shadow: -8px 0 0 -5px var(--oxblood);
+}
+.paper {
+  min-height: 20px;
+  text-align: right;
+  font-family: var(--hand);
+  font-size: var(--note-size);
+  line-height: 20px;
+}
+.examples {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  font-family: var(--hand);
+  font-size: 23px;
+  line-height: 1;
+}
+:root[lang='bn'] .examples {
+  font-size: 17px;
+}
+.examples-label {
+  font-size: 1em;
+}
+/* margin scribbles, each ticked off with a pencil stroke */
+.example {
+  min-height: 34px;
+  text-align: left;
+  rotate: -1.6deg;
+}
+.example::before {
+  content: '';
+  display: inline-block;
+  width: 20px;
+  height: 10px;
+  margin-right: 5px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 10' fill='none' stroke='%232F4C6B' stroke-width='1.6' stroke-linecap='round'%3E%3Cpath d='M2 6c4-2 9-2 15-1M13 2l5 3-6 3'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+.example:nth-of-type(2) {
+  align-self: flex-end;
+  rotate: 1.8deg;
+}
+.example:nth-of-type(3) {
+  margin-left: 26px;
+  rotate: -0.6deg;
+}
+.stand {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  height: clamp(100px, 19dvh, 160px);
+  margin-top: 2px;
+}
+.dock-slot {
+  width: 44%;
+  height: 100%;
+  animation: forward 0.45s ease-out;
+}
+[data-screen='confess'] .dock-slot {
+  animation-name: forward;
+}
+@keyframes forward {
+  from { transform: translate(-14px, 10px) scale(0.78); }
+}
+.did-it {
+  align-self: center;
+  color: var(--blue);
+  rotate: -3deg;
+}
+.heavy {
+  font-size: 13px;
+  line-height: 1.45;
+  margin-top: 4px;
+}
+
+/* the ruling */
+.ruling {
+  /* the stamped word starts larger than the board; it must not make the page scroll */
+  overflow-x: clip;
+  margin: 0 -14px;
+  padding: 0 14px;
+  align-items: center;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+.case,
+.ruling .title,
+.remark {
+  font-family: var(--hand);
+}
+.case {
+  font-size: var(--note-size);
+  line-height: 1;
+  rotate: -2deg;
+}
+.ruling .title {
+  font-size: calc(var(--note-size) + 2px);
+  line-height: 1.05;
+}
+.slam {
+  position: relative;
+  align-self: stretch;
+  margin-bottom: 4px;
+}
+:root[lang='bn'] .slam {
+  margin-top: 16px;
+}
+.guilty {
+  white-space: nowrap;
+  font-family: var(--verdict);
+  font-weight: 400;
+  font-size: clamp(64px, 20vw, 82px);
+  line-height: 1;
+  color: var(--oxblood);
+  -webkit-text-stroke: 1.2px var(--oxblood);
+  rotate: -5deg;
+  /* rubbed in with white chalk so it stands off the board */
+  text-shadow: 3px 3px 0 var(--white), -2px -1px 0 var(--white);
+  opacity: 0;
+}
+:root[lang='bn'] .guilty {
+  font-size: clamp(70px, 23vw, 92px);
+  font-weight: 700;
+  line-height: 1.1;
+}
+.guilty.on {
+  opacity: 1;
+  animation: slam 0.3s cubic-bezier(0.3, 1.4, 0.5, 1);
+}
+@keyframes slam {
+  from { opacity: 0; transform: scale(2.4) rotate(-9deg); }
+}
+.psst {
+  position: absolute;
+  inset: 0;
+  font-family: var(--hand);
+  font-size: var(--note-size);
+  pointer-events: none;
+}
+.psst span {
+  position: absolute;
+  opacity: 0;
+  white-space: nowrap;
+}
+.psst span:nth-child(1) { left: 2%; top: 8%; rotate: -8deg; }
+.psst span:nth-child(2) { right: 8%; top: 30%; rotate: 6deg; }
+.psst span:nth-child(3) { left: 30%; top: 62%; rotate: -3deg; }
+.listening .psst span {
+  animation: psst 1.5s both;
+}
+.listening .psst span:nth-child(1) { animation-delay: 0.3s; }
+.listening .psst span:nth-child(2) { animation-delay: 1.9s; }
+.listening .psst span:nth-child(3) { animation-delay: 2.8s; }
+@keyframes psst {
+  20%, 75% { opacity: 1; }
+}
+.remark {
+  font-size: calc(var(--note-size) - 2px);
+  line-height: 1.08;
+  max-width: 34ch;
+  -webkit-text-stroke: 0.3px var(--ink);
+}
+:root[lang='bn'] .remark {
+  -webkit-text-stroke: 0;
+  font-size: 18px;
+  line-height: 1.3;
+}
+.sentence {
+  font-size: 21px;
+  line-height: 1.35;
+  margin-top: 8px;
+  padding: 0 2px;
+  max-width: 32ch;
+}
+:root[lang='bn'] .sentence {
+  font-size: 20px;
+}
+.sentence b {
+  font-weight: 400;
+  color: var(--oxblood);
+  font-size: 24px;
+}
+.remark span,
+.sentence span,
+.case span,
+.ruling .title span,
+.sentence b {
+  opacity: 0;
+}
+.on span,
+.on b {
+  animation: fade 0.25s both;
+  animation-delay: calc(var(--i, 0) * 55ms);
+}
+.ruling .on span,
+.ruling .on b {
+  opacity: 1;
+}
+/* reached by a tap: everything is already there */
+.done .ruling span,
+.done .ruling b {
+  animation-duration: 0.2s;
+  animation-delay: 0s;
+}
+.crime {
+  font-size: 13px;
+  line-height: 1.4;
+  margin-top: 6px;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  align-self: stretch;
+  visibility: hidden;
+}
+[data-screen='verdict'] .crime {
+  visibility: visible;
+}
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  column-gap: 18px;
+  min-height: 58px;
+}
+.again {
+  color: var(--blue);
+  rotate: -2deg;
+}
+.ruling .again {
+  font-size: 30px;
+}
+:root[lang='bn'] .ruling .again {
+  font-size: 23px;
+}
+.skip {
+  min-height: 44px;
+  padding: 0 8px;
+  font-family: var(--hand);
+  font-size: var(--note-size);
+  text-decoration: underline wavy 1px;
+  text-underline-offset: 5px;
+}
+[data-screen='hearing'] .again,
+[data-screen='verdict'] .skip {
+  display: none;
+}
+
+/* the serious reply: quiet, large enough to read, nothing moving */
+.calm {
+  align-items: center;
+  text-align: center;
+  gap: 12px;
+  padding-bottom: 12px;
+  animation: fade 0.8s;
+}
+.calm h2 {
+  font-family: var(--read);
+  font-weight: 400;
+  font-size: 22px;
+  line-height: 1.35;
+}
+.message {
+  font-size: 18px;
+  line-height: 1.55;
+  max-width: 34ch;
+}
+.calm .margin-note {
+  color: var(--ink);
+}
+
+.mute {
+  position: absolute;
+  z-index: 1;
+  top: 4px;
+  right: 8px;
+  width: 48px;
+  height: 48px;
+  rotate: 4deg;
+}
+.mute svg {
+  width: 36px;
+  height: 30px;
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.mute .cross,
+.mute[aria-pressed='true'] .waves {
+  display: none;
+}
+.mute[aria-pressed='true'] .cross {
+  display: inline;
+}
+.sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+/* short phones: tighten the lettering so the judge keeps his place */
+@media (max-height: 620px) {
+  .guilty,
+  :root[lang='bn'] .guilty {
+    font-size: 58px;
+  }
+  .sentence,
+  :root[lang='bn'] .sentence {
+    font-size: 18px;
+    line-height: 1.3;
+    margin-top: 4px;
+  }
+  .sentence b {
+    font-size: 20px;
+  }
+  .crime {
+    -webkit-line-clamp: 1;
+    margin-top: 2px;
+  }
+  .ruling .actions {
+    min-height: 50px;
+  }
+  .ruling .margin-note {
+    margin-top: 0;
+  }
+  :root[lang='bn'] .slam {
+    margin-top: 8px;
+  }
+}
+
+/* the keyboard is up, or the screen is very short: keep only what is needed to write */
+.compact[data-screen='confess'] .court,
+.compact[data-screen='confess'] .dock-slot,
+.compact[data-screen='confess'] .examples,
+.compact[data-screen='confess'] :is(.lang, .mute) {
+  display: none;
+}
+.compact[data-screen='confess'] textarea {
+  height: calc(var(--row) * 4);
+}
+.compact[data-screen='confess'] .stand {
+  height: auto;
+  justify-content: flex-end;
+}
+.compact[data-screen='confess'] .witness {
+  padding-top: 8px;
+}
+.compact .below {
+  height: 110px;
 }
 
 .lang {
@@ -218,7 +864,7 @@ button {
 /* wide screens: the sheet is a board pinned up, taped at the top */
 @media (min-width: 600px) {
   .sheet {
-    height: calc(100dvh - 32px);
+    height: calc(var(--app-h, 100dvh) - 32px);
     margin: 16px 0;
     background: var(--buff) var(--grain);
     box-shadow:
@@ -250,9 +896,21 @@ button {
   }
 }
 
+/* reduced motion: nothing moves or draws; things simply fade in */
 @media (prefers-reduced-motion: reduce) {
   * {
     transition: none !important;
     animation: none !important;
+  }
+  .witness,
+  .ruling,
+  .calm,
+  .quip.on {
+    animation: fade 0.3s !important;
+  }
+  .ruling span,
+  .ruling b,
+  .guilty {
+    opacity: 1;
   }
 }

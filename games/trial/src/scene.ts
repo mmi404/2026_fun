@@ -1,11 +1,7 @@
 /**
- * The sketch itself. Group classes (judge, bench, gavel, accused, construction)
- * and the order inside them are what Part 3 will animate.
+ * The sketch itself: hand-placed shapes, stacked in layers that main.ts and style.css move.
  */
 import { group, hatch, line, loop, patch, reseed, type Pt } from './pastel';
-
-const svg = (cls: string, viewBox: string, label: string, body: string, align: string) =>
-  `<svg class="${cls}" viewBox="${viewBox}" preserveAspectRatio="${align}" role="img" aria-label="${label}" fill="none" stroke-linecap="round" stroke-linejoin="round"><title>${label}</title>${body}</svg>`;
 
 /** Broad side-of-the-stick strokes: the artist blocking in tone behind him. */
 function backdrop(): string {
@@ -104,11 +100,11 @@ function wig(): string {
   return out;
 }
 
-function face(): string {
+function face(): { skin: string; browLeft: string; browRight: string; features: string } {
   const skin: Pt[] = [
     [141, 92], [156, 72], [180, 66], [204, 71], [219, 90], [221, 122], [217, 150], [204, 173], [182, 182], [159, 175], [144, 153], [139, 122],
   ];
-  return (
+  const base =
     patch(skin, 'buff', 1, 1, 1) +
     patch(skin, 'white', 0.5) +
     // nose, cheeks and jowls get a warm rub of red
@@ -132,13 +128,15 @@ function face(): string {
     // frown lines
     line([[174, 88], [176, 96], [175, 102]], { w: 1.6 }) +
     line([[185, 86], [183, 95], [185, 101]], { w: 1.4 }) +
-    line([[164, 76], [180, 79], [196, 74]], { w: 1, o: 0.6 }) +
-    // eyebrows: heavy, one hauled up in disbelief
-    patch([[140, 92], [152, 89], [174, 100], [173, 106], [156, 100], [141, 99]], 'ink', 0.95, 0.7, 1) +
-    patch([[186, 99], [196, 87], [214, 77], [224, 83], [211, 87], [190, 104]], 'ink', 0.95, 0.7, 1) +
-    line([[137, 95], [152, 91], [175, 103]], { w: 3.4, n: 4, j: 2.4 }) +
+    line([[164, 76], [180, 79], [196, 74]], { w: 1, o: 0.6 });
+  // eyebrows: heavy, one hauled up in disbelief. Separate so the judge can move them.
+  const patchLeft = patch([[140, 92], [152, 89], [174, 100], [173, 106], [156, 100], [141, 99]], 'ink', 0.95, 0.7, 1);
+  const patchRight = patch([[186, 99], [196, 87], [214, 77], [224, 83], [211, 87], [190, 104]], 'ink', 0.95, 0.7, 1);
+  const lineLeft = line([[137, 95], [152, 91], [175, 103]], { w: 3.4, n: 4, j: 2.4 });
+  const lineRight =
     line([[185, 102], [202, 84], [226, 81]], { w: 3.4, n: 4, j: 2.4 }) +
-    line([[190, 98], [203, 82], [221, 74]], { w: 1.4, c: 'white', n: 2, j: 2 }) +
+    line([[190, 98], [203, 82], [221, 74]], { w: 1.4, c: 'white', n: 2, j: 2 });
+  const features =
     // heavy-lidded eyes, looking down over the spectacles
     patch([[151, 109], [160, 106], [170, 110], [161, 115]], 'white', 1, 1, 0.4) +
     patch([[190, 108], [200, 102], [211, 104], [201, 112]], 'white', 1, 1, 0.4) +
@@ -172,8 +170,8 @@ function face(): string {
     line([[158, 164], [166, 156], [180, 153], [192, 155], [203, 162]], { w: 3.2, j: 0.7 }) +
     line([[171, 162], [181, 160], [191, 162]], { w: 1.8, j: 0.6 }) +
     line([[157, 143], [151, 154], [152, 166]], { w: 1.5 }) +
-    line([[201, 140], [208, 151], [207, 164]], { w: 1.5 })
-  );
+    line([[201, 140], [208, 151], [207, 164]], { w: 1.5 });
+  return { skin: base, browLeft: patchLeft + lineLeft, browRight: patchRight + lineRight, features };
 }
 
 /** White neck bands, the unmistakable mark of the bench. */
@@ -302,34 +300,94 @@ function gavel(): string {
   );
 }
 
+/** Heavy lids that come down when the judge starts paying attention. */
+function lids(): string {
+  const left: Pt[] = [[147, 104], [160, 101], [175, 108], [172, 113], [160, 112], [149, 111]];
+  const right: Pt[] = [[186, 107], [199, 99], [214, 99], [213, 106], [200, 107], [189, 112]];
+  return (
+    patch(left, 'buff', 1, 1, 0.3) +
+    patch(right, 'buff', 1, 1, 0.3) +
+    patch(left, 'oxblood', 0.2, 1, 0.3) +
+    patch(right, 'oxblood', 0.2, 1, 0.3) +
+    line([[148, 111], [160, 112], [173, 112]], { w: 3.2, j: 0.5 }) +
+    line([[188, 111], [200, 107], [213, 107]], { w: 3.2, j: 0.5 })
+  );
+}
+
+/** The small wooden block the gavel comes down on. */
+function block(): string {
+  const top: Pt[] = [[222, 246], [262, 244], [268, 253], [218, 255]];
+  return (
+    patch(top, 'buff', 1, 0, 0.5) +
+    patch(top, 'ink', 0.65, 0, 1) +
+    line([...top, top[0] as Pt], { w: 2.2, t: 0 }) +
+    line([[225, 249], [258, 247]], { w: 2, c: 'white', o: 0.7 })
+  );
+}
+
 /** Scales about the middle of the bench ledge. Kept on a wrapper so inner groups stay free to animate. */
 const looming = (body: string) => `<g transform="translate(180 268) scale(1.09) translate(-180 -268)">${body}</g>`;
 
-export function judgeScene(label: string): string {
+/**
+ * The court is a stack of same-sized drawings, so that moving one of them (a brow, the gavel)
+ * is a cheap layer move and never makes the browser redo the pastel filters.
+ */
+const layer = (cls: string, body: string) =>
+  `<svg class="layer ${cls}" viewBox="0 -10 360 410" aria-hidden="true" focusable="false" fill="none" stroke-linecap="round" stroke-linejoin="round">${body}</svg>`;
+
+/** Pencil underdrawing: the main outline of each shape, traced one after another. */
+function draft(name: string, body: string, from: number, span: number): string {
+  const paths = (body.match(/<path class="m" [^>]*\/>/g) ?? []).filter((p) => !p.includes('--white'));
+  const traced = paths
+    .map((p, i) => p.replace('<path ', `<path pathLength="1" data-at="${(from + (span * i) / paths.length).toFixed(2)}" `))
+    .join('');
+  return layer(`draft draft-${name}`, traced);
+}
+
+export interface Court {
+  /** finished pastel, back to front */
+  paint: string;
+  /** pencil lines for the opening only */
+  drafts: string;
+}
+
+export function judgeScene(): Court {
   reseed(2026);
-  return svg(
-    'scene',
-    '0 -10 360 410',
-    label,
-    construction() +
-      group('backdrop', backdrop(), 'pastel') +
-      looming(
-        group(
-          'judge',
-          group('judge-robe', robe(), 'pastel') +
-            group('judge-wig', wig(), 'pencil') +
-            group('judge-face', face(), 'pencil') +
-            group('judge-bands', bands(), 'pencil'),
-        ),
-      ) +
-      group('bench', bench(), 'pastel') +
-      looming(
-        group('judge-pointing', pointingArm(), 'pencil') +
-          group('judge-gavel-arm', gavelArm(), 'pastel') +
-          group('gavel', gavel(), 'pencil'),
-      ),
-    'xMidYMax meet',
-  );
+  const lines = construction();
+  const back = group('backdrop', backdrop(), 'pastel');
+  const gown = robe();
+  const hair = wig();
+  const head = face();
+  const collar = bands();
+  const front = bench();
+  const pointing = pointingArm();
+  const sleeve = gavelArm();
+  const hammer = gavel();
+  const heavy = lids();
+  const wood = block();
+  const paint =
+    layer('l-back', lines + back) +
+    '<div class="judge">' +
+    layer('l-robe', looming(group('judge-robe', gown, 'pastel'))) +
+    layer('l-head', looming(group('judge-wig', hair, 'pencil') + group('judge-face', head.skin + head.features, 'pencil'))) +
+    layer('l-lids', looming(group('judge-lids', heavy, 'pencil'))) +
+    layer('l-brow brow-left', looming(group('brow', head.browLeft, 'pencil'))) +
+    layer('l-brow brow-right', looming(group('brow', head.browRight, 'pencil'))) +
+    layer('l-bands', looming(group('judge-bands', collar, 'pencil'))) +
+    '</div>' +
+    layer('l-bench', group('bench', front, 'pastel') + looming(group('block', wood, 'pencil'))) +
+    layer('l-pointing', looming(group('judge-pointing', pointing, 'pencil'))) +
+    '<div class="arm">' +
+    layer('l-sleeve', looming(group('judge-gavel-arm', sleeve, 'pastel'))) +
+    layer('l-gavel', looming(group('gavel', hammer, 'pencil'))) +
+    '</div>';
+  const drafts =
+    draft('lines', lines, 0, 0.25) +
+    draft('bench', front, 0.15, 0.6) +
+    draft('judge', looming(gown + collar + hair + pointing + sleeve + hammer).replace(/<\/?g[^>]*>/g, ''), 0.6, 0.9) +
+    draft('face', head.features + head.browLeft + head.browRight, 1.45, 0.5);
+  // the judge and face drafts share the looming scale of the paint
+  return { paint, drafts: drafts.replace(/(<svg class="layer draft draft-(?:judge|face)"[^>]*>)(.*?)<\/svg>/g, (_, open, body) => `${open}${looming(body)}</svg>`) };
 }
 
 function accused(): string {
@@ -399,19 +457,16 @@ function witnessBox(): string {
   );
 }
 
-export function accusedScene(label: string): string {
+export function accusedScene(): string {
   reseed(404);
-  return svg(
-    'dock',
-    '0 0 142 174',
-    label,
+  const body =
     group(
       'dock-tone',
       hatch([[6, 40], [44, 14], [52, 96], [10, 98]], 58, 6, { c: 'blue', o: 0.3, w: 1.3 }) +
         hatch([[92, 30], [130, 58], [134, 94], [100, 94]], -55, 6, { o: 0.25, w: 1.2 }),
       'pastel',
     ) +
-      group('accused', accused(), 'pencil') + group('witness-box', witnessBox(), 'pastel'),
-    'xMinYMax meet',
-  );
+    group('accused', accused(), 'pencil') +
+    group('witness-box', witnessBox(), 'pastel');
+  return `<svg class="dock" viewBox="0 0 142 174" preserveAspectRatio="xMidYMax meet" role="img" aria-label="" fill="none" stroke-linecap="round" stroke-linejoin="round"><title></title>${body}</svg>`;
 }

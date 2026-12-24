@@ -5,41 +5,361 @@ import '@fontsource/tiro-bangla/bengali-400.css';
 import '@fontsource/tiro-bangla/latin-400.css';
 import './style.css';
 import { createI18n, type Lang } from '../../../shared/i18n';
+import { createSound } from '../../../shared/sound';
+import { TIMELINE, next, runningOut, type Screen, type Step } from './flow';
 import { accusedScene, judgeScene } from './scene';
 import { strings, type Key } from './strings';
 
-const el = <T extends Element>(selector: string): T => {
+const el = <T extends Element = HTMLElement>(selector: string): T => {
   const found = document.querySelector<T>(selector);
   if (!found) throw new Error(`missing ${selector}`);
   return found;
 };
+const all = (selector: string) => [...document.querySelectorAll<HTMLElement>(selector)];
 
 const i18n = createI18n<Key>(strings, render);
+const sound = createSound();
+const still = matchMedia('(prefers-reduced-motion: reduce)');
+
+const sheet = el('.sheet');
+const stage = el('.stage');
+const textarea = el<HTMLTextAreaElement>('#crime');
+const quip = el('.quip');
+const live = el('.sr');
+
+// The verdict bank and the noises are not needed to show the court, so they follow it.
+type Engine = typeof import('./verdict');
+type Noises = typeof import('./sounds');
+let engine: Promise<Engine> | undefined;
+let noises: Noises | undefined;
+const loadEngine = () =>
+  (engine ??= import('./verdict').catch((error: unknown) => {
+    engine = undefined;
+    throw error;
+  }));
+const warmUp = () => {
+  loadEngine().catch(() => {});
+  import('./sounds').then((module) => (noises = module), () => {});
+};
+const noise = (pick: (n: Noises) => (ctx: AudioContext, out: AudioNode) => void) => {
+  if (noises) sound.play(pick(noises));
+};
+
+let screen: Screen = 'start';
+let engineModule: Engine | undefined;
+let confession: { crime: string; id: string } | undefined;
+let quipKey: Key | undefined;
+let timers: number[] = [];
+
+const later = (ms: number, run: () => void) => timers.push(window.setTimeout(run, ms));
+const stopClock = () => {
+  timers.forEach(clearTimeout);
+  timers = [];
+};
+
+/** Words arrive one after another, as if being written. Always text nodes, never markup. */
+function write(node: HTMLElement, text: string, label = ''): void {
+  node.textContent = '';
+  if (label) {
+    const tag = document.createElement('b');
+    tag.textContent = `${label} `;
+    node.append(tag);
+  }
+  text.split(/(\s+)/).forEach((piece, i) => {
+    if (i % 2) return node.append(piece);
+    const word = document.createElement('span');
+    word.textContent = piece;
+    word.style.setProperty('--i', String(i / 2));
+    node.append(word);
+  });
+}
+
+/** Fills the ruling (or the calm reply) in the current language from the stored confession. */
+function fill(): string {
+  if (!confession || !engineModule) return '';
+  const judged = engineModule.render(confession.id, confession.crime, i18n.lang);
+  if (judged.kind === 'serious') {
+    el('.message').textContent = judged.message;
+    return `${i18n.t('seriousTitle')} ${judged.message}`;
+  }
+  write(el('.case'), `${i18n.t('caseNo')} ${judged.caseNumber}`);
+  write(el('.ruling .title'), judged.chargeTitle);
+  write(el('.remark'), judged.remark);
+  write(el('.sentence'), judged.sentence, `${i18n.t('sentenceLabel')}:`);
+  el('.crime').textContent = `“${confession.crime}”`;
+  return `${i18n.t('guilty')}. ${judged.chargeTitle}. ${judged.remark} ${i18n.t('sentenceLabel')}: ${judged.sentence}`;
+}
 
 function render(): void {
   document.title = i18n.t('pageTitle');
-  for (const node of document.querySelectorAll<HTMLElement>('[data-t]')) {
-    node.textContent = i18n.t(node.dataset.t as Key);
-  }
-  for (const button of document.querySelectorAll<HTMLButtonElement>('[data-lang]')) {
+  for (const node of all('[data-t]')) node.textContent = i18n.t(node.dataset.t as Key);
+  for (const button of all('[data-lang]')) {
     button.setAttribute('aria-pressed', String(button.dataset.lang === i18n.lang));
   }
   el('.lang').setAttribute('aria-label', i18n.t('langLabel'));
-  for (const [selector, key] of [['.scene', 'sceneLabel'], ['.dock', 'accusedLabel']] as const) {
-    el(selector).setAttribute('aria-label', i18n.t(key));
-    el(`${selector} title`).textContent = i18n.t(key);
+  el('.mute').setAttribute('aria-label', i18n.t('mute'));
+  el('.examples').setAttribute('aria-label', i18n.t('examplesLabel'));
+  textarea.placeholder = i18n.t('placeholder');
+  el('.scene').setAttribute('aria-label', i18n.t('sceneLabel'));
+  el('.dock').setAttribute('aria-label', i18n.t('accusedLabel'));
+  el('.dock title').textContent = i18n.t('accusedLabel');
+  if (quipKey) quip.textContent = i18n.t(quipKey);
+  countPaper();
+  const spoken = fill();
+  if (spoken && (screen === 'verdict' || screen === 'serious')) live.textContent = spoken;
+}
+
+function countPaper(): void {
+  const { length } = textarea.value;
+  el('.paper').textContent = runningOut(length) ? `${i18n.t('paper')} ${length}/${textarea.maxLength}` : '';
+}
+
+/** Moves to another screen and undoes whatever the last one was doing. */
+function show(to: Screen): void {
+  stopClock();
+  finishOpening();
+  screen = to;
+  sheet.dataset.screen = to;
+  sheet.classList.remove('shake', 'struck', 'winding', 'listening', 'eyebrow', 'done');
+  for (const node of all('[data-part]')) node.classList.remove('on');
+  quip.classList.remove('on');
+  quipKey = undefined;
+  live.textContent = '';
+  const seats: Record<Screen, string> = {
+    start: '.dock-area',
+    confess: '.dock-slot',
+    hearing: '.waiting',
+    verdict: '.waiting',
+    serious: '.dock-slot',
+  };
+  el(seats[to]).append(el('.dock'));
+}
+
+const go = (step: Step, kind?: 'verdict' | 'serious') => next(screen, step, kind);
+
+function openWitnessBox(byKeyboard: boolean): void {
+  if (screen === 'start') history.pushState({ trial: true }, '');
+  else history.replaceState({ trial: true }, '');
+  show(screen === 'start' ? go('open') : go('again'));
+  textarea.value = '';
+  countPaper();
+  // on a phone, leave the court in view until the player taps the lines
+  if (byKeyboard || matchMedia('(pointer: fine)').matches) textarea.focus();
+  else {
+    el('.witness label').setAttribute('tabindex', '-1');
+    el('.witness label').focus();
   }
 }
 
-el('#judge').innerHTML = judgeScene('');
-el('#accused').innerHTML = accusedScene('');
+function raiseEyebrow(key: Key): void {
+  quipKey = key;
+  quip.textContent = live.textContent = i18n.t(key);
+  quip.classList.add('on');
+  sheet.classList.remove('eyebrow');
+  void sheet.offsetWidth;
+  sheet.classList.add('eyebrow');
+}
 
-for (const button of document.querySelectorAll<HTMLButtonElement>('[data-lang]')) {
+let submitting = false;
+async function submit(): Promise<void> {
+  if (screen !== 'confess' || submitting) return;
+  const crime = textarea.value.trim().replace(/\s+/g, ' ');
+  if (!crime) {
+    raiseEyebrow('empty');
+    textarea.focus();
+    return;
+  }
+  submitting = true;
+  try {
+    engineModule = await loadEngine();
+  } catch {
+    raiseEyebrow('failed');
+    return;
+  } finally {
+    submitting = false;
+  }
+  if (screen !== 'confess') return;
+  const judged = engineModule.judge(crime, i18n.lang);
+  confession = { crime, id: judged.kind === 'verdict' ? judged.id : '' };
+  textarea.blur();
+  show(go('submit', judged.kind));
+  const spoken = fill();
+  if (judged.kind === 'serious') {
+    live.textContent = spoken;
+    el('.calm h2').focus({ preventScroll: true });
+    return;
+  }
+  hearing();
+}
+
+const reveal = (part: string) => el(`[data-part="${part}"]`).classList.add('on');
+
+function hearing(): void {
+  if (still.matches) {
+    later(150, finish);
+    return;
+  }
+  el('.skip').focus({ preventScroll: true });
+  sheet.classList.add('listening');
+  noise((n) => n.murmur(3.6));
+  later(TIMELINE.caseNumber, () => {
+    reveal('caseNumber');
+    noise((n) => n.scratch(7));
+  });
+  later(TIMELINE.charge, () => {
+    reveal('charge');
+    noise((n) => n.scratch(9));
+  });
+  later(TIMELINE.windUp, () => sheet.classList.add('winding'));
+  later(TIMELINE.strike, () => {
+    sheet.classList.remove('winding');
+    sheet.classList.add('struck');
+    noise((n) => n.gavel);
+  });
+  later(TIMELINE.guilty, () => {
+    sheet.classList.add('shake');
+    reveal('guilty');
+  });
+  later(TIMELINE.remark, () => {
+    reveal('remark');
+    noise((n) => n.scratch(10));
+  });
+  later(TIMELINE.sentence, () => {
+    reveal('sentence');
+    noise((n) => n.scratch(10));
+  });
+  later(TIMELINE.done, finish);
+}
+
+/** The end of the hearing, reached by the clock or by a tap. */
+function finish(): void {
+  if (screen !== 'hearing') return;
+  const early = !el('.guilty').classList.contains('on');
+  stopClock();
+  screen = go('finish');
+  sheet.dataset.screen = screen;
+  sheet.classList.remove('listening', 'winding');
+  if (early && !still.matches) {
+    sheet.classList.add('struck', 'shake');
+    noise((n) => n.gavel);
+  }
+  sheet.classList.add('done');
+  for (const node of all('[data-part]')) node.classList.add('on');
+  live.textContent = fill();
+  el('.guilty').focus({ preventScroll: true });
+}
+
+/** Fixed scatter of chalk crumbs thrown up where the gavel lands. */
+function dust(): string {
+  const colours = ['white', 'white', 'oxblood', 'buff', 'white', 'blue'];
+  const bits = Array.from({ length: 26 }, (_, i) => {
+    const angle = Math.PI * (1.02 + (i / 26) * 0.96);
+    const reach = 45 + ((i * 37) % 80);
+    return `<i style="--x:${Math.round(Math.cos(angle) * reach * 1.6)}px;--y:${Math.round(Math.sin(angle) * reach)}px;--s:${6 + ((i * 7) % 17)}px;--c:var(--${colours[i % colours.length]});--r:${(i * 67) % 180}deg"></i>`;
+  });
+  return `<div class="dust" aria-hidden="true">${bits.join('')}</div>`;
+}
+
+/* The opening: pencil lines first, then the pastel goes on. It happens once. */
+let openingDone = false;
+const openingTimers: number[] = [];
+function finishOpening(): void {
+  if (openingDone) return;
+  openingDone = true;
+  openingTimers.forEach(clearTimeout);
+  sheet.classList.remove('opening');
+  for (const node of all('.draft')) node.remove();
+}
+
+function draw(): void {
+  const court = judgeScene();
+  if (still.matches) {
+    stage.innerHTML = court.paint;
+    openingDone = true;
+    return;
+  }
+  sheet.classList.add('opening');
+  stage.innerHTML = court.paint + court.drafts;
+  for (const path of all('.draft path')) path.style.animationDelay = `${path.dataset.at}s`;
+  openingTimers.push(window.setTimeout(finishOpening, 2700));
+}
+
+draw();
+stage.insertAdjacentHTML('beforeend', dust());
+el('.dock-area').innerHTML = accusedScene();
+
+for (const button of all('[data-lang]')) {
   button.addEventListener('click', () => i18n.set(button.dataset.lang as Lang));
 }
-// Part 3 opens the witness box from here.
-el<HTMLButtonElement>('.confess').addEventListener('click', (event) => {
-  (event.currentTarget as HTMLButtonElement).focus();
+const mute = el('.mute');
+const showMute = () => mute.setAttribute('aria-pressed', String(sound.muted));
+mute.addEventListener('click', () => {
+  sound.setMuted(!sound.muted);
+  showMute();
+});
+showMute();
+
+for (const type of ['pointerdown', 'keydown'] as const) {
+  addEventListener(type, () => {
+    sound.unlock();
+    finishOpening();
+  }, { capture: true });
+}
+
+el('.confess').addEventListener('click', (event) => {
+  warmUp();
+  openWitnessBox((event as MouseEvent).detail === 0);
+});
+el('.again').addEventListener('click', (event) => openWitnessBox((event as MouseEvent).detail === 0));
+el('.go-back').addEventListener('click', () => history.back());
+el('.did-it').addEventListener('click', () => void submit());
+textarea.addEventListener('keydown', (event) => {
+  if (event.key !== 'Enter' || event.shiftKey || event.isComposing) return;
+  event.preventDefault();
+  void submit();
+});
+textarea.addEventListener('input', () => {
+  countPaper();
+  quip.classList.remove('on');
+});
+for (const example of all('.example')) {
+  example.addEventListener('click', () => {
+    textarea.value = example.textContent ?? '';
+    countPaper();
+    quip.classList.remove('on');
+  });
+}
+
+// any tap during the hearing goes straight to the verdict
+sheet.addEventListener('click', (event) => {
+  const button = (event.target as Element).closest('button');
+  if (!button || button.classList.contains('skip')) finish();
+});
+addEventListener('keydown', (event) => {
+  if (event.key === 'Escape') finish();
 });
 
+addEventListener('popstate', () => {
+  i18n.set(i18n.lang); // the older address may still name the other language
+  if (history.state?.trial) {
+    show('confess');
+    return;
+  }
+  show(go('back'));
+  el('.confess').focus({ preventScroll: true });
+});
+
+/* The sheet follows the part of the screen the keyboard leaves free. */
+function fit(): void {
+  const height = window.visualViewport?.height ?? innerHeight;
+  document.documentElement.style.setProperty('--app-h', `${height}px`);
+  sheet.classList.toggle('compact', height < 500);
+  if (height < 500) scrollTo(0, 0);
+}
+window.visualViewport?.addEventListener('resize', fit);
+addEventListener('resize', fit);
+fit();
+
+history.replaceState(null, '');
 i18n.start();
+requestAnimationFrame(() => setTimeout(warmUp, 0));

@@ -63,7 +63,7 @@ export function createI18n<K extends string>(strings: Strings<K>, onChange: () =
     set(next: Lang) {
       lang = next;
       writeStored(next);
-      history.replaceState(null, '', location.pathname + syncSearch(location.search, next) + location.hash);
+      history.replaceState(history.state, '', location.pathname + syncSearch(location.search, next) + location.hash);
       apply();
     },
     start: apply,

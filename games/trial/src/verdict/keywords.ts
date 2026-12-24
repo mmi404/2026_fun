@@ -19,9 +19,9 @@ export const TOPICS = {
     'ghum*,rat jaga,raat jaga,jege thak*,' +
     'ঘুম,ভাতঘুম,অ্যালার্ম,বিছানা,রাত জাগ,রাত জেগে',
   phone:
-    'phone,mobile,scroll,reel,tiktok,facebook,=fb,instagram,=insta,youtube,social media,screen time,screen,online all,always online,whatsapp,messenger,notification,gaming,video game,pubg,free fire,' +
+    'phone,mobile,scroll,reel,tiktok,facebook,=fb,instagram,=insta,youtube,social media,screen time,screen,on seen,on read,online all,always online,whatsapp,messenger,notification,gaming,video game,pubg,free fire,' +
     'phn,mobail,' +
-    'ফোন,মোবাইল,স্ক্রল,=রিল,রিলস,=রিলের,ফেসবুক,ইউটিউব,ইনস্টাগ্রাম,টিকটক,সোশ্যাল মিডিয়া,অনলাইনে সময়,অনলাইনে থাক,অনলাইনে পড়ে,মেসেঞ্জার,=গেম,=গেমস,পাবজি',
+    'সিন করে,ফোন,মোবাইল,স্ক্রল,=রিল,রিলস,=রিলের,ফেসবুক,ইউটিউব,ইনস্টাগ্রাম,টিকটক,সোশ্যাল মিডিয়া,অনলাইনে সময়,অনলাইনে থাক,অনলাইনে পড়ে,মেসেঞ্জার,=গেম,=গেমস,পাবজি',
   love:
     'love,loved,loving,crush,=ex,girlfriend,boyfriend,=gf,=bf,relationship,dating,propose,proposal,breakup,break up,broke up,text,texted,texting,message,messaged,seen zone,hmm,profile,stalk,প্রোফাইল,marriage,married,' +
     'prem,premer,preme,biye,bhalobas*,valobas*,' +
@@ -31,7 +31,7 @@ export const TOPICS = {
     'protigga,shuru,shikh*,' +
     'প্রতিজ্ঞা,রেজোলিউশন,নতুন বছর,শুরু,লক্ষ্য,প্রজেক্ট,অভ্যাস,শিখব,শিখতে,গিটার,ডায়েরি,কোর্স',
   money:
-    'money,spend,spent,spending,shopping,shop,buy,bought,buying,salary,=am broke,=im broke,saving,savings,debt,loan,borrow,add to cart,=sale,discount,daraz,parcel,পার্সেল,' +
+    'money,rent,spend,spent,spending,shopping,shop,buy,bought,buying,salary,=am broke,=im broke,saving,savings,debt,loan,borrow,add to cart,=sale,discount,daraz,parcel,পার্সেল,' +
     'taka,takar,takata,poisa,khoroch,beton,kinsi,kinechi,kinlam,=dhar,' +
     'টাকা,পয়সা,বেতন,কেনাকাটা,শপিং,খরচ,=ধার,=ধারে,ধার কর,ধার নি,কিনেছি,কিনলাম,কিনে,অর্ডার,দারাজ,সঞ্চয়,=ঋণ',
   friends:
