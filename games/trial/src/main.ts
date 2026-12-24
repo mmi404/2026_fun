@@ -4,7 +4,9 @@ import '@fontsource/reenie-beanie/latin-400.css';
 import '@fontsource/tiro-bangla/bengali-400.css';
 import '@fontsource/tiro-bangla/latin-400.css';
 import './style.css';
+import type { CardContent } from './card/card';
 import { createI18n, type Lang } from '../../../shared/i18n';
+import { siteAddress } from '../../../shared/site';
 import { createSound } from '../../../shared/sound';
 import { TIMELINE, next, runningOut, type Screen, type Step } from './flow';
 import { accusedScene, judgeScene } from './scene';
@@ -50,6 +52,85 @@ let engineModule: Engine | undefined;
 let confession: { crime: string; id: string } | undefined;
 let quipKey: Key | undefined;
 let timers: number[] = [];
+
+/* The share picture. It is drawn as soon as the verdict is up, so that a tap can share it at once:
+   iOS refuses a share that follows slow work. */
+let cardModule: Promise<typeof import('./card/card')> | undefined;
+const loadCard = () =>
+  (cardModule ??= import('./card/card').catch((error: unknown) => {
+    cardModule = undefined;
+    throw error;
+  }));
+let picture: File | undefined;
+let drawing = 0;
+
+function dropPicture(): void {
+  drawing++;
+  picture = undefined;
+  sheet.classList.remove('pictured');
+}
+
+function cardContent(): CardContent | undefined {
+  if (!confession || !engineModule) return undefined;
+  const judged = engineModule.render(confession.id, confession.crime, i18n.lang);
+  if (judged.kind !== 'verdict') return undefined;
+  return {
+    lang: i18n.lang,
+    guilty: i18n.t('guilty'),
+    confession: confession.crime,
+    sentenceLabel: i18n.t('sentenceLabel'),
+    sentence: judged.sentence,
+    remark: judged.remark,
+    chargeTitle: judged.chargeTitle,
+    caseNumber: `${i18n.t('caseNo')} ${judged.caseNumber}`,
+    invite: i18n.t('invite'),
+    address: `${siteAddress()}/trial`,
+  };
+}
+
+function drawPicture(): void {
+  dropPicture();
+  const job = drawing;
+  const content = cardContent();
+  if (!content) return;
+  const work = async () => {
+    try {
+      const file = await (await loadCard()).makeCard(content);
+      if (job !== drawing) return;
+      picture = file;
+      sheet.classList.toggle('cannot-share', !canShare(file));
+      sheet.classList.add('pictured');
+    } catch {
+      // no picture, so no notes offering one; the verdict itself stands
+      if (job === drawing) raiseEyebrow('failed');
+    }
+  };
+  if ('requestIdleCallback' in window) requestIdleCallback(() => void work(), { timeout: 600 });
+  else setTimeout(() => void work(), 60);
+}
+
+const canShare = (file: File) => typeof navigator.share === 'function' && !!navigator.canShare?.({ files: [file] });
+
+function save(file: File): void {
+  const link = document.createElement('a');
+  link.href = URL.createObjectURL(file);
+  link.download = file.name;
+  document.body.append(link);
+  link.click();
+  link.remove();
+  setTimeout(() => URL.revokeObjectURL(link.href), 30_000);
+}
+
+/** Nothing is awaited before share(): the tap is still warm. */
+function share(): void {
+  const file = picture;
+  if (!file) return;
+  if (!canShare(file)) return save(file);
+  navigator.share({ files: [file] }).catch((error: unknown) => {
+    // closing the share sheet is a choice, not a failure
+    if ((error as Error)?.name !== 'AbortError') save(file);
+  });
+}
 
 const later = (ms: number, run: () => void) => timers.push(window.setTimeout(run, ms));
 const stopClock = () => {
@@ -107,6 +188,7 @@ function render(): void {
   countPaper();
   const spoken = fill();
   if (spoken && (screen === 'verdict' || screen === 'serious')) live.textContent = spoken;
+  if (screen === 'verdict') drawPicture();
 }
 
 function countPaper(): void {
@@ -118,6 +200,8 @@ function countPaper(): void {
 function show(to: Screen): void {
   stopClock();
   finishOpening();
+  dropPicture();
+  scrollTo(0, 0);
   screen = to;
   sheet.dataset.screen = to;
   sheet.classList.remove('shake', 'struck', 'winding', 'listening', 'eyebrow', 'done');
@@ -195,6 +279,8 @@ async function submit(): Promise<void> {
 const reveal = (part: string) => el(`[data-part="${part}"]`).classList.add('on');
 
 function hearing(): void {
+  // fetch the card's drawing while the court is busy
+  loadCard().then((card) => card.loadArt(), () => {});
   if (still.matches) {
     later(150, finish);
     return;
@@ -247,6 +333,7 @@ function finish(): void {
   for (const node of all('[data-part]')) node.classList.add('on');
   live.textContent = fill();
   el('.guilty').focus({ preventScroll: true });
+  drawPicture();
 }
 
 /** Fixed scatter of chalk crumbs thrown up where the gavel lands. */
@@ -311,6 +398,8 @@ el('.confess').addEventListener('click', (event) => {
   openWitnessBox((event as MouseEvent).detail === 0);
 });
 el('.again').addEventListener('click', (event) => openWitnessBox((event as MouseEvent).detail === 0));
+el('.share').addEventListener('click', share);
+el('.save').addEventListener('click', () => picture && save(picture));
 el('.go-back').addEventListener('click', () => history.back());
 el('.did-it').addEventListener('click', () => void submit());
 textarea.addEventListener('keydown', (event) => {

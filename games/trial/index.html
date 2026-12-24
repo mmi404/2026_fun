@@ -111,14 +111,17 @@
         <p class="crime"></p>
         <div class="actions">
           <button type="button" class="skip" data-t="skip"></button>
-          <button type="button" class="margin-note again">
-            <span data-t="again"></span>
-            <svg class="underline" viewBox="0 0 200 14" preserveAspectRatio="none" aria-hidden="true">
-              <path d="M3 8C40 4 86 9 122 6s56-2 74-1M14 12c46-4 100-1 150-5" />
-            </svg>
-          </button>
-          <!-- PART 4 (share card) and PART 5 (sue a friend) add their margin notes here -->
-          <div class="share-slot"></div>
+          <!-- the picture: these wait, unseen, until it has been drawn. PART 5 adds its note here too -->
+          <div class="share-slot">
+            <button type="button" class="margin-note share">
+              <span data-t="share"></span>
+              <svg class="underline" viewBox="0 0 200 14" preserveAspectRatio="none" aria-hidden="true">
+                <path d="M3 8C40 4 86 9 122 6s56-2 74-1M14 12c46-4 100-1 150-5" />
+              </svg>
+            </button>
+            <button type="button" class="quiet save" data-t="save"></button>
+          </div>
+          <button type="button" class="quiet again" data-t="again"></button>
         </div>
       </div>
 

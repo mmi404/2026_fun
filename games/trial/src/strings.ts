@@ -29,6 +29,9 @@ export type Key =
   | 'guilty'
   | 'sentenceLabel'
   | 'again'
+  | 'share'
+  | 'save'
+  | 'invite'
   | 'seriousTitle'
   | 'goBack'
   | 'failed';
@@ -63,6 +66,9 @@ export const strings: Strings<Key> = {
     guilty: 'GUILTY',
     sentenceLabel: 'Sentence',
     again: 'Confess another',
+    share: 'Share the verdict',
+    save: 'Save the picture',
+    invite: 'What did you do in 2026?',
     seriousTitle: 'The judge has put the gavel down.',
     goBack: 'Go back',
     failed: 'The clerk dropped the file. Try once more.',
@@ -96,6 +102,9 @@ export const strings: Strings<Key> = {
     guilty: 'দোষী',
     sentenceLabel: 'সাজা',
     again: 'আরেকটা দোষ স্বীকার করুন',
+    share: 'রায়টা শেয়ার করুন',
+    save: 'ছবিটা রেখে দিন',
+    invite: '২০২৬ সালে আপনি কী করেছেন?',
     seriousTitle: 'বিচারক হাতুড়ি নামিয়ে রেখেছেন।',
     goBack: 'ফিরে যান',
     failed: 'পেশকার ফাইল ফেলে দিয়েছে। আরেকবার চেষ্টা করুন।',

@@ -700,24 +700,86 @@ button {
   visibility: visible;
 }
 .actions {
+  position: relative;
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
   align-items: center;
-  column-gap: 18px;
-  min-height: 58px;
+  column-gap: 26px;
+}
+/* sharing first, then saving, and going again last and smallest */
+.share-slot {
+  display: contents;
+}
+.share {
+  flex-basis: 100%;
+  min-height: 48px;
+  margin-top: 0;
+  padding-bottom: 6px;
+  font-size: 34px;
+}
+:root[lang='bn'] .share {
+  font-size: 25px;
+}
+.share .underline {
+  left: 18%;
+  width: 64%;
+}
+.quiet {
+  min-height: 40px;
+  padding: 0 4px;
+  font-family: var(--hand);
+  font-size: 25px;
+  line-height: 1.1;
+  rotate: -1.5deg;
+}
+:root[lang='bn'] .quiet {
+  font-size: 18px;
+}
+.save {
+  text-decoration: underline wavy 1px;
+  text-underline-offset: 5px;
 }
 .again {
+  font-size: 22px;
+  rotate: 1.5deg;
+}
+:root[lang='bn'] .again {
+  font-size: 16px;
+}
+.share,
+.save {
+  visibility: hidden;
+}
+[data-screen='verdict'].pictured :is(.share, .save) {
+  visibility: visible;
+  animation: fade 0.3s;
+}
+/* a browser that cannot share files gets the one note that works */
+.cannot-share .share {
+  display: none;
+}
+.cannot-share .save {
+  flex-basis: 100%;
+  min-height: 48px;
   color: var(--blue);
-  rotate: -2deg;
+  font-size: 32px;
 }
-.ruling .again {
-  font-size: 30px;
+:root[lang='bn'] .cannot-share .save {
+  font-size: 24px;
 }
-:root[lang='bn'] .ruling .again {
-  font-size: 23px;
+/* a small phone scrolls to the notes under the verdict rather than losing the judge */
+.sheet:is([data-screen='hearing'], [data-screen='verdict']) {
+  height: auto;
+  min-height: var(--app-h, 100dvh);
 }
+:is([data-screen='hearing'], [data-screen='verdict']) .court {
+  min-height: 96px;
+}
+/* over the notes that are still to come, so nothing jumps at the gavel */
 .skip {
+  position: absolute;
+  top: 0;
   min-height: 44px;
   padding: 0 8px;
   font-family: var(--hand);
@@ -725,7 +787,9 @@ button {
   text-decoration: underline wavy 1px;
   text-underline-offset: 5px;
 }
-[data-screen='hearing'] .again,
+[data-screen='hearing'] .again {
+  visibility: hidden;
+}
 [data-screen='verdict'] .skip {
   display: none;
 }
@@ -805,11 +869,9 @@ button {
     -webkit-line-clamp: 1;
     margin-top: 2px;
   }
-  .ruling .actions {
-    min-height: 50px;
-  }
-  .ruling .margin-note {
-    margin-top: 0;
+  .share {
+    min-height: 44px;
+    font-size: 30px;
   }
   :root[lang='bn'] .slam {
     margin-top: 8px;
@@ -908,7 +970,7 @@ button {
   .quip.on {
     animation: fade 0.3s !important;
   }
-  .ruling span,
+  .ruling span:not(.psst span),
   .ruling b,
   .guilty {
     opacity: 1;

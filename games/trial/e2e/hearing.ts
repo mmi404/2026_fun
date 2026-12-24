@@ -47,30 +47,42 @@ export function hearingTests(lang: 'en' | 'bn'): void {
       await expect(button(page, w.skip)).toBeFocused();
       await page.keyboard.press('Enter');
       await expect(page.getByRole('heading', { name: w.guilty })).toBeFocused();
+      await expect(page.locator('.sheet')).toHaveClass(/pictured/);
+      await page.keyboard.press('Tab');
+      await expect(page.locator('.save')).toBeFocused();
       await page.keyboard.press('Tab');
       await expect(button(page, w.again)).toBeFocused();
     });
 
-    test('every verdict in the bank fits a small phone', async ({ page }) => {
-      await page.setViewportSize({ width: 320, height: 568 });
+    test('every verdict in the bank fits: whole at 360x740, by scrolling at 320x568', async ({ page }) => {
+      // with a share sheet, so all three notes take their room
+      await page.addInitScript(() => {
+        Object.defineProperty(Navigator.prototype, 'share', { value: async () => {} });
+        Object.defineProperty(Navigator.prototype, 'canShare', { value: () => true });
+      });
       await toVerdict(page, lang, 'a long confession that needs two whole lines of its own to be quoted back at the accused');
+      await expect(page.locator('.share')).toBeVisible();
       await page.evaluate(() => document.fonts.ready);
       const lines = Object.values(BANK).flatMap((list) => list.map((v) => v[lang]));
-      const bad = await page.evaluate(
-        ([all, label]) => {
-          const text = (selector: string, value: string) => (document.querySelector(selector)!.textContent = value);
-          return all.flatMap(([title, remark, sentence]) => {
-            text('.ruling .title', title);
-            text('.remark', remark);
-            text('.sentence', `${label}: ${sentence}`);
-            const bottom = document.querySelector('.again')!.getBoundingClientRect().bottom;
-            const judge = document.querySelector('.court')!.clientHeight;
-            return bottom > innerHeight + 2 || judge < 70 ? [`${title} (${Math.round(bottom)}, judge ${judge})`] : [];
-          });
-        },
-        [lines, lang === 'en' ? 'Sentence' : 'সাজা'] as const,
-      );
-      expect(bad).toEqual([]);
+      for (const size of [{ width: 360, height: 740 }, { width: 320, height: 568 }]) {
+        await page.setViewportSize(size);
+        const bad = await page.evaluate(
+          ([all, label]) => {
+            const text = (selector: string, value: string) => (document.querySelector(selector)!.textContent = value);
+            return all.flatMap(([title, remark, sentence]) => {
+              text('.ruling .title', title);
+              text('.remark', remark);
+              text('.sentence', `${label}: ${sentence}`);
+              const bottom = document.querySelector('.again')!.getBoundingClientRect().bottom + scrollY;
+              const room = innerHeight >= 700 ? innerHeight : document.documentElement.scrollHeight;
+              const judge = document.querySelector('.court')!.clientHeight;
+              return bottom > room + 2 || judge < 90 ? [`${title} (${Math.round(bottom)} of ${room}, judge ${judge})`] : [];
+            });
+          },
+          [lines, lang === 'en' ? 'Sentence' : 'সাজা'] as const,
+        );
+        expect(bad).toEqual([]);
+      }
     });
 
     test('long confessions stay on the board', async ({ page }) => {
@@ -85,6 +97,7 @@ export function hearingTests(lang: 'en' | 'bn'): void {
           await button(page, w.submit).click();
           await button(page, w.skip).click();
           await expectNoOverflow(page);
+          if (size.height < 700) await button(page, w.again).scrollIntoViewIfNeeded();
           await expect(button(page, w.again)).toBeInViewport({ ratio: 1 });
         }
       }
@@ -183,7 +196,7 @@ export function hearingTests(lang: 'en' | 'bn'): void {
       await cdp.send('DOM.enable');
       await cdp.send('CSS.enable');
       const { root } = await cdp.send('DOM.getDocument', { depth: -1 });
-      const { nodeIds } = await cdp.send('DOM.querySelectorAll', { nodeId: root.nodeId, selector: '.ruling span, .ruling b, .crime, .guilty, .again span' });
+      const { nodeIds } = await cdp.send('DOM.querySelectorAll', { nodeId: root.nodeId, selector: '.ruling span, .ruling b, .crime, .guilty, .again, .save' });
       expect(nodeIds.length).toBeGreaterThan(10);
       for (const nodeId of nodeIds) {
         const { fonts } = await cdp.send('CSS.getPlatformFontsForNode', { nodeId });

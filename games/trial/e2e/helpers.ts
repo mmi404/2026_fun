@@ -33,6 +33,8 @@ export async function expectNoOverflow(page: Page): Promise<void> {
   await expect(async () => {
     const spill = await page.evaluate(() => {
       const sheet = document.querySelector('.sheet')!.getBoundingClientRect();
+      // a small phone may scroll down to the notes under a verdict, and nowhere else
+      const scrolls = document.querySelector<HTMLElement>('.sheet')!.dataset.screen === 'verdict';
       const out = [...document.querySelectorAll<HTMLElement>('.witness, .ruling, .calm')]
         .filter((part) => part.offsetParent)
         .flatMap((part) => [...part.querySelectorAll<HTMLElement>('label, textarea, button, p, h2')])
@@ -43,7 +45,7 @@ export async function expectNoOverflow(page: Page): Promise<void> {
           return r.width > 0 && (r.left < sheet.left - 2 || r.right > sheet.right + 2 || r.bottom > sheet.bottom + 2 || (!node.matches('.crime') && node.scrollWidth > node.clientWidth + 2));
         })
         .map((node) => node.className || node.tagName);
-      return { out, x: document.documentElement.scrollWidth - innerWidth, y: document.documentElement.scrollHeight - innerHeight };
+      return { out, x: document.documentElement.scrollWidth - innerWidth, y: scrolls ? 0 : document.documentElement.scrollHeight - innerHeight };
     });
     expect(spill).toEqual({ out: [], x: 0, y: 0 });
   }).toPass({ timeout: 2000 });

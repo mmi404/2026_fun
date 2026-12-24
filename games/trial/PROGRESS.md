@@ -1,18 +1,19 @@
 # Progress
 
-**Now:** Part 4, verdict card. **Next:** Part 5, sue a friend.
+**Now:** Part 5, sue a friend. **Next:** Part 6, launch.
 
 | Part | Status | Commit | Notes |
 |---|---|---|---|
 | 1 | done | see git log "trial: part 1" | build, 7 unit, 10 browser tests pass; first load EN 212 KB, BN 248 KB |
 | 2 | done | see git log "trial: part 2" | 88 verdicts per language in `docs/verdicts.md`; 381 unit tests; about 25.5 KB gzipped |
 | 3 | done | see git log "trial: part 3" | full hearing in both languages; 38 browser tests; first load EN 246 KB, BN 282 KB |
-| 4 | not started | | |
+| 4 | done | see git log "trial: part 4" | 1080x1920 card, native share and save; 46 browser tests; card code and 224 KB drawing load only after a confession |
 | 5 | not started | | |
 | 6 | not started | | |
 
 ## Decisions
 - 2026-12-24: visual direction and parts fixed after design research (see DESIGN.md).
+- 2026-12-24 (Part 4): on the card the confession is in dusty blue (the accused's colour), the little accused sits in the bottom strip that story apps cover, and on phones too short for the three notes the verdict screen scrolls instead of shrinking the judge further. No palette or fonts changed.
 - 2026-12-24 (Part 3): at the hearing and verdict the artist moves closer (the foot of the bench is off the board) so the judge stays large above the words. No colours or fonts changed.
 
 ## Problems and lessons
@@ -51,3 +52,12 @@ Part 3
 - BN budget headroom is now about 18 KB for Part 4 and 5.
 - Not yet checked: sound by ear, a real phone (keyboard on iOS, speed), native read of the new Bangla strings in `strings.ts`.
 - Review of Part 3: accepted. The lead tuned hints so the three built-in examples reach gym-1, sleep-3 and phone-4. Still untested: a real phone, the iOS keyboard, and the sounds by ear.
+
+Part 4
+- Card code is lazy: `src/card/layout.ts` (pure, no imports, the e2e test transpiles it alone) and `src/card/card.ts` (canvas). Fetched when a hearing starts, drawn when the verdict shows, so `share()` is called with no await after the tap.
+- The judge and paper are `art/card-art.webp` (224 KB). Regenerate after changing `scene.ts`, the filters in `index.html` or the court styles: `node scripts/card-art.mjs`.
+- The address on the card is `location.host` plus `/trial`; set `SITE_ADDRESS` in `shared/site.ts` to override.
+- GUILTY must stay low enough to leave the struck gavel visible; that leaves about 470 px for the words, so a 140-character confession prints small (50-56 px).
+- Fixed on the way: with reduced motion the courtroom whispers stayed visible behind GUILTY.
+- Not yet checked: a real iPhone and Android share sheet, in-app browsers (Facebook, Messenger: downloads may be blocked there), emoji look on real phones.
+- Review of Part 4: accepted. Part 6 must set `SITE_ADDRESS` in `shared/site.ts` once the live address is known, and test sharing on a real iPhone and Android phone, including inside Messenger and Facebook.
