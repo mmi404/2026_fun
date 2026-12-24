@@ -5,7 +5,7 @@ import '@fontsource/tiro-bangla/400.css';
 import './style.css';
 import { createI18n, type Lang } from '../../../shared/i18n';
 import { createSound } from '../../../shared/sound';
-import { SITE_ADDRESS } from '../../../shared/site';
+import { siteAddress } from '../../../shared/site';
 import { fillCard, fitCard } from './card';
 import { embossSvg } from './emboss';
 import { fate, MAX_NAME, NOTES, screen, type NoteKind } from './fate';
@@ -118,7 +118,7 @@ function show(text: string, id: string | undefined, confirmed: boolean, name?: s
     epitaph: shown.epitaph,
     survivedLabel: i18n.t('survived'),
     survived: shown.survivedBy,
-    address: SITE_ADDRESS,
+    address: siteAddress('/funeral'),
   });
 }
 
