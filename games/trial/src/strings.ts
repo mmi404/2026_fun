@@ -34,6 +34,10 @@ export type Key =
   | 'invite'
   | 'seriousTitle'
   | 'goBack'
+  | 'sue'
+  | 'orSue'
+  | 'sueElse'
+  | 'ownCrime'
   | 'failed';
 
 export const strings: Strings<Key> = {
@@ -71,6 +75,10 @@ export const strings: Strings<Key> = {
     invite: 'What did you do in 2026?',
     seriousTitle: 'The judge has put the gavel down.',
     goBack: 'Go back',
+    sue: 'Sue a friend',
+    orSue: 'or sue a friend',
+    sueElse: 'Sue someone else',
+    ownCrime: 'Confess your own',
     failed: 'The clerk dropped the file. Try once more.',
   },
   bn: {
@@ -96,17 +104,21 @@ export const strings: Strings<Key> = {
     caseNo: 'মামলা নং',
     against: 'রাষ্ট্র বনাম আপনি। অভিযোগ:',
     psst1: 'শুনেছেন কাণ্ডটা?',
-    psst2: 'হুম্‌।',
+    psst2: 'হুম।',
     psst3: 'আমি জানতাম!',
     skip: 'সোজা রায়ে যান',
     guilty: 'দোষী',
     sentenceLabel: 'সাজা',
     again: 'আরেকটা দোষ স্বীকার করুন',
     share: 'রায়টা শেয়ার করুন',
-    save: 'ছবিটা রেখে দিন',
+    save: 'ছবিটা সেভ করুন',
     invite: '২০২৬ সালে আপনি কী করেছেন?',
     seriousTitle: 'বিচারক হাতুড়ি নামিয়ে রেখেছেন।',
     goBack: 'ফিরে যান',
-    failed: 'পেশকার ফাইল ফেলে দিয়েছে। আরেকবার চেষ্টা করুন।',
+    sue: 'বন্ধুর নামে মামলা করুন',
+    orSue: 'অথবা বন্ধুর নামে মামলা করুন',
+    sueElse: 'আরেকজনের নামে মামলা করুন',
+    ownCrime: 'নিজের দোষ স্বীকার করুন',
+    failed: 'পেশকারের হাত থেকে ফাইল পড়ে গেছে। আরেকবার চেষ্টা করুন।',
   },
 };

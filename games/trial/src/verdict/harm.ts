@@ -45,6 +45,11 @@ const VERB = new RegExp(
     'মার(?:ছিল)[^ ]*',
     'মেরে(?:ছি|ছে|ছেন|ছো|ছিল[^ ]*)?',
     'মারামারি',
+    // said to a friend, as in a suit
+    'মার(?:িস|লি|ছিস|বি|তি)',
+    'মেরেছ(?:িস|িলি)',
+    'm(?:a|aa)r(?:is|li|sos|cho|bi)',
+    'mer(?:ecis|echis|esos|echo)',
     '(?:পিটা|পিটাই|পিটিয়ে)[^ ]*',
     'pit(?:ai|ay|aise|aiche|aisi|ano|ali|iyechi)',
     'm(?:a|aa)r(?:i|e|ey|o|en|lo|lam|si|chi|chhi|che|se|to|be|bo|a|pit)',

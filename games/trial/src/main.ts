@@ -9,6 +9,7 @@ import { createI18n, type Lang } from '../../../shared/i18n';
 import { siteAddress } from '../../../shared/site';
 import { createSound } from '../../../shared/sound';
 import { TIMELINE, next, runningOut, type Screen, type Step } from './flow';
+import type { Sue } from './sue';
 import { accusedScene, judgeScene } from './scene';
 import { strings, type Key } from './strings';
 
@@ -47,10 +48,22 @@ const noise = (pick: (n: Noises) => (ctx: AudioContext, out: AudioNode) => void)
   if (noises) sound.play(pick(noises));
 };
 
+interface Confession {
+  crime: string;
+  id: string;
+  /** set when a friend brought the charge: "sued by …" in either language */
+  line?: (lang: Lang) => string;
+}
+
 let screen: Screen = 'start';
 let engineModule: Engine | undefined;
-let confession: { crime: string; id: string } | undefined;
-let quipKey: Key | undefined;
+let confession: Confession | undefined;
+/** the verdict to come back to from the suing screen */
+let lastVerdict: Confession | undefined;
+let quipText: ((lang: Lang) => string) | undefined;
+
+/* A link to a suit carries everything after "#s=". Only this check is in the first load. */
+const linked = () => location.hash.startsWith('#s=');
 let timers: number[] = [];
 
 /* The share picture. It is drawn as soon as the verdict is up, so that a tap can share it at once:
@@ -85,6 +98,7 @@ function cardContent(): CardContent | undefined {
     caseNumber: `${i18n.t('caseNo')} ${judged.caseNumber}`,
     invite: i18n.t('invite'),
     address: `${siteAddress()}/trial`,
+    suedBy: confession.line?.(i18n.lang),
   };
 }
 
@@ -167,7 +181,10 @@ function fill(): string {
   write(el('.ruling .title'), judged.chargeTitle);
   write(el('.remark'), judged.remark);
   write(el('.sentence'), judged.sentence, `${i18n.t('sentenceLabel')}:`);
-  el('.crime').textContent = `“${confession.crime}”`;
+  const by = confession.line ? `${confession.line(i18n.lang)}: ` : '';
+  el('.crime').textContent = `${by}“${confession.crime}”`;
+  el('.ruling .sue span').textContent = i18n.t(confession.line ? 'sueElse' : 'sue');
+  el('.again').textContent = i18n.t(confession.line ? 'ownCrime' : 'again');
   return `${i18n.t('guilty')}. ${judged.chargeTitle}. ${judged.remark} ${i18n.t('sentenceLabel')}: ${judged.sentence}`;
 }
 
@@ -184,8 +201,9 @@ function render(): void {
   el('.scene').setAttribute('aria-label', i18n.t('sceneLabel'));
   el('.dock').setAttribute('aria-label', i18n.t('accusedLabel'));
   el('.dock title').textContent = i18n.t('accusedLabel');
-  if (quipKey) quip.textContent = i18n.t(quipKey);
+  if (quipText) quip.textContent = quipText(i18n.lang);
   countPaper();
+  sueModule?.render();
   const spoken = fill();
   if (spoken && (screen === 'verdict' || screen === 'serious')) live.textContent = spoken;
   if (screen === 'verdict') drawPicture();
@@ -204,10 +222,10 @@ function show(to: Screen): void {
   scrollTo(0, 0);
   screen = to;
   sheet.dataset.screen = to;
-  sheet.classList.remove('shake', 'struck', 'winding', 'listening', 'eyebrow', 'done');
+  sheet.classList.remove('shake', 'struck', 'winding', 'listening', 'eyebrow', 'done', 'soaked');
   for (const node of all('[data-part]')) node.classList.remove('on');
   quip.classList.remove('on');
-  quipKey = undefined;
+  quipText = undefined;
   live.textContent = '';
   const seats: Record<Screen, string> = {
     start: '.dock-area',
@@ -215,6 +233,11 @@ function show(to: Screen): void {
     hearing: '.waiting',
     verdict: '.waiting',
     serious: '.dock-slot',
+    wait: '.waiting',
+    suing: '.waiting',
+    sent: '.waiting',
+    summons: '.waiting',
+    objection: '.waiting',
   };
   el(seats[to]).append(el('.dock'));
 }
@@ -227,6 +250,8 @@ function openWitnessBox(byKeyboard: boolean): void {
   show(screen === 'start' ? go('open') : go('again'));
   textarea.value = '';
   countPaper();
+  // a new confession leaves any received case behind
+  if (linked()) history.replaceState(history.state, '', location.pathname + location.search);
   // on a phone, leave the court in view until the player taps the lines
   if (byKeyboard || matchMedia('(pointer: fine)').matches) textarea.focus();
   else {
@@ -235,9 +260,11 @@ function openWitnessBox(byKeyboard: boolean): void {
   }
 }
 
-function raiseEyebrow(key: Key): void {
-  quipKey = key;
-  quip.textContent = live.textContent = i18n.t(key);
+const raiseEyebrow = (key: Key) => say((lang) => strings[lang][key]);
+
+function say(text: (lang: Lang) => string): void {
+  quipText = text;
+  quip.textContent = live.textContent = text(i18n.lang);
   quip.classList.add('on');
   sheet.classList.remove('eyebrow');
   void sheet.offsetWidth;
@@ -331,10 +358,66 @@ function finish(): void {
   }
   sheet.classList.add('done');
   for (const node of all('[data-part]')) node.classList.add('on');
+  lastVerdict = confession;
   live.textContent = fill();
   el('.guilty').focus({ preventScroll: true });
   drawPicture();
 }
+
+/** Back from the suing screen: the verdict as it was left, with nothing replayed. */
+function restoreVerdict(): void {
+  confession = lastVerdict;
+  show('verdict');
+  sheet.classList.add('done');
+  for (const node of all('[data-part]')) node.classList.add('on');
+  live.textContent = fill();
+  el('.guilty').focus({ preventScroll: true });
+  drawPicture();
+}
+
+let sueModule: Sue | undefined;
+let sueLoading: Promise<Sue> | undefined;
+function loadSue(): Promise<Sue> {
+  return (sueLoading ??= Promise.all([import('./sue'), loadEngine()]).then(
+    ([module, loaded]) => {
+      engineModule = loaded;
+      return (sueModule = module.createSue({
+        sheet,
+        lang: () => i18n.lang,
+        follow: (lang) => i18n.follow(lang),
+        screen: () => screen,
+        show,
+        judge: (crime) => {
+          const judged = loaded.judge(crime, i18n.lang);
+          return judged.kind === 'verdict' ? judged.id : '';
+        },
+        hear: (crime, id, line) => {
+          warmUp();
+          confession = { crime, id, line };
+          show('hearing');
+          fill();
+          hearing();
+        },
+        serious: (text) => {
+          confession = { crime: text, id: '' };
+          show('serious');
+          live.textContent = fill();
+          el('.calm h2').focus({ preventScroll: true });
+        },
+        say,
+      }));
+    },
+    (error: unknown) => {
+      sueLoading = undefined;
+      throw error;
+    },
+  ));
+}
+const withSue = (run: (sue: Sue) => void) =>
+  loadSue().then(run, () => {
+    if (screen === 'wait') show('start');
+    raiseEyebrow('failed');
+  });
 
 /** Fixed scatter of chalk crumbs thrown up where the gavel lands. */
 function dust(): string {
@@ -360,7 +443,8 @@ function finishOpening(): void {
 
 function draw(): void {
   const court = judgeScene();
-  if (still.matches) {
+  // a summons must be read at once, so the judge is already drawn
+  if (still.matches || linked()) {
     stage.innerHTML = court.paint;
     openingDone = true;
     return;
@@ -400,6 +484,7 @@ el('.confess').addEventListener('click', (event) => {
 el('.again').addEventListener('click', (event) => openWitnessBox((event as MouseEvent).detail === 0));
 el('.share').addEventListener('click', share);
 el('.save').addEventListener('click', () => picture && save(picture));
+for (const button of all('.sue')) button.addEventListener('click', () => void withSue((sue) => sue.open()));
 el('.go-back').addEventListener('click', () => history.back());
 el('.did-it').addEventListener('click', () => void submit());
 textarea.addEventListener('keydown', (event) => {
@@ -428,12 +513,18 @@ addEventListener('keydown', (event) => {
   if (event.key === 'Escape') finish();
 });
 
+// also fires when a link is opened in a tab that is already running the game
 addEventListener('popstate', () => {
-  i18n.set(i18n.lang); // the older address may still name the other language
-  if (history.state?.trial) {
-    show('confess');
-    return;
+  // the older address may still name the other language
+  if (new URLSearchParams(location.search).has('lang')) i18n.set(i18n.lang);
+  const state = history.state as { trial?: boolean; verdict?: boolean; sue?: string } | null;
+  if (state?.verdict && lastVerdict) return restoreVerdict();
+  if (state?.sue === 'file' || state?.sue === 'sent') {
+    const to = state.sue;
+    return void withSue((sue) => sue.restore(to));
   }
+  if (state?.trial) return show('confess');
+  if (linked()) return void withSue((sue) => sue.arrive(location.hash));
   show(go('back'));
   el('.confess').focus({ preventScroll: true });
 });
@@ -450,5 +541,11 @@ addEventListener('resize', fit);
 fit();
 
 history.replaceState(null, '');
+if (linked()) {
+  // neither the opening page nor a flash of it: the summons comes first
+  screen = 'wait';
+  sheet.dataset.screen = screen;
+}
 i18n.start();
+if (linked()) void withSue((sue) => sue.arrive(location.hash));
 requestAnimationFrame(() => setTimeout(warmUp, 0));

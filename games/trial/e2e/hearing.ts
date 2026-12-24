@@ -49,6 +49,8 @@ export function hearingTests(lang: 'en' | 'bn'): void {
       await expect(page.getByRole('heading', { name: w.guilty })).toBeFocused();
       await expect(page.locator('.sheet')).toHaveClass(/pictured/);
       await page.keyboard.press('Tab');
+      await expect(page.locator('.ruling .sue')).toBeFocused();
+      await page.keyboard.press('Tab');
       await expect(page.locator('.save')).toBeFocused();
       await page.keyboard.press('Tab');
       await expect(button(page, w.again)).toBeFocused();
