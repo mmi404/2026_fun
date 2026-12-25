@@ -17,7 +17,7 @@
 }
 .sheet:is([data-screen='suing'], [data-screen='sent'], [data-screen='summons']) {
   height: auto;
-  min-height: var(--app-h, 100dvh);
+  min-height: calc(var(--app-h, 100dvh) - var(--strip));
 }
 :is([data-screen='suing'], [data-screen='sent'], [data-screen='summons']) .court {
   min-height: 112px;

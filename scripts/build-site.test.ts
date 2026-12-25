@@ -5,8 +5,8 @@ import { resolve } from 'node:path';
 import { beforeAll, describe, expect, test } from 'vitest';
 
 const root = resolve(import.meta.dirname, '..');
-const projects = JSON.parse(readFileSync(resolve(root, 'games/sites.json'), 'utf8')) as Record<string, string>;
-const games = Object.keys(projects);
+const sites = JSON.parse(readFileSync(resolve(root, 'games/sites.json'), 'utf8')) as Record<string, { project: string; address: string }>;
+const games = Object.keys(sites);
 
 beforeAll(() => {
   execFileSync(process.execPath, [resolve(root, 'scripts/build-site.mjs'), 'all'], { cwd: root, stdio: 'pipe' });
@@ -15,13 +15,13 @@ beforeAll(() => {
 test('every game has a site, each with its own address', () => {
   const pages = readdirSync(resolve(root, 'games')).filter((g) => existsSync(resolve(root, 'games', g, 'index.html')));
   expect([...games].sort()).toEqual([...pages].sort());
-  expect(new Set(Object.values(projects)).size).toBe(games.length);
+  for (const key of ['project', 'address'] as const) expect(new Set(Object.values(sites).map((s) => s[key])).size).toBe(games.length);
 });
 
 describe.each(games)('%s', (game) => {
   const file = (path: string) => resolve(root, 'sites', game, path);
   const text = (path: string) => readFileSync(file(path), 'utf8');
-  const address = `https://${projects[game]}.pages.dev`;
+  const address = `https://${sites[game]!.address}`;
 
   test('is the front page, with a preview picture and icon that exist', () => {
     const html = text('index.html');

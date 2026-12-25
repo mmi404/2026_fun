@@ -4,13 +4,13 @@
  * /api/<game>/* runs code, which hands the request to the hidden Worker (docs/DEPLOY.md).
  */
 import { spawnSync } from 'node:child_process';
-import { copyFileSync, existsSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { appendFileSync, copyFileSync, existsSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 
 const root = resolve(import.meta.dirname, '..');
-const projects = JSON.parse(readFileSync(resolve(root, 'games/sites.json'), 'utf8'));
+const sites = JSON.parse(readFileSync(resolve(root, 'games/sites.json'), 'utf8'));
 const asked = process.argv[2] ?? '';
-const games = asked === 'all' ? Object.keys(projects) : [asked];
+const games = asked === 'all' ? Object.keys(sites) : [asked];
 
 /** The one line of server code each site has. It can reach its own game's API and no other. */
 const worker = (game) => `export default {
@@ -22,12 +22,12 @@ const worker = (game) => `export default {
 `;
 
 for (const game of games) {
-  if (!projects[game]) throw new Error(`Which game? One of ${Object.keys(projects).join(', ')}, or all`);
+  if (!sites[game]) throw new Error(`Which game? One of ${Object.keys(sites).join(', ')}, or all`);
   const out = resolve(root, 'sites', game);
   const { status } = spawnSync(process.execPath, [resolve(root, 'node_modules/vite/bin/vite.js'), 'build', '--outDir', out, '--emptyOutDir', '--logLevel', 'warn'], {
     cwd: root,
     stdio: 'inherit',
-    env: { ...process.env, SITE: game, SITE_URL: `https://${projects[game]}.pages.dev`, LIVE_ONLY: '', WORKERS_CI: '' },
+    env: { ...process.env, SITE: game, SITE_URL: `https://${sites[game].address}`, LIVE_ONLY: '', WORKERS_CI: '' },
   });
   if (status) process.exit(status);
 
@@ -40,7 +40,9 @@ for (const game of games) {
   }
   const icon = resolve(root, `games/${game}/launch/icon.svg`);
   if (existsSync(icon)) copyFileSync(icon, resolve(out, 'favicon.svg'));
+  // the domain is set to add Cloudflare's visitor script to every page; ours take no outside script
+  appendFileSync(resolve(out, '_headers'), '\n/\n  Cache-Control: public, max-age=0, must-revalidate, no-transform\n');
   writeFileSync(resolve(out, '_routes.json'), `${JSON.stringify({ version: 1, include: [`/api/${game}/*`], exclude: [] })}\n`);
   writeFileSync(resolve(out, '_worker.js'), worker(game));
-  console.log(`sites/${game} for https://${projects[game]}.pages.dev`);
+  console.log(`sites/${game} for https://${sites[game].address}`);
 }

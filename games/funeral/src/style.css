@@ -22,9 +22,9 @@ body {
 
 /* dark woven cloth, lit from the top left */
 .ground {
-  min-height: 100vh;
-  min-height: 100dvh;
-  height: 100dvh;
+  min-height: calc(100vh - var(--strip));
+  min-height: calc(100dvh - var(--strip));
+  height: calc(100dvh - var(--strip));
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -395,7 +395,7 @@ button:focus-visible { outline: 1px solid var(--cream); outline-offset: 2px; }
 :lang(bn) .more { font-style: normal; }
 
 /* choosing: one screen, the words scrolling within it */
-.ground[data-view='choose'] { height: 100dvh; }
+.ground[data-view='choose'] { height: calc(100dvh - var(--strip)); }
 [data-view='choose'] .mat { justify-content: stretch; }
 .choose { flex: 1; min-height: 0; margin: 0 0 8px; }
 .choose .paper, .choose .rules { min-height: 0; }
@@ -442,3 +442,36 @@ button:focus-visible { outline: 1px solid var(--cream); outline-offset: 2px; }
   .flowers label { padding: 1px 0; font-size: 11px; }
   .flowers svg { height: 40px; }
 }
+
+/* The stationer's line. Left out on short screens, where the game needs the room. */
+:root {
+  --strip: 0px;
+}
+.maker {
+  display: none;
+}
+@media (min-height: 641px) {
+  :root {
+    --strip: 24px;
+  }
+  body {
+    padding-bottom: var(--strip);
+  }
+  .maker {
+    position: fixed;
+    inset: auto 0 0;
+    height: var(--strip);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    white-space: nowrap;
+    text-decoration: none;
+    background: #24211e;
+    color: var(--cream);
+    font-family: var(--latin);
+    font-size: 12px;
+  }
+}
+:lang(bn) .maker { font-family: var(--bangla); }
+/* nothing is sold beside the plain pages */
+.ground:is([data-view='note'], [data-view='ask']) ~ .maker { visibility: hidden; }

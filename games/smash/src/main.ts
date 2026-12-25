@@ -5,6 +5,7 @@ import '@fontsource/baloo-da-2/bengali-700.css';
 import './style.css';
 import { seededRandom } from '../../../shared/random';
 import { createI18n } from '../../../shared/i18n';
+import { showMaker } from '../../../shared/maker';
 import { createSound } from '../../../shared/sound';
 import { backdrop } from './art/backdrop';
 import { lettering } from './art/lettering';
@@ -219,6 +220,7 @@ function render(): void {
     node.textContent = i18n.t(node.dataset.t as Key);
   }
   document.title = i18n.t('title');
+  showMaker(i18n.lang);
   langButton.textContent = i18n.t('other');
   langButton.setAttribute('aria-label', i18n.t('otherLabel'));
   langButton.lang = i18n.lang === 'bn' ? 'en' : 'bn';

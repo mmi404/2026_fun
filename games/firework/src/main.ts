@@ -4,6 +4,7 @@ import '@fontsource/shippori-mincho/latin-500.css';
 import '@fontsource/shippori-mincho/latin-700.css';
 import './style.css';
 import { createI18n } from '../../../shared/i18n';
+import { showMaker } from '../../../shared/maker';
 import { createSound } from '../../../shared/sound';
 import { siteAddress, gamePath, siteUrl } from '../../../shared/site';
 import { bookShut, composeCard } from './card/compose';
@@ -467,6 +468,7 @@ function render(): void {
   applyNight();
   document.title = i18n.t('pageTitle');
   document.querySelectorAll<HTMLElement>('[data-t]').forEach((el) => (el.textContent = i18n.t(el.dataset.t as Key)));
+  showMaker(i18n.lang);
   document
     .querySelectorAll<HTMLElement>('[data-label]')
     .forEach((el) => el.setAttribute('aria-label', i18n.t(el.dataset.label as Key)));

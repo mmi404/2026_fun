@@ -4,6 +4,7 @@ import '@fontsource/old-standard-tt/400-italic.css';
 import '@fontsource/tiro-bangla/400.css';
 import './style.css';
 import { createI18n, type Lang } from '../../../shared/i18n';
+import { showMaker } from '../../../shared/maker';
 import { createSound } from '../../../shared/sound';
 import { siteAddress } from '../../../shared/site';
 import { fillCard, fitCard } from './card';
@@ -88,6 +89,7 @@ function render(): void {
   const funereal = state.view !== 'note' && state.view !== 'ask';
   document.title = funereal ? i18n.t('title') : 'Goodbye 2026';
   for (const node of document.querySelectorAll<HTMLElement>('[data-s]')) node.textContent = i18n.t(node.dataset.s as Key);
+  showMaker(i18n.lang);
   emboss.setAttribute('aria-label', i18n.t('ornament'));
   for (const button of document.querySelectorAll<HTMLElement>('.lang button')) {
     button.setAttribute('aria-pressed', String(button.dataset.lang === lang));

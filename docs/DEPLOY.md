@@ -4,13 +4,17 @@ Each game folder is its own website on Cloudflare Pages (free plan). There is no
 
 | Folder | Website | Pages project |
 |---|---|---|
-| `games/trial` | https://2026-on-trial.pages.dev | `2026-on-trial` |
-| `games/smash` | https://smash-2026.pages.dev | `smash-2026` |
-| `games/bomb` | https://pass-the-bomb-game.pages.dev | `pass-the-bomb-game` |
-| `games/firework` | https://one-global-firework.pages.dev | `one-global-firework` |
-| `games/funeral` | https://resolution-funeral.pages.dev | `resolution-funeral` |
+| `games/trial` | https://trial.mmi404.com | `2026-on-trial` |
+| `games/smash` | https://smash.mmi404.com | `smash-2026` |
+| `games/bomb` | https://passthebomb.mmi404.com | `pass-the-bomb-game` |
+| `games/firework` | https://firework.mmi404.com | `one-global-firework` |
+| `games/funeral` | https://funeral.mmi404.com | `resolution-funeral` |
 
-The names are in `games/sites.json`. They go into the preview tags and onto every shared picture, so changing one breaks links already sent.
+Names and addresses are in `games/sites.json`. The address goes into the preview tags and onto every shared picture, so changing one breaks links already sent. The old `https://<project>.pages.dev` addresses still open the same games.
+
+Each address is a custom domain on its Pages project plus a proxied CNAME record in the `mmi404.com` zone. The other records in that zone belong to other sites: leave them alone. That zone adds Cloudflare's visitor script to pages by default; ours opt out (`no-transform` in `_headers`). Visitor totals without a script are in the dashboard: `mmi404.com` > **Analytics**.
+
+The line at the foot of each game ("Made by mmi404") comes from `shared/maker.ts`.
 
 ## How it works
 - **A push does not rebuild the sites yet** (checked 2026-12-25). Cloudflare can read this public repo but gets no notice of pushes, most likely because its GitHub app was given only some repositories. Start a build through the Cloudflare connector: `POST /accounts/{id}/pages/projects/<project>/deployments` with form field `branch=main`. To make pushes rebuild all five: GitHub > **Settings** > **Applications** > **Cloudflare Workers and Pages** > **Configure**, and add `2026_fun`.
@@ -22,7 +26,6 @@ The names are in `games/sites.json`. They go into the preview tags and onto ever
 
 ## Changing or stopping one site
 - Bad version: **Workers & Pages** > the project > **Deployments** > three dots beside the last good one > **Rollback**. The next build replaces it, so fix or revert in Git too.
-- Own domain later: the project > **Custom domains**. Change `games/sites.json` handling in `scripts/build-site.mjs` at the same time, or previews keep the old address.
 - Facebook remembers old previews; refresh at https://developers.facebook.com/tools/debug/.
 
 ## 10-minute phone test

@@ -6,13 +6,15 @@
 
 | Game | Parts done | Live |
 |---|---|---|
-| trial | 6 of 6 | https://2026-on-trial.pages.dev |
-| smash | 6 of 6 | https://smash-2026.pages.dev |
-| bomb | 6 of 6 | https://pass-the-bomb-game.pages.dev |
-| firework | 6 of 6 | https://one-global-firework.pages.dev |
-| funeral | 6 of 6 | https://resolution-funeral.pages.dev |
+| trial | 6 of 6 | https://trial.mmi404.com |
+| smash | 6 of 6 | https://smash.mmi404.com |
+| bomb | 6 of 6 | https://passthebomb.mmi404.com |
+| firework | 6 of 6 | https://firework.mmi404.com |
+| funeral | 6 of 6 | https://funeral.mmi404.com |
 
 ## Decisions
+- 2026-12-25: the games stay free and without adverts; income is to come from branded versions. Each game carries one line, "Made by mmi404 · Want one for your brand?", to www.mmi404.com (owner's choice). Hidden on the serious pages (Trial, Funeral), while a bomb is ticking, and on screens 640 px high or less.
+- 2026-12-25: each game has its own address on mmi404.com (owner's choice).
 - 2026-12-24: one repo instead of five (owner's choice).
 - 2026-12-25: each folder is its own website, not one site with paths or subdomains (owner's choice). `games/live.json`, `scripts/go-live.mjs` and the home page belong to the earlier single site; they now serve local tests only.
 - 2026-12-24: the judge is জজ সাহেব in Bangla, never হুজুর, which mostly means a cleric in Dhaka and could offend. Owner to confirm.

@@ -6,6 +6,7 @@ import '@fontsource/tiro-bangla/latin-400.css';
 import './style.css';
 import type { Words } from './card/card';
 import { createI18n, type Lang } from '../../../shared/i18n';
+import { showMaker } from '../../../shared/maker';
 import { createSound } from '../../../shared/sound';
 import { createTally } from '../../../shared/tally';
 import type { Counter } from './counters';
@@ -195,6 +196,7 @@ function fill(): string {
 function render(): void {
   document.title = i18n.t('pageTitle');
   for (const node of all('[data-t]')) node.textContent = i18n.t(node.dataset.t as Key);
+  showMaker(i18n.lang);
   for (const button of all('[data-lang]')) {
     button.setAttribute('aria-pressed', String(button.dataset.lang === i18n.lang));
   }

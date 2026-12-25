@@ -54,7 +54,7 @@ body {
 .sheet {
   position: relative;
   width: min(100%, 440px);
-  height: var(--app-h, 100dvh);
+  height: calc(var(--app-h, 100dvh) - var(--strip));
   display: flex;
   flex-direction: column;
   padding: 6px 14px max(8px, env(safe-area-inset-bottom));
@@ -808,7 +808,7 @@ button {
 /* a small phone scrolls to the notes under the verdict rather than losing the judge */
 .sheet:is([data-screen='hearing'], [data-screen='verdict']) {
   height: auto;
-  min-height: var(--app-h, 100dvh);
+  min-height: calc(var(--app-h, 100dvh) - var(--strip));
 }
 :is([data-screen='hearing'], [data-screen='verdict']) .court {
   min-height: 96px;
@@ -972,7 +972,7 @@ button {
 /* wide screens: the sheet is a board pinned up, taped at the top */
 @media (min-width: 600px) {
   .sheet {
-    height: calc(var(--app-h, 100dvh) - 32px);
+    height: calc(var(--app-h, 100dvh) - var(--strip) - 32px);
     margin: 16px 0;
     background: var(--buff) var(--grain);
     box-shadow:
@@ -1021,4 +1021,38 @@ button {
   .guilty {
     opacity: 1;
   }
+}
+
+/* The artist signs the foot of the board. Left out on short screens, where the game needs the room. */
+:root {
+  --strip: 0px;
+}
+.maker {
+  display: none;
+}
+@media (min-height: 641px) {
+  :root {
+    --strip: 24px;
+  }
+  body {
+    padding-bottom: var(--strip);
+  }
+  .maker {
+    position: fixed;
+    inset: auto 0 0;
+    height: var(--strip);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    white-space: nowrap;
+    text-decoration: none;
+    background: var(--buff) var(--grain);
+    color: var(--ink);
+    font-family: var(--read);
+    font-size: 12.5px;
+  }
+}
+/* nothing is sold beside the calm page */
+.sheet[data-screen='serious'] ~ .maker {
+  visibility: hidden;
 }

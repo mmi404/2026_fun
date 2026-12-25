@@ -34,7 +34,7 @@ body {
   position: relative;
   width: min(100vw, 460px, 66dvh);
   min-width: min(100vw, 400px);
-  height: 100dvh;
+  height: calc(100dvh - var(--strip));
   max-height: 900px;
   padding: 3px;
   background: var(--paper);
@@ -604,4 +604,37 @@ button:focus-visible {
   .boom { gap: 5px; padding-block: 8px 12px; }
   .boom .art { min-height: 120px; }
   .quip { font-size: 17px; }
+}
+
+/* The printer's line, on the uncut paper under the label. Left out on short screens, where the game needs the room. */
+:root {
+  --strip: 0px;
+}
+.maker {
+  display: none;
+}
+@media (min-height: 641px) {
+  :root {
+    --strip: 24px;
+  }
+  body {
+    padding-bottom: var(--strip);
+  }
+  .maker {
+    position: fixed;
+    inset: auto 0 0;
+    height: var(--strip);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    white-space: nowrap;
+    text-decoration: none;
+    background: var(--paper);
+    color: var(--black);
+    font-size: 12px;
+  }
+}
+/* no way out of the game under a thumb in a hurry */
+.label.asking ~ .maker {
+  visibility: hidden;
 }

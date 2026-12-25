@@ -1,7 +1,7 @@
 {
-  "trial": "2026-on-trial",
-  "smash": "smash-2026",
-  "bomb": "pass-the-bomb-game",
-  "firework": "one-global-firework",
-  "funeral": "resolution-funeral"
+  "trial": { "project": "2026-on-trial", "address": "trial.mmi404.com" },
+  "smash": { "project": "smash-2026", "address": "smash.mmi404.com" },
+  "bomb": { "project": "pass-the-bomb-game", "address": "passthebomb.mmi404.com" },
+  "firework": { "project": "one-global-firework", "address": "firework.mmi404.com" },
+  "funeral": { "project": "resolution-funeral", "address": "funeral.mmi404.com" }
 }

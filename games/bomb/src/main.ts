@@ -7,6 +7,7 @@ import '@fontsource/anek-bangla/latin-800.css';
 import '@fontsource/bowlby-one/latin-400.css';
 import './style.css';
 import { createI18n, type Lang } from '../../../shared/i18n';
+import { showMaker } from '../../../shared/maker';
 import { stableHash } from '../../../shared/random';
 import { siteAddress } from '../../../shared/site';
 import { createTally } from '../../../shared/tally';
@@ -270,6 +271,7 @@ function drawBoom(now: Boom): void {
 function render(): void {
   const now = screen;
   document.title = i18n.t('pageTitle');
+  showMaker(i18n.lang);
   root.dataset.screen = now.k;
   root.classList.toggle('asking', now.k === 'ask');
   root.classList.toggle('flipped', now.k === 'ask' && now.flipped);
