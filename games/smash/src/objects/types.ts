@@ -1,6 +1,5 @@
 /** What an object must say about itself so the stage can set it down, break it and picture it. */
 import type { Pt } from '../geom';
-import type { Sound } from '../../../../shared/sound';
 
 export type Kind = 'bottle' | 'tv' | 'clock';
 export const KINDS: Kind[] = ['bottle', 'tv', 'clock'];
@@ -54,8 +53,6 @@ export interface Smashable {
   crumbs: string[];
   /** puffs of painted smoke */
   smoke?: boolean;
-  /** the noise of its end */
-  sound(sound: Sound, power: number): void;
 }
 
 /** A canvas of the object's full size, with its origin at the top centre. */

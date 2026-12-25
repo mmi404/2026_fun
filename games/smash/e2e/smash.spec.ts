@@ -1,6 +1,6 @@
 /** The blow itself, with the real clock and the real finger, and what it sounds like. */
 import { expect, test, type Page } from '@playwright/test';
-import { collectErrors, expectNoOverflow, goAgain, LANGS, open, panel, run, smash, smashAndSettle, type Staged } from './helpers';
+import { collectErrors, expectNoOverflow, goAgain, LANGS, open, panel, run, smash, smashAndSettle } from './helpers';
 
 const settled = (page: Page) => expect(panel(page)).toHaveAttribute('data-state', 'settled', { timeout: 6000 });
 
@@ -53,46 +53,107 @@ for (const lang of LANGS) {
   });
 }
 
-test('makes noise when smashed, a different one for each thing, and none when muted', async ({ page }) => {
-  await page.addInitScript(() => {
-    const counts = { started: 0 };
-    for (const proto of [OscillatorNode.prototype, AudioBufferSourceNode.prototype]) {
-      const start = proto.start;
-      proto.start = function (this: AudioScheduledSourceNode, when?: number) {
-        counts.started++;
-        start.call(this, when);
-      };
-    }
-    Object.assign(window, { counts });
+type Heard = { heard: { seconds: number; rate: number }[]; resumed: number };
+
+/** Notes every recording that is started, and every try at switching the sound on. */
+const listen = (page: Page) =>
+  page.addInitScript(() => {
+    const log = { heard: [] as { seconds: number; rate: number }[], resumed: 0 };
+    const start = AudioBufferSourceNode.prototype.start;
+    AudioBufferSourceNode.prototype.start = function (...when: number[]) {
+      log.heard.push({ seconds: +this.buffer!.duration.toFixed(1), rate: this.playbackRate.value });
+      start.apply(this, when as [number]);
+    };
+    const resume = AudioContext.prototype.resume;
+    AudioContext.prototype.resume = function () {
+      log.resumed++;
+      return resume.call(this);
+    };
+    Object.assign(window, { log });
   });
-  const started = () => page.evaluate(() => (window as unknown as { counts: { started: number } }).counts.started);
+const log = (page: Page) => page.evaluate(() => (window as unknown as { log: Heard }).log);
+
+test('makes noise when smashed, a different one for each thing and tool, and none when muted', async ({ page }) => {
+  await listen(page);
   const errors = collectErrors(page);
   await open(page, 'lang=en&manual');
   // the sound is only unlocked by a real touch
   await page.locator('.mute').click();
   await page.locator('.mute').click();
-  const heard: number[] = [];
+  const breaks: number[] = [];
   for (const kind of ['bottle', 'tv', 'clock']) {
     await page.locator(`[data-kind="${kind}"]`).click();
     await run(page, 800);
-    // the voices struck at the blow itself; what lands afterwards is left to chance
-    await run(page, 500);
-    await page.evaluate(() => (window as unknown as Staged).smashStage.press());
-    await run(page, 900);
-    const before = await started();
-    await page.evaluate(() => (window as unknown as Staged).smashStage.release());
-    heard.push((await started()) - before);
+    await smash(page);
+    const before = (await log(page)).heard.length;
+    // nothing breaks until the hammer has come down
+    await run(page, 40);
+    expect((await log(page)).heard.length).toBe(before);
+    await run(page, 80);
+    const now = (await log(page)).heard.slice(before).map((h) => h.seconds);
+    expect(now).toHaveLength(2);
+    expect(now).toContain(0.6);
+    breaks.push(Math.max(...now));
     await run(page, 3600);
     await goAgain(page);
   }
-  for (const n of heard) expect(n).toBeGreaterThan(20);
-  expect(new Set(heard).size).toBe(3);
-  await page.locator('.mute').click();
-  const before = await started();
+  expect(new Set(breaks).size).toBe(3);
+  for (const seconds of breaks) expect(seconds).toBeGreaterThan(1.5);
+
   await smashAndSettle(page);
-  expect(await started()).toBe(before);
+  const before = (await log(page)).heard.length;
+  await page.locator('.replay').click();
+  await run(page, 400);
+  const slow = (await log(page)).heard.slice(before);
+  expect(slow.length).toBeGreaterThan(0);
+  for (const h of slow) expect(h.rate).toBeLessThan(0.5);
+  await run(page, 14_000);
+  await goAgain(page);
+
+  await page.locator('.mute').click();
+  const quiet = (await log(page)).heard.length;
+  await smashAndSettle(page);
+  expect((await log(page)).heard.length).toBe(quiet);
   expect(errors).toEqual([]);
 });
+
+test('the sound is switched on when the finger lifts, the first moment an iPhone allows it', async ({ page }) => {
+  await listen(page);
+  // a phone that has not yet allowed any sound
+  await page.addInitScript(() => Object.defineProperty(AudioContext.prototype, 'state', { configurable: true, get: () => 'suspended' }));
+  await open(page, 'lang=en');
+  const box = (await page.locator('.hit').boundingBox())!;
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+  await page.mouse.down();
+  await page.waitForTimeout(100);
+  const pressed = (await log(page)).resumed;
+  await page.mouse.up();
+  expect((await log(page)).resumed).toBeGreaterThan(pressed);
+  await settled(page);
+});
+
+for (const lang of LANGS) {
+  test(`${lang}: the hammer can be changed for a stamp, and back`, async ({ page }) => {
+    const errors = collectErrors(page);
+    await page.setViewportSize({ width: 320, height: 568 });
+    await open(page, `lang=${lang}&manual&seed=5`);
+    const tool = page.locator('.tool');
+    await expect(tool).toHaveAttribute('data-tool', 'hammer');
+    const hammer = await tool.getAttribute('aria-label');
+    await tool.click();
+    await expect(tool).toHaveAttribute('data-tool', 'stamp');
+    expect(await tool.getAttribute('aria-label')).not.toBe(hammer);
+    await expectNoOverflow(page);
+    await smashAndSettle(page);
+    await expect(page.locator('.crash text').last()).toHaveText(lang === 'en' ? 'CANCELLED!' : 'বাতিল!');
+    await tool.click();
+    await expect(tool).toHaveAttribute('data-tool', 'hammer');
+    await goAgain(page);
+    await smashAndSettle(page);
+    await expect(page.locator('.crash text').last()).toHaveText(lang === 'en' ? 'CRASH!' : 'ঝনাৎ!');
+    expect(errors).toEqual([]);
+  });
+}
 
 test('reduced motion: no jolt, no racing picture, the pieces still fall and settle', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });

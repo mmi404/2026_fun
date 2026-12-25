@@ -2,7 +2,6 @@
 import { BLUE, BLUE_DEEP, CREAM, GREEN_DEEP, INK, ORANGE, PINK, PINK_LIGHT, RED, SKY, YELLOW } from '../art/palette';
 import type { Pt } from '../geom';
 import { shatter } from '../shatter';
-import { breakTv } from '../sounds';
 import { letter } from '../words';
 import { bar, box, disc, enamel, fill, line, ring, trace, type Ctx } from './brush';
 import { lay, sheet, type Art, type Label, type Part, type Smashable } from './types';
@@ -234,5 +233,4 @@ export const tv: Smashable = {
   dying,
   crumbs: ['#fff', '#8FD8F4', YELLOW, '#CFE8FF', GREEN_DEEP, PINK_LIGHT],
   smoke: true,
-  sound: (sound, power) => sound.play((ac, out) => breakTv(ac, out, power)),
 };

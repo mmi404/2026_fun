@@ -12,6 +12,8 @@
 | 6 | code done, not deployed | | share picture, slow replay, preview picture, home table plate (code side; no deploy) |
 
 ## Decisions
+- 2026-12-25 (owner): "need the sound much more to be able to feel the break, also maybe use some objects like any hammer or any stamp". Sound rebuilt in `src/crash.ts` (plain sample arithmetic, unit-tested; 25 ms each to make here, made while idle), played through a compressor in `src/sounds.ts`. In the range a phone plays, the first 50 ms went from about -20 dB to -5 dB; `node scripts/smash-sound.mjs [folder]` measures it and writes .wav files. Tools are in `src/tools.ts`; new state `swinging` between `charging` and `impact`.
+- Sound is now also unlocked when the finger lifts: a touch going down does not count on phones, so the first smash could be silent. An iPhone's silent switch still silences the game.
 - 2026-12-25 (owner's first try on a phone): "the over congested bg is making it hard to feel what I am breaking, focus on the bottle and the text", then "the texts are too colorful also, better to keep solid colors", then "remove the over designed borders also". So: no peacocks, rays, pond, TV river scene, flower strip, tin edge, rivets, scallops or double-lined buttons; `src/art/motifs.ts` is gone; a wider bottle (half width 80, was 55) with one 144 x 126 label; a taller clock sign; every lettering is one solid colour (red and flat on pale labels, yellow or cream with an ink edge on red). Later notes about two-tone lettering, the pond, garlands and borders are history.
 - Found on the way: two pieces of the TV case were twisted polygons, whose centre lay outside them; fixed, with `src/objects/tv.test.ts`.
 - 2026-12-24: visual direction and parts fixed after design research (see DESIGN.md).

@@ -46,7 +46,8 @@ export function createSound(
           out.connect(ctx.destination);
           level();
         }
-        if (ctx.state === 'suspended') void ctx.resume().catch(() => {});
+        // iOS also has 'interrupted', after a call
+        if (ctx.state !== 'running') void ctx.resume().catch(() => {});
       } catch {
         ctx = out = undefined;
       }

@@ -8,9 +8,10 @@ import { OBJECTS } from './objects';
 import { lay, MARGIN, type Art, type Kind, type Label, type Part, type Smashable } from './objects/types';
 import { advance, createWorld, ground, type Body, type World } from './physics';
 import type { Sound } from '../../../shared/sound';
-import { clink, strain, swish } from './sounds';
+import { boom, clink, prepare, strain, swish, whoosh } from './sounds';
+import { after, falling, paintTool, raised, SWING, type Pose, type Sprite as ToolArt, type Tool } from './tools';
 
-export type State = 'ready' | 'charging' | 'impact' | 'falling' | 'settled' | 'sweeping';
+export type State = 'ready' | 'charging' | 'swinging' | 'impact' | 'falling' | 'settled' | 'sweeping';
 
 const FULL_CHARGE = 900;
 const SWEEP = 620;
@@ -136,6 +137,13 @@ export function createStage(opts: StageOptions) {
   let next: Kind | undefined;
   let quake = 0;
   let stopStrain: (() => void) | undefined;
+  let stopBoom: (() => void) | undefined;
+  let tool: Tool = 'hammer';
+  let toolArt: ToolArt | undefined;
+  /** what is lettered on the stamp */
+  let verdict = '';
+  /** ms since the blow, while the tool is still on screen */
+  let struck = 0;
   let lastClink = 0;
   let frame = 0;
   let last = 0;
@@ -144,7 +152,8 @@ export function createStage(opts: StageOptions) {
   const unit = () => Math.min(l.bottle.h / object.tall, (l.w - 2 * l.edge - 6) / (2 * object.half));
   const top = () => l.bottle.base - object.tall * unit();
   const place = (q: Pt): Pt => ({ x: l.bottle.cx + q.x * unit(), y: top() + q.y * unit() });
-  const freeze = () => (opts.still() ? 0 : 62 + 28 * power);
+  const freeze = () => (opts.still() ? 0 : 80 + 45 * power);
+  const toolScale = () => l.w / 360;
 
   function enter(to: State): void {
     state = to;
@@ -155,6 +164,21 @@ export function createStage(opts: StageOptions) {
 
   function repaint(): void {
     art = object.paint(unit() * dpr, label);
+    toolArt = paintTool(tool, toolScale() * dpr, verdict, label.font);
+    // the noise takes a phone a moment to work out, so it is made while nothing moves
+    setTimeout(() => sound.muted || prepare(object.kind, tool), 250);
+  }
+
+  function setTool(next: Tool, word: string): void {
+    tool = next;
+    verdict = word;
+    if (l) repaint();
+  }
+
+  function crash(): void {
+    const blow = { kind: object.kind, tool, power, speed: slow ? SLOW : 1 };
+    stopBoom?.();
+    sound.play((ac, out) => (stopBoom = boom(ac, out, blow)));
   }
 
   function resize(to: Layout): void {
@@ -180,7 +204,7 @@ export function createStage(opts: StageOptions) {
     charge = 0;
     quake = 0;
     slow = false;
-    kick.style.transform = '';
+    kick.style.transform = kick.style.boxShadow = '';
   }
 
   function reset(): void {
@@ -221,11 +245,14 @@ export function createStage(opts: StageOptions) {
   function press(at?: Pt): void {
     if (state !== 'ready') return;
     const s = unit();
-    const touched = at && { x: (at.x - l.bottle.cx) / s, y: (at.y - top()) / s };
+    const touched = tool === 'hammer' && at && { x: (at.x - l.bottle.cx) / s, y: (at.y - top()) / s };
     aim =
       touched && inside(touched, object.outline)
         ? touched
-        : { x: (rand() - 0.5) * object.half, y: object.tall * (0.5 + rand() * 0.25) };
+        : tool === 'stamp'
+          ? // the stamp comes straight down on it
+            { x: (rand() - 0.5) * 0.1 * object.half, y: object.tall * 0.34 }
+          : { x: (rand() - 0.5) * object.half, y: object.tall * (0.5 + rand() * 0.25) };
     arriving = ARRIVE;
     sound.unlock();
     sound.play((ac, out) => (stopStrain = strain(ac, out)));
@@ -254,12 +281,28 @@ export function createStage(opts: StageOptions) {
     hush();
     charge = Math.min(1, time / FULL_CHARGE);
     power = 0.3 + 0.7 * charge;
+    // phones allow sound only from here, when the finger lifts
+    sound.unlock();
+    if (opts.still()) return strike();
+    sound.play(whoosh);
+    enter('swinging');
+  }
+
+  /** The tool has arrived. */
+  function strike(): void {
+    struck = 0;
+    if (slow) {
+      enter('impact');
+      crash();
+      jolt();
+      return;
+    }
     shot = { kind: object.kind, label, hit: aim, parts: object.parts(aim, power, rand, art, label) };
     kept = undefined;
     enter('impact');
-    object.sound(sound, power);
+    crash();
     jolt();
-    if (!opts.still()) navigator.vibrate?.([Math.round(25 + 45 * power), 40, 18]);
+    if (!opts.still()) navigator.vibrate?.([Math.round(45 + 75 * power), 25, 35, 45, 18]);
     opts.onSmash?.(shot);
     draw();
   }
@@ -336,10 +379,9 @@ export function createStage(opts: StageOptions) {
     puffs = [];
     lastClink = 0;
     slow = true;
-    enter('impact');
     sound.unlock();
-    object.sound(sound, power);
-    jolt();
+    if (opts.still()) strike();
+    else enter('swinging');
   }
 
   function moveGlints(dt: number): void {
@@ -366,20 +408,25 @@ export function createStage(opts: StageOptions) {
   }
 
   function update(real: number): void {
-    const ms = slow && (state === 'impact' || state === 'falling') ? real * SLOW : real;
+    const ms = slow && (state === 'swinging' || state === 'impact' || state === 'falling') ? real * SLOW : real;
     time += ms;
+    struck += ms;
     if (arriving < ARRIVE) arriving += ms;
     if (quake > 0) {
       quake = Math.max(0, quake - real / 380);
       // one decaying jolt, not a flicker
-      const k = quake * quake * (5 + 11 * power);
+      const k = quake * quake * (7 + 15 * power);
       const t = (1 - quake) * 380;
       kick.style.transform = quake
         ? `translate(${(Math.sin(t / 19) * k * 0.6).toFixed(1)}px, ${(Math.cos(t / 27) * k).toFixed(1)}px) scale(${(1 + quake * quake * 0.02 * power).toFixed(4)})`
         : '';
+      // no dark gap at the edges while it shakes
+      kick.style.boxShadow = quake ? `0 0 0 28px ${RED}` : '';
     }
     if (state === 'charging') charge = Math.min(1, time / FULL_CHARGE);
-    else if (state === 'impact') {
+    else if (state === 'swinging') {
+      if (time >= SWING) strike();
+    } else if (state === 'impact') {
       // the pieces are cut behind the frozen picture, where the work cannot be seen
       if (!world) explode();
       if (time >= freeze() + object.collapse) enter('falling');
@@ -392,7 +439,7 @@ export function createStage(opts: StageOptions) {
       }
       if (world.age > 1.1) puffs = [];
       const hard = Math.max(0, ...world.knocks);
-      if (hard > 260 && world.age * 1000 - lastClink > 45) {
+      if (hard > 260 && world.age * 1000 - lastClink > 38) {
         lastClink = world.age * 1000;
         sound.play((ac, out) => clink(ac, out, hard));
       }
@@ -595,11 +642,45 @@ export function createStage(opts: StageOptions) {
     }
   }
 
+  function drawTool(pose: Pose | undefined): void {
+    if (!pose || !toolArt) return;
+    const at = place(aim);
+    const s = toolScale();
+    const { canvas: picture, shape } = toolArt;
+    ctx.save();
+    ctx.globalAlpha = pose.alpha;
+    ctx.translate(at.x + pose.x * s, at.y + pose.y * s);
+    ctx.rotate(pose.turn);
+    ctx.scale(s, s);
+    ctx.drawImage(picture, shape.x, shape.y, shape.w, shape.h);
+    ctx.restore();
+  }
+
+  /** How far back it is: quickly at first, and even a tap gets a proper swing. */
+  const drawn = () => 0.3 + 0.7 * (1 - (1 - charge) ** 2);
+
+  /** The tool, over everything else. */
+  function drawStrike(): void {
+    if (opts.still()) return;
+    if (state === 'charging') {
+      const pose = raised(tool, drawn());
+      const shake = charge * charge * 1.6;
+      drawTool({ ...pose, x: pose.x + Math.sin(time / 19) * shake, alpha: Math.min(1, time / 70) });
+    } else if (state === 'swinging') drawTool(falling(tool, drawn(), Math.min(1, time / SWING)));
+    else if (state === 'impact' || state === 'falling') drawTool(after(tool, struck, freeze()));
+  }
+
   function draw(): void {
     if (!l || !art) return;
+    drawScene();
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    drawStrike();
+  }
+
+  function drawScene(): void {
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.clearRect(0, 0, l.w, l.h);
-    if (state === 'ready' || state === 'charging') {
+    if (state === 'ready' || state === 'charging' || state === 'swinging') {
       shadow();
       if (state === 'charging' && !opts.still()) {
         const shake = charge * charge;
@@ -679,6 +760,8 @@ export function createStage(opts: StageOptions) {
   function sweep(): void {
     if (state !== 'settled' && state !== 'falling') return;
     slow = false;
+    stopBoom?.();
+    stopBoom = undefined;
     sound.unlock();
     sound.play(swish);
     if (opts.still()) reset();
@@ -688,6 +771,7 @@ export function createStage(opts: StageOptions) {
   return {
     resize,
     set,
+    setTool,
     press,
     release,
     cancel,

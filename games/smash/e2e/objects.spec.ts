@@ -67,6 +67,8 @@ test('a run of smashes earns its rewards', async ({ page }) => {
   const seen: number[] = [];
   for (let i = 1; i <= 5; i++) {
     await smash(page, 0);
+    // the hammer lands
+    await run(page, 120);
     if (i === 3) await expect(page.locator('.crash')).toContainText('HAT-TRICK');
     await run(page, 3600);
     seen.push(await marks());
@@ -104,6 +106,6 @@ test('twenty smashes in a row do not slow down or pile up', async ({ page }) => 
   expect(late).toBeLessThan(early * 1.5 + 1);
   expect(await page.evaluate(() => (window as unknown as Staged).smashStage.pieces)).toBe(0);
   expect(await page.locator('.glass').count()).toBe(1);
-  expect(await page.locator('canvas').count()).toBe(4);
+  expect(await page.locator('canvas').count()).toBe(5);
   expect(errors).toEqual([]);
 });

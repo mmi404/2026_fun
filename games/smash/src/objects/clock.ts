@@ -2,7 +2,6 @@
 import { BLUE, CREAM, INK, ORANGE, PINK, RED, RED_DEEP, YELLOW } from '../art/palette';
 import type { Pt } from '../geom';
 import { shatter } from '../shatter';
-import { breakClock } from '../sounds';
 import { letter } from '../words';
 import { bar, box, disc, enamel, line, ring, trace, type Ctx } from './brush';
 import { lay, sheet, type Art, type Label, type Part, type Smashable } from './types';
@@ -260,5 +259,4 @@ export const clock: Smashable = {
   collapse: 300,
   dying,
   crumbs: ['#fff', YELLOW, ORANGE, '#DDE2EC'],
-  sound: (sound, power) => sound.play((ac, out) => breakClock(ac, out, power)),
 };

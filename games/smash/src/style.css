@@ -246,6 +246,10 @@ button:focus-visible {
   height: 100%;
   pointer-events: none;
 }
+/* the tool swings in front of everything */
+:is([data-state='swinging'], [data-state='impact']) .glass {
+  z-index: 2;
+}
 .crash {
   position: absolute;
   left: 18%;
@@ -286,7 +290,7 @@ button:focus-visible {
   line-height: 27px;
   background: var(--yellow);
 }
-:is([data-state='falling'], [data-state='settled'], [data-state='sweeping'], [data-state='impact']) .hint {
+:is([data-state='falling'], [data-state='settled'], [data-state='sweeping'], [data-state='swinging'], [data-state='impact']) .hint {
   visibility: hidden;
 }
 
@@ -333,7 +337,7 @@ button:focus-visible {
   color: var(--red);
   font-size: 17px;
 }
-:is([data-state='falling'], [data-state='settled'], [data-state='sweeping'], [data-state='impact']) .board {
+:is([data-state='charging'], [data-state='falling'], [data-state='settled'], [data-state='sweeping'], [data-state='swinging'], [data-state='impact']) .board {
   visibility: hidden;
 }
 
@@ -347,7 +351,7 @@ button:focus-visible {
   display: flex;
   justify-content: center;
   align-items: center;
-  gap: 18px;
+  gap: 16px;
 }
 .pick {
   position: relative;
@@ -364,6 +368,27 @@ button:focus-visible {
   inset: 0;
   width: 100%;
   height: 100%;
+}
+.pick.tool {
+  margin-left: 8px;
+  border-radius: 14px;
+  background: var(--yellow);
+}
+/* two arrows: tap to change it */
+.pick.tool svg {
+  position: absolute;
+  right: -9px;
+  bottom: -7px;
+  width: 25px;
+  height: 25px;
+  padding: 3px;
+  border-radius: 50%;
+  background: var(--ink);
+  fill: none;
+  stroke: #fff;
+  stroke-width: 2.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
 .pick[aria-pressed='true'] {
   background: #fff;

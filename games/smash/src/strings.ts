@@ -4,6 +4,7 @@ import type { Category } from './counters';
 export type Key =
   | 'title' | 'line1' | 'line2' | 'slogan' | 'other' | 'otherLabel' | 'mute' | 'hint' | 'again' | 'crash' | 'broken'
   | 'hit_bottle' | 'hit_tv' | 'hit_clock' | 'name_bottle' | 'name_tv' | 'name_clock' | 'pick'
+  | 'tool_hammer' | 'tool_stamp' | 'swap' | 'verdict' | 'stamped'
   | 'write' | 'change' | 'sheetTitle' | 'field' | 'short' | 'paint' | 'close' | 'clear' | 'kinds' | 'ready'
   | 'tip' | 'selfHarm' | 'isJoke' | 'justJoke' | 'notThat' | 'named' | 'theirThing'
   | 'cat_work' | 'cat_exams' | 'cat_traffic' | 'cat_ex' | 'cat_other'
@@ -31,6 +32,11 @@ export const strings: Strings<Key> = {
     name_tv: 'TV',
     name_clock: 'Alarm clock',
     pick: 'What to smash',
+    tool_hammer: 'Hammer',
+    tool_stamp: 'Rubber stamp',
+    swap: 'Change tool',
+    verdict: 'CANCELLED',
+    stamped: 'CANCELLED!',
     write: 'Paint your words on it',
     change: 'Change',
     sheetTitle: 'What did 2026 do to you?',
@@ -94,6 +100,11 @@ export const strings: Strings<Key> = {
     name_tv: 'টিভি',
     name_clock: 'অ্যালার্ম ঘড়ি',
     pick: 'কী ভাঙবে',
+    tool_hammer: 'হাতুড়ি',
+    tool_stamp: 'রাবার স্ট্যাম্প',
+    swap: 'অন্যটা নাও',
+    verdict: 'বাতিল',
+    stamped: 'বাতিল!',
     write: 'নিজের কথা লিখে ভাঙো',
     change: 'বদলাও',
     sheetTitle: '২০২৬ তোমারে কী দিয়ে জ্বালাইছে?',

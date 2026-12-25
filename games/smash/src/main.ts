@@ -18,6 +18,7 @@ import { createPicker } from './picker';
 import { reading, showPlate } from './plate';
 import { createSheet } from './sheet';
 import { createStage, type Shot, type State } from './stage';
+import type { Tool } from './tools';
 import { NOUNS, strings, type Key } from './strings';
 import { createWorldCount } from './world';
 
@@ -52,6 +53,7 @@ const seed = Number(query.get('seed')) || Math.floor(Math.random() * 2 ** 32);
 let keyboard = false;
 
 let kind: Kind = 'bottle';
+let tool: Tool = 'hammer';
 /** the player's words and their kind of trouble: held in memory, never stored or sent */
 let words = '';
 let category: Category = 'other';
@@ -80,6 +82,10 @@ const picker = createPicker(el('.picker'), (next) => {
   picker.choose(kind);
   stage.set(kind, label());
   nameHit();
+}, () => {
+  tool = tool === 'hammer' ? 'stamp' : 'hammer';
+  holdTool();
+  live.textContent = i18n.t(`tool_${tool}`);
 });
 
 const sheet = createSheet(el<HTMLDialogElement>('.sheet'), () => i18n.lang, (chosen) => {
@@ -125,7 +131,7 @@ function onSmash(_shot: Shot): void {
   smashes++;
   world.add(category);
   const reward = (REWARDS as readonly number[]).indexOf(smashes);
-  crash(reward < 0 ? undefined : (['combo3', 'combo5', 'combo10'] as const)[reward]);
+  crash(reward < 0 ? (tool === 'stamp' ? 'stamped' : 'crash') : (['combo3', 'combo5', 'combo10'] as const)[reward]);
   if (reward >= 0) paintDecor();
   combo.textContent = smashes > 1 ? `×${smashes.toLocaleString(i18n.lang === 'bn' ? 'bn-BD' : 'en-US')}` : '';
   showCount();
@@ -187,10 +193,19 @@ function paint(): void {
   stage.resize(now);
 }
 
+/** The tool in the player's hand, on its button and on the stage. */
+function holdTool(): void {
+  const word = i18n.t('verdict');
+  picker.hold(tool, medal(), `${i18n.t(`tool_${tool}`)}. ${i18n.t('swap')}`, label(), word);
+  stage.setTool(tool, word);
+}
+
+const medal = () => Math.min(62, now.field.y1 - now.floorY - 24);
+
 function paintPicker(): void {
-  const size = Math.min(62, now.field.y1 - now.floorY - 24);
-  picker.paint(size, label(), { bottle: i18n.t('name_bottle'), tv: i18n.t('name_tv'), clock: i18n.t('name_clock') });
+  picker.paint(medal(), label(), { bottle: i18n.t('name_bottle'), tv: i18n.t('name_tv'), clock: i18n.t('name_clock') });
   picker.choose(kind);
+  holdTool();
 }
 
 function paintWords(): void {

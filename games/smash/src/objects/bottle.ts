@@ -2,7 +2,6 @@
 import { CREAM, GREEN, GREEN_DEEP, INK, LIME, ORANGE, PINK, PINK_DEEP, RED, YELLOW } from '../art/palette';
 import { HALF, outline, TALL } from '../shape';
 import { shatter } from '../shatter';
-import { breakGlass } from '../sounds';
 import { letter } from '../words';
 import { trace } from './brush';
 import { sheet, type Label, type Smashable } from './types';
@@ -80,5 +79,4 @@ export const bottle: Smashable = {
   parts: (hit, power, rand) => shatter(outline, hit, 27 + power * 16 + rand() * 2, rand).map((p) => ({ points: p.points, edge: '#D9FFE6' })),
   collapse: 0,
   crumbs: ['#fff', '#D9FFE6', YELLOW, '#8FE3B0'],
-  sound: (sound, power) => sound.play((ac, out) => breakGlass(ac, out, power)),
 };

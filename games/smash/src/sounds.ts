@@ -1,4 +1,7 @@
-/** Glass, generated on the spot; no files. Every break is a little different. */
+/** What is heard, all generated; no files. The breaking itself is worked out in crash.ts. */
+import { breaking, landing, RATE, type Tool } from './crash';
+import type { Kind } from './objects/types';
+
 let noise: AudioBuffer | undefined;
 
 function hiss(ctx: AudioContext): AudioBuffer {
@@ -40,34 +43,114 @@ function ping(ctx: AudioContext, out: AudioNode, at: number, freq: number, peak:
   }
 }
 
-export function breakGlass(ctx: AudioContext, out: AudioNode, power: number): void {
+/** Everything that breaks goes through here: squeezed and lifted so that it is loud on a phone, in a small hard room. */
+const buses = new WeakMap<BaseAudioContext, AudioNode>();
+function bus(ctx: AudioContext, out: AudioNode): AudioNode {
+  const known = buses.get(ctx);
+  if (known) return known;
+  const press = ctx.createDynamicsCompressor();
+  press.threshold.value = -9;
+  press.knee.value = 8;
+  press.ratio.value = 3;
+  press.attack.value = 0.008;
+  press.release.value = 0.12;
+  const room = ctx.createConvolver();
+  const walls = ctx.createBuffer(1, Math.round(ctx.sampleRate * 0.5), ctx.sampleRate);
+  const data = walls.getChannelData(0);
+  for (let i = 0; i < data.length; i++) data[i] = (Math.random() * 2 - 1) * Math.exp((-i / data.length) * 7);
+  room.buffer = walls;
+  const send = ctx.createGain();
+  send.gain.value = 0.1;
+  // nothing leaves above full level, however much lands at once
+  const lid = ctx.createWaveShaper();
+  lid.curve = Float32Array.from({ length: 1025 }, (_, i) => Math.tanh(((i - 512) / 512) * 1.5) / Math.tanh(1.5));
+  const lift = ctx.createGain();
+  lift.gain.value = 1.38;
+  press.connect(lid);
+  press.connect(send).connect(room).connect(lid);
+  lid.connect(lift).connect(out);
+  buses.set(ctx, press);
+  return press;
+}
+
+/** Samples made ready while nothing moves: they take a phone a moment. */
+const tapes = new Map<string, Float32Array>();
+function tape(name: Kind | Tool): Float32Array {
+  let made = tapes.get(name);
+  if (!made) tapes.set(name, (made = name === 'hammer' || name === 'stamp' ? landing(name, Math.random) : breaking(name, Math.random)));
+  return made;
+}
+export const prepare = (kind: Kind, tool: Tool): void => void (tape(kind), tape(tool));
+
+export interface Blow {
+  kind: Kind;
+  tool: Tool;
+  power: number;
+  /** below 1 for the slow replay: the same noise, slowed and deepened */
+  speed: number;
+}
+
+/** The blow and the breaking. Returns how to cut it short. */
+export function boom(ctx: AudioContext, out: AudioNode, { kind, tool, power, speed }: Blow): () => void {
   const now = ctx.currentTime + 0.005;
-  const loud = 0.55 + power * 0.45;
-  // the blow, the crack, the spray
-  const thud = ctx.createOscillator();
-  thud.frequency.setValueAtTime(190 + Math.random() * 40, now);
-  thud.frequency.exponentialRampToValueAtTime(45, now + 0.14);
-  thud.connect(envelope(ctx, out, now, 0.55 * loud, 0.18));
-  thud.start(now);
-  thud.stop(now + 0.2);
-  burstOfNoise(ctx, out, now, 'highpass', 1800 + Math.random() * 900, 0.65 * loud, 0.09);
-  burstOfNoise(ctx, out, now + 0.02, 'bandpass', 4200 + Math.random() * 2500, 0.5 * loud, 0.32 + power * 0.2);
-  const count = 12 + Math.round(power * 12);
-  for (let i = 0; i < count; i++) {
-    const late = Math.pow(Math.random(), 1.7) * 0.6;
-    ping(ctx, out, now + 0.02 + late, 1700 + Math.random() * 5200, (0.11 - late * 0.12) * loud, 0.06 + Math.random() * 0.2);
-  }
+  const gain = ctx.createGain();
+  gain.gain.value = 0.3 + 0.7 * power * power;
+  const bright = ctx.createBiquadFilter();
+  bright.type = 'lowpass';
+  bright.frequency.value = 4500 + 15000 * power;
+  bright.connect(gain).connect(bus(ctx, out));
+  const voices = ([[kind, 1], [tool, 0.9]] as const).map(([name, level]) => {
+    const samples = tape(name);
+    const buffer = ctx.createBuffer(1, samples.length, RATE);
+    buffer.getChannelData(0).set(samples);
+    const source = ctx.createBufferSource();
+    source.buffer = buffer;
+    // no two the same
+    source.playbackRate.value = speed * (speed < 1 ? 1 : 0.93 + Math.random() * 0.14);
+    const part = ctx.createGain();
+    part.gain.value = level;
+    source.connect(part).connect(bright);
+    source.start(now);
+    return source;
+  });
+  return () => {
+    gain.gain.setTargetAtTime(0, ctx.currentTime, 0.04);
+    for (const v of voices) v.stop(ctx.currentTime + 0.3);
+  };
+}
+
+/** The tool coming down through the air. */
+export function whoosh(ctx: AudioContext, out: AudioNode): void {
+  const now = ctx.currentTime + 0.002;
+  const source = ctx.createBufferSource();
+  source.buffer = hiss(ctx);
+  const filter = ctx.createBiquadFilter();
+  filter.type = 'bandpass';
+  filter.Q.value = 1.2;
+  filter.frequency.setValueAtTime(420, now);
+  filter.frequency.exponentialRampToValueAtTime(2600, now + 0.1);
+  const gain = ctx.createGain();
+  gain.gain.setValueAtTime(0.0001, now);
+  gain.gain.exponentialRampToValueAtTime(1, now + 0.085);
+  gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.15);
+  source.connect(filter).connect(gain).connect(out);
+  source.start(now, Math.random() * 0.5);
+  source.stop(now + 0.16);
 }
 
 /** A shard landing. */
 export function clink(ctx: AudioContext, out: AudioNode, hard: number): void {
-  ping(ctx, out, ctx.currentTime + 0.003, 2600 + Math.random() * 3800, Math.min(0.07, hard / 14000), 0.05 + Math.random() * 0.08);
+  const now = ctx.currentTime + 0.003;
+  const level = Math.min(0.3, hard / 3600);
+  const to = bus(ctx, out);
+  burstOfNoise(ctx, to, now, 'highpass', 2400, level, 0.02);
+  ping(ctx, to, now, 1500 + Math.random() * 3800, level, 0.05 + Math.random() * 0.1);
 }
 
 export function swish(ctx: AudioContext, out: AudioNode): void {
   const now = ctx.currentTime + 0.005;
-  for (let i = 0; i < 3; i++) burstOfNoise(ctx, out, now + i * 0.11, 'bandpass', 1400 + i * 500, 0.22, 0.16);
-  for (let i = 0; i < 6; i++) ping(ctx, out, now + 0.08 + Math.random() * 0.3, 2500 + Math.random() * 3000, 0.03, 0.08);
+  for (let i = 0; i < 3; i++) burstOfNoise(ctx, out, now + i * 0.11, 'bandpass', 1400 + i * 500, 0.5, 0.16);
+  for (let i = 0; i < 6; i++) ping(ctx, out, now + 0.08 + Math.random() * 0.3, 2500 + Math.random() * 3000, 0.09, 0.08);
 }
 
 /** Rising strain while the blow is held. Returns how to stop it. */
@@ -104,89 +187,4 @@ export function strain(ctx: AudioContext, out: AudioNode): () => void {
     osc.stop(t + 0.1);
     tremor.stop(t + 0.1);
   };
-}
-
-/** A thump of wood or tin giving way. */
-function thud(ctx: AudioContext, out: AudioNode, at: number, from: number, peak: number, length: number): void {
-  const osc = ctx.createOscillator();
-  osc.frequency.setValueAtTime(from, at);
-  osc.frequency.exponentialRampToValueAtTime(from * 0.25, at + length);
-  osc.connect(envelope(ctx, out, at, peak, length));
-  osc.start(at);
-  osc.stop(at + length + 0.02);
-}
-
-/** A struck bell: partials that are not quite in tune, the pitch allowed to sag. */
-function bell(ctx: AudioContext, out: AudioNode, at: number, freq: number, peak: number, length: number, sag = 1): void {
-  for (const [ratio, level] of [[1, 1], [2.41, 0.5], [3.9, 0.25]] as const) {
-    const osc = ctx.createOscillator();
-    osc.frequency.setValueAtTime(freq * ratio, at);
-    osc.frequency.exponentialRampToValueAtTime(freq * ratio * sag, at + length);
-    osc.connect(envelope(ctx, out, at, peak * level, length / Math.sqrt(ratio)));
-    osc.start(at);
-    osc.stop(at + length + 0.02);
-  }
-}
-
-/** A spring let go: a tone that wobbles as it dies. */
-function boing(ctx: AudioContext, out: AudioNode, at: number, freq: number, peak: number): void {
-  const osc = ctx.createOscillator();
-  osc.type = 'triangle';
-  osc.frequency.setValueAtTime(freq, at);
-  const wobble = ctx.createOscillator();
-  wobble.frequency.setValueAtTime(26, at);
-  wobble.frequency.linearRampToValueAtTime(9, at + 0.5);
-  const depth = ctx.createGain();
-  depth.gain.setValueAtTime(freq * 0.45, at);
-  depth.gain.exponentialRampToValueAtTime(1, at + 0.5);
-  wobble.connect(depth).connect(osc.frequency);
-  osc.connect(envelope(ctx, out, at, peak, 0.55));
-  for (const node of [osc, wobble]) {
-    node.start(at);
-    node.stop(at + 0.58);
-  }
-}
-
-/** The tube: a blow, a falling whine as the picture shuts, a crack of spark, then glass and wood. */
-export function breakTv(ctx: AudioContext, out: AudioNode, power: number): void {
-  const now = ctx.currentTime + 0.005;
-  const loud = 0.6 + power * 0.4;
-  thud(ctx, out, now, 160, 0.6 * loud, 0.2);
-  burstOfNoise(ctx, out, now, 'highpass', 2500, 0.3 * loud, 0.05);
-  const whine = ctx.createOscillator();
-  whine.frequency.setValueAtTime(7800, now);
-  whine.frequency.exponentialRampToValueAtTime(130, now + 0.42);
-  whine.connect(envelope(ctx, out, now, 0.14 * loud, 0.46));
-  whine.start(now);
-  whine.stop(now + 0.5);
-  for (let i = 0; i < 6; i++) burstOfNoise(ctx, out, now + 0.42 + i * 0.022 + Math.random() * 0.01, 'bandpass', 3000 + Math.random() * 5000, 0.5 * loud, 0.03);
-  const split = now + 0.58;
-  thud(ctx, out, split, 95, 0.6 * loud, 0.34);
-  burstOfNoise(ctx, out, split, 'lowpass', 900, 0.6 * loud, 0.2);
-  for (let i = 0; i < 5; i++) thud(ctx, out, split + 0.05 + Math.random() * 0.3, 260 + Math.random() * 200, 0.2 * loud, 0.07);
-  burstOfNoise(ctx, out, split + 0.01, 'highpass', 2600, 0.5 * loud, 0.14);
-  for (let i = 0; i < 14; i++) {
-    const late = Math.random() * 0.5;
-    ping(ctx, out, split + late, 1900 + Math.random() * 4800, (0.09 - late * 0.12) * loud, 0.05 + Math.random() * 0.15);
-  }
-}
-
-/** The clock: glass, springs, loose gears, and one last sad ring. */
-export function breakClock(ctx: AudioContext, out: AudioNode, power: number): void {
-  const now = ctx.currentTime + 0.005;
-  const loud = 0.6 + power * 0.4;
-  // the alarm starts up in protest
-  for (let i = 0; i < 6; i++) bell(ctx, out, now + i * 0.045, 1320 + (i % 2) * 90, 0.12 * loud, 0.1);
-  const split = now + 0.3;
-  thud(ctx, out, split, 180, 0.55 * loud, 0.18);
-  burstOfNoise(ctx, out, split, 'highpass', 2400, 0.55 * loud, 0.1);
-  for (let i = 0; i < 4; i++) boing(ctx, out, split + 0.04 + i * 0.09 + Math.random() * 0.05, 220 + Math.random() * 420, 0.16 * loud);
-  for (let i = 0; i < 16; i++) {
-    const late = Math.random() * 0.7;
-    ping(ctx, out, split + late, 1500 + Math.random() * 3600, (0.08 - late * 0.08) * loud, 0.04 + Math.random() * 0.1);
-  }
-  // then, from the floor, slower and flatter each time
-  [0, 0.2, 0.46, 0.82].forEach((later, i) =>
-    bell(ctx, out, split + 0.85 + later, 1180 - i * 70, (0.17 - i * 0.03) * loud, i === 3 ? 1.1 : 0.3, i === 3 ? 0.86 : 0.97),
-  );
 }
