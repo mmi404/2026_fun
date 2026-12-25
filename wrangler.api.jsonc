@@ -8,6 +8,7 @@
   "workers_dev": false,
   "preview_urls": false,
   "minify": true,
+  "keep_names": false,
   "durable_objects": {
     "bindings": [{ "name": "TALLY", "class_name": "Tally" }, { "name": "BOMB", "class_name": "BombObject" }, { "name": "SKY", "class_name": "FireworkSky" }, { "name": "WREATH", "class_name": "Wreath" }]
   },
