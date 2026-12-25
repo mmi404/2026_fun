@@ -1,6 +1,6 @@
 # Progress
 
-**Now:** all six parts reviewed. To launch: `node scripts/go-live.mjs firework`, then push. Owner: run the rehearsal below before Dec 31.
+**Now:** all six parts reviewed. Online as its own website since 2026-12-25 (`docs/DEPLOY.md`). Owner: run the rehearsal below before Dec 31.
 
 | Part | Status | Commit | Notes |
 |---|---|---|---|

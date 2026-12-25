@@ -1,6 +1,6 @@
 # The server
 
-One Cloudflare Worker (`fun2026`, `wrangler.jsonc`). Pages and files are static assets from `dist/`: free, unlimited, and they never run code. Only `/api/*` reaches the Worker.
+One hidden Cloudflare Worker, `fun2026-api` (`wrangler.api.jsonc`), behind five Pages sites. Each site passes on only its own `/api/<game>/*` (`scripts/build-site.mjs`); everything else is a static file and runs no code. `wrangler.jsonc` is the local test version with every game on one address. Deploying: `docs/DEPLOY.md`.
 
 | Piece | What it does |
 |---|---|
@@ -21,7 +21,7 @@ Free plan: 100,000 Worker requests and 100,000 Durable Object requests a day, 10
 
 ## Add a Durable Object
 1. Write the class (`extends DurableObject<Env>`) and export it from `server/index.ts`.
-2. `wrangler.jsonc`: add a binding, and **append** a migration `{ "tag": "v2", "new_sqlite_classes": ["MyClass"] }`. SQLite only on the free plan. Never edit an old migration.
+2. `wrangler.jsonc` and `wrangler.api.jsonc`, the same in both: add a binding, and **append** a migration `{ "tag": "v2", "new_sqlite_classes": ["MyClass"] }`. SQLite only on the free plan. Never edit an old migration.
 3. Add the binding to `server/env.d.ts`. The handler reaches it through `context.env`.
 4. Keep the logic in a plain module taking `state.storage.sql`, so it can be tested (`server/fake.ts`).
 

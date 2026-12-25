@@ -1,6 +1,6 @@
 # Progress
 
-**Now:** all six parts reviewed and wired into the Worker. To launch: `node scripts/go-live.mjs funeral`, then push.
+**Now:** all six parts reviewed and wired into the Worker. Online as its own website since 2026-12-25 (`docs/DEPLOY.md`).
 
 | Part | Status | Commit | Notes |
 |---|---|---|---|

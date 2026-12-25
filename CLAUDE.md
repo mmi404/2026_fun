@@ -1,6 +1,6 @@
 # 2026_fun
 
-Five year-end web games on one site. `docs/SERIES.md` holds the overall plan, method and limits.
+Five year-end web games, each its own website (`docs/DEPLOY.md`). `docs/SERIES.md` holds the overall plan, method and limits.
 
 Before any work read, in order: `PROGRESS.md` (which game is current), then that game's `PROGRESS.md`, `DESIGN.md` (binding) and current part in `PLAN.md`.
 

@@ -1,6 +1,6 @@
 # Goodbye 2026: series plan and rules
 
-Five small year-end games in one repo and one website. Each game has its own folder, page and design; plumbing is shared.
+Five small year-end games in one repo. Each game has its own folder, website and design; plumbing is shared.
 
 | # | Folder | Game | Launch | Backend | Visual world |
 |---|---|---|---|---|---|
@@ -21,17 +21,17 @@ If time runs short, drop Bomb first, then Firework.
 6. Games are built in parallel, one subagent per game, each in its own git worktree (`/home/user/worktrees/<game>`, branch `game/<game>`) with its own `E2E_PORT`. Subagents do not commit; the lead reviews, commits on the branch and merges to `main` part by part. Subagents change only their own `games/<game>/` folder; changes to `shared/` or root files go through the lead.
 
 ## Shared technical decisions
-- Vite + TypeScript, no UI framework, Canvas or SVG for the art. Hosted on Cloudflare Workers with static assets.
+- Vite + TypeScript, no UI framework, Canvas or SVG for the art. Hosted on Cloudflare Pages, one project per game.
 - Unit tests: Vitest. Browser tests: Playwright, phone size first (360x740).
 - Fonts are self-hosted from `@fontsource/*`, only the weights used. All chosen fonts are OFL. Every Bangla font was checked for its Bengali subset.
 - `shared/` holds plumbing only: language, sharing, sound, seeded random. No shared look: colours, fonts and components stay inside each game.
-- One Vite build with one page per game (`/trial/`, `/smash/`, ...), deployed as one Worker. A home page links them once two games are live.
+- Each game is built as its own website (`scripts/build-site.mjs`, addresses in `games/sites.json`). The build with every game under one address (`npm run build`) is for local tests only.
 - English and Bangla from the first part, not added at the end.
 - No sign-up, no trackers, no AI calls. Private text stays on the device unless the player shares it.
 - The only measurement is anonymous totals: one beacon per visit, numbers only, off under DNT or GPC (`docs/SERVER.md`).
-- Server: one Worker for `/api/*`, SQLite Durable Objects only; each game adds `games/<name>/server.ts`. Deploy steps in `docs/DEPLOY.md`.
-- Home page: a table on 31 December; each live game is an object from its own world (`games/<name>/thing/`, one line in `home/things.ts`). No cards grid, no "coming soon".
-- `shared/site.ts` and the `SITE_URL` build variable set the public address. Files under `/assets/` are cached for a year; HTML is always re-checked; the policy allows only our own origin.
+- Server: one hidden Worker, `fun2026-api`, behind all five sites, SQLite Durable Objects only; each game adds `games/<name>/server.ts`. Deploy steps in `docs/DEPLOY.md`.
+- Home page (local build only since 2026-12-25): a table on 31 December; each live game is an object from its own world (`games/<name>/thing/`, one line in `home/things.ts`). No cards grid, no "coming soon".
+- `games/sites.json` sets the public addresses. Files under `/assets/` are cached for a year; HTML is always re-checked; the policy allows only our own origin.
 - First load under 300 KB excluding sound; works with reduced motion and with sound muted.
 
 ## Free hosting limits (Cloudflare docs source, checked 2026-12-24)

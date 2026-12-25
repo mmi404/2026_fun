@@ -1,6 +1,6 @@
 # Progress
 
-**Now:** all six parts reviewed. To launch: `node scripts/go-live.mjs bomb`, then push.
+**Now:** all six parts reviewed. Online as its own website since 2026-12-25 (`docs/DEPLOY.md`).
 
 | Part | Status | Commit | Notes |
 |---|---|---|---|
