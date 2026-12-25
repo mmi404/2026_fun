@@ -13,14 +13,15 @@ Each game folder is its own website on Cloudflare Pages (free plan). There is no
 The names are in `games/sites.json`. They go into the preview tags and onto every shared picture, so changing one breaks links already sent.
 
 ## How it works
-- Every push to `main` rebuilds all five. Build command `node scripts/build-site.mjs <game>`, output `sites/<game>`, preview builds off. Nothing else needs setting: the address comes from `games/sites.json`.
+- **A push does not rebuild the sites yet** (checked 2026-12-25). Cloudflare can read this public repo but gets no notice of pushes, most likely because its GitHub app was given only some repositories. Start a build through the Cloudflare connector: `POST /accounts/{id}/pages/projects/<project>/deployments` with form field `branch=main`. To make pushes rebuild all five: GitHub > **Settings** > **Applications** > **Cloudflare Workers and Pages** > **Configure**, and add `2026_fun`.
+- Settings of each project: build command `node scripts/build-site.mjs <game>`, output `sites/<game>`, preview builds off. Nothing else needs setting: the address comes from `games/sites.json`.
 - `npm run sites` makes the same five folders here. `scripts/build-site.test.ts` checks them.
 - Behind them is one hidden Worker, `fun2026-api` (`wrangler.api.jsonc`), which keeps counts, bombs, the sky and the flowers. It has no public address. Each site has a service binding `API` to it, and passes on only `/api/<its own game>/*`.
 - **The hidden Worker does not update on push.** After a change under `server/`, `games/*/server.ts` or `games/*/src/server/`, run `npm run deploy` on a computer signed in with `npx wrangler login`, or upload it through the connector.
 - Daily limit, all five together: 100,000 API requests, until 6 AM Dhaka. Above it pages still open and games still play, but counting, bombs, orders and flowers stop.
 
 ## Changing or stopping one site
-- Bad version: **Workers & Pages** > the project > **Deployments** > three dots beside the last good one > **Rollback**. The next push replaces it, so fix or revert in Git too.
+- Bad version: **Workers & Pages** > the project > **Deployments** > three dots beside the last good one > **Rollback**. The next build replaces it, so fix or revert in Git too.
 - Own domain later: the project > **Custom domains**. Change `games/sites.json` handling in `scripts/build-site.mjs` at the same time, or previews keep the old address.
 - Facebook remembers old previews; refresh at https://developers.facebook.com/tools/debug/.
 
