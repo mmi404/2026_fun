@@ -267,7 +267,7 @@ export function createStage(opts: StageOptions) {
   function explode(): void {
     const gentle = opts.still();
     world = createWorld(
-      { left: l.field.x0 + 2, right: l.field.x1 - 2, top: l.tin + 4, floor: l.floorY + 2 },
+      { left: l.field.x0 + 2, right: l.field.x1 - 2, top: 4, floor: l.floorY + 2 },
       gentle ? 600 : 2400,
     );
     const { parts } = shot!;
@@ -327,7 +327,7 @@ export function createStage(opts: StageOptions) {
     const made = shards;
     const bodies = kept.bodies.map((b) => ({ ...b }));
     world = createWorld(
-      { left: l.field.x0 + 2, right: l.field.x1 - 2, top: l.tin + 4, floor: l.floorY + 2 },
+      { left: l.field.x0 + 2, right: l.field.x1 - 2, top: 4, floor: l.floorY + 2 },
       world.gravity,
     );
     world.bodies = bodies;

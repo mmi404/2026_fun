@@ -1,5 +1,5 @@
-/** The strokes the painter uses on every object: outlines, fills, flowers. */
-import { INK, LIME } from '../art/palette';
+/** The strokes the painter uses on every object: outlines, fills. */
+import { INK } from '../art/palette';
 import type { Pt } from '../geom';
 
 export type Ctx = CanvasRenderingContext2D;
@@ -48,33 +48,6 @@ export function fill(ctx: Ctx, color: string, path: string, width = 0): void {
     ctx.lineWidth = width;
     ctx.stroke(p);
   }
-}
-
-export function blossom(ctx: Ctx, x: number, y: number, r: number, petal: string, heart: string): void {
-  for (let i = 0; i < 6; i++) {
-    const a = (i / 6) * Math.PI * 2;
-    ctx.beginPath();
-    ctx.ellipse(x + Math.cos(a) * r * 0.62, y + Math.sin(a) * r * 0.62, r * 0.5, r * 0.34, a, 0, Math.PI * 2);
-    enamel(ctx, petal, 1.2);
-  }
-  disc(ctx, x, y, r * 0.34, heart, 1.2);
-}
-
-export function leafAt(ctx: Ctx, x: number, y: number, len: number, turn: number): void {
-  ctx.save();
-  ctx.translate(x, y);
-  ctx.rotate(turn);
-  ctx.beginPath();
-  ctx.moveTo(0, 0);
-  ctx.quadraticCurveTo(len * 0.5, -len * 0.45, len, 0);
-  ctx.quadraticCurveTo(len * 0.5, len * 0.45, 0, 0);
-  enamel(ctx, LIME, 1.3);
-  ctx.beginPath();
-  ctx.moveTo(1, 0);
-  ctx.lineTo(len * 0.8, 0);
-  ctx.lineWidth = 0.8;
-  ctx.stroke();
-  ctx.restore();
 }
 
 /** A polygon standing for a circle. */

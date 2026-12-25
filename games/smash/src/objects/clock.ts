@@ -1,10 +1,10 @@
 /** A twin-bell alarm clock: bells, hands, springs and wheels fly, and it rings once more. */
-import { BLUE, CREAM, GREEN, INK, ORANGE, PINK, RED, RED_DEEP, SKY, YELLOW } from '../art/palette';
+import { BLUE, CREAM, INK, ORANGE, PINK, RED, RED_DEEP, YELLOW } from '../art/palette';
 import type { Pt } from '../geom';
 import { shatter } from '../shatter';
 import { breakClock } from '../sounds';
 import { letter } from '../words';
-import { bar, blossom, box, disc, enamel, line, ring, trace, type Ctx } from './brush';
+import { bar, box, disc, enamel, line, ring, trace, type Ctx } from './brush';
 import { lay, sheet, type Art, type Label, type Part, type Smashable } from './types';
 
 const HALF = 132;
@@ -12,7 +12,7 @@ const TALL = 294;
 const HUB: Pt = { x: 0, y: 170 };
 const RIM = 106;
 const DIAL = 86;
-const PLATE = { x: -114, y: 180, w: 228, h: 68 };
+const PLATE = { x: -114, y: 174, w: 228, h: 88 };
 const p = (x: number, y: number): Pt => ({ x, y });
 
 /** one minute to midnight */
@@ -83,7 +83,7 @@ function foot(g: Ctx, [from, to]: [Pt, Pt]): void {
   disc(g, to.x, to.y, 9, ORANGE, 2.6);
 }
 
-/** Rim, beading and dial. */
+/** Rim and dial. */
 function body(g: Ctx, { words, year, font }: Label): void {
   disc(g, HUB.x, HUB.y, RIM, RED, 4);
   g.beginPath();
@@ -91,16 +91,7 @@ function body(g: Ctx, { words, year, font }: Label): void {
   g.arc(HUB.x - 6, HUB.y - 6, DIAL + 6, 2.4, -0.3, true);
   enamel(g, RED_DEEP, 0);
   disc(g, HUB.x, HUB.y, DIAL + 7, YELLOW, 2.4);
-  for (let i = 0; i < 12; i++) {
-    const c = at((i / 12) * Math.PI * 2 + Math.PI / 12, RIM - 7);
-    blossom(g, c.x, c.y, 6.5, i % 2 ? PINK : CREAM, i % 2 ? YELLOW : RED);
-  }
   disc(g, HUB.x, HUB.y, DIAL, CREAM, 3);
-  g.strokeStyle = SKY;
-  g.lineWidth = 2;
-  g.beginPath();
-  g.arc(HUB.x, HUB.y, DIAL - 7, 0, Math.PI * 2);
-  g.stroke();
   const bangla = /[\u0980-\u09ff]/.test(year);
   g.font = "700 19px 'Baloo Da 2'";
   g.textAlign = 'center';
@@ -112,7 +103,7 @@ function body(g: Ctx, { words, year, font }: Label): void {
     const c = at((n / 12) * Math.PI * 2, DIAL - 18);
     g.fillText(bangla ? n.toLocaleString('bn-BD') : String(n), c.x, c.y + 1);
   }
-  if (!words) letter(g, year, { x: -46, y: 188, w: 92, h: 40 }, { font, top: RED, bottom: GREEN, keyline: CREAM });
+  if (!words) letter(g, year, { x: -46, y: 188, w: 92, h: 40 }, { font, color: RED, flat: true });
 }
 
 /** The name plate tied across the clock, for the player's words. */
@@ -121,7 +112,7 @@ function plate(g: Ctx, { words, font }: Label): void {
   box(g, x, y, w, h, 12, PINK, 3);
   box(g, x + 5, y + 5, w - 10, h - 10, 8, CREAM, 2);
   for (const sx of [x + 2.8, x + w - 2.8]) disc(g, sx, y + h / 2, 2.4, YELLOW, 1);
-  letter(g, words, { x: x + 8, y: y + 6, w: w - 16, h: h - 12 }, { font, top: RED, bottom: BLUE, keyline: CREAM, lines: 2 });
+  letter(g, words, { x: x + 8, y: y + 6, w: w - 16, h: h - 12 }, { font, color: RED, flat: true, lines: 2 });
 }
 
 function fittings(g: Ctx, shake = 0): void {

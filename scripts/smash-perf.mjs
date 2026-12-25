@@ -7,7 +7,6 @@ const exe = '/opt/pw-browsers/chromium';
 const browser = await chromium.launch(existsSync(exe) ? { executablePath: exe } : {});
 const variants = {
   asIs: '',
-  noGloss: '.gloss{display:none}',
   noBackdrop: '.backdrop{display:none}',
   noCrash: '.crash{display:none}',
   noGlass: '.glass{display:none}',

@@ -6,7 +6,7 @@
 import { siteAddress } from '../../../shared/site';
 import type { Lang } from '../../../shared/i18n';
 import { backdrop } from './art/backdrop';
-import { BLUE, BLUE_DEEP, CREAM, INK, ORANGE, PINK, RED, SKY, YELLOW } from './art/palette';
+import { BLUE_DEEP, CREAM, INK, ORANGE, RED, YELLOW } from './art/palette';
 import { centroid, type Pt } from './geom';
 import { layout, type Layout } from './layout';
 import { OBJECTS } from './objects';
@@ -26,9 +26,9 @@ const W = 360;
 const H = 640;
 const SCALE = 3;
 
-/** The painted panel, as a picture: the same SVG the page shows, at any shape. */
+/** The painted panel, as a picture: the page's own SVG, at any shape, without its sun: a burst goes there. */
 export async function panel(l: Layout, scale: number, strip = true): Promise<HTMLImageElement> {
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${l.w * scale}" height="${l.h * scale}" viewBox="0 0 ${l.w} ${l.h}">${backdrop(l, strip)}</svg>`;
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${l.w * scale}" height="${l.h * scale}" viewBox="0 0 ${l.w} ${l.h}">${backdrop(l, { strip, sun: false })}</svg>`;
   const url = URL.createObjectURL(new Blob([svg], { type: 'image/svg+xml' }));
   try {
     const image = new Image();
@@ -101,8 +101,8 @@ export async function paintCard(shot: Shot, words: CardWords): Promise<HTMLCanva
   const unit = Math.min((room.bottom - room.top - 16) / object.tall, 272 / (2 * object.half));
   const top = centre.y - (object.tall * unit) / 2;
   // a burst behind, and a calm dark heart to it so that every piece stands clear
-  star(g, centre, 186, 17, YELLOW);
-  star(g, centre, 162, 15, ORANGE);
+  star(g, centre, 164, 17, YELLOW);
+  star(g, centre, 146, 15, ORANGE);
   g.beginPath();
   g.arc(centre.x, centre.y, 126, 0, Math.PI * 2);
   g.fillStyle = BLUE_DEEP;
@@ -110,13 +110,6 @@ export async function paintCard(shot: Shot, words: CardWords): Promise<HTMLCanva
   g.lineWidth = 3;
   g.strokeStyle = INK;
   g.stroke();
-  g.beginPath();
-  g.arc(centre.x, centre.y, 117, 0, Math.PI * 2);
-  g.strokeStyle = CREAM;
-  g.setLineDash([0, 11]);
-  g.lineWidth = 3.5;
-  g.stroke();
-  g.setLineDash([]);
 
   const art = object.paint(unit * SCALE, shot.label);
   const mid = { x: 0, y: object.tall / 2 };
@@ -156,10 +149,10 @@ export async function paintCard(shot: Shot, words: CardWords): Promise<HTMLCanva
   }
 
   // the headline
-  letter(g, t.cardTop, { x: 46, y: 38, w: 268, h: 52 }, { font: words.font, top: CREAM, bottom: SKY });
-  letter(g, said, { x: 40, y: 88, w: 280, h: 112 }, { font: words.font, top: YELLOW, bottom: ORANGE });
+  letter(g, t.cardTop, { x: 46, y: 38, w: 268, h: 52 }, { font: words.font, color: CREAM });
+  letter(g, said, { x: 40, y: 88, w: 280, h: 112 }, { font: words.font, color: YELLOW });
 
-  // the count on the pond, then the question on the bumper
+  // the count, then the question
   const plate = (x: number, y: number, w: number, h: number, color: string) => {
     g.beginPath();
     g.roundRect(x + 3, y + 3, w, h, 12);
@@ -192,11 +185,8 @@ export async function paintCard(shot: Shot, words: CardWords): Promise<HTMLCanva
   g.roundRect(20, bumper.y + 13, W - 40, H - bumper.y - 26, 8);
   g.fillStyle = CREAM;
   g.fill();
-  g.strokeStyle = PINK;
-  g.lineWidth = 3;
-  g.stroke();
   const tall = H - bumper.y - 26;
-  letter(g, t.cardInvite, { x: 28, y: bumper.y + 13, w: W - 56, h: address ? tall * 0.62 : tall }, { font: words.font, top: RED, bottom: BLUE, keyline: CREAM, ink: INK, lines: 1 });
+  letter(g, t.cardInvite, { x: 28, y: bumper.y + 13, w: W - 56, h: address ? tall * 0.62 : tall }, { font: words.font, color: RED, flat: true, lines: 1 });
   if (address) plain(address, { x: 28, y: bumper.y + 13 + tall * 0.6, w: W - 56, h: tall * 0.4 }, 16, INK);
   return canvas;
 }

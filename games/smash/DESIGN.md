@@ -1,8 +1,8 @@
 # Design: smash a rickshaw painting
 
-**Reference:** Dhaka rickshaw painting (UNESCO list, 2023): red-heavy, luminous enamel on metal, flowers, birds, film-poster lettering, words split into differently coloured top and bottom halves.
+**Reference:** Dhaka rickshaw painting (UNESCO list, 2023): red-heavy, luminous enamel on metal, flowers, birds, film-poster lettering, bold solid words.
 
-**Idea:** each object is a painted rickshaw panel. Your hated thing is lettered onto it like a film title. When you smash it, painted tin and glass fly off with the pattern still on every shard.
+**Idea:** each object is painted like a rickshaw film poster. Your hated thing is lettered onto it like a film title. When you smash it, painted tin and glass fly off with the paint still on every shard.
 
 | Role | Colour |
 |---|---|
@@ -13,8 +13,9 @@
 | Leaf green | `#0B7A43` |
 | Outline ink | `#1B1036` |
 
-**Type:** Shrikhand / Galada for painted titles, always two-tone split with a hard drop shadow, never below 28 px; Baloo Da 2 for everything else in both languages.
+**Type:** Shrikhand / Galada for painted titles, one solid colour each: yellow or cream with an ink edge and shadow on red, plain red with neither on a pale label. No two-tone letters or white keylines (owner's choice, 2026-12-25: "too colorful"); Baloo Da 2 for everything else in both languages.
 
-**Layout:** the screen is the back panel of a rickshaw: ornate painted border, object in the middle, counter painted on the bumper strip.
+**Layout:** one plain red wall, one plain cream sun, a yellow ledge with the hint, a blue base with the three choices and the count, and the thing to smash as large as the space allows. The colours and the lettering carry the rickshaw art.
+**Focus rule** (the owner's choices on trying it, 2026-12-25; they replace the painted panel of the first version): no borders, rivets, flowers, birds or patterns; nothing behind the object but the sun, nothing behind the player's words but a plain label, screen or sign; every text one solid colour; buttons have one plain outline. Rewards sit beside the title, never over the object.
 **Motion:** hold to charge, release to hit; brief freeze on impact, then shards, then a slow-motion replay for video. **Sound:** a distinct break for glass, TV and alarm clock.
 **Share card:** the wreckage and "I smashed ___". **Avoid:** grey rage-room concrete, caution tape, neon-on-black, copying a named artist's painting.

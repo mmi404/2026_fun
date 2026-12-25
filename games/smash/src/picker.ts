@@ -1,16 +1,6 @@
-/** Three little enamel plates on the pond, each with its object painted on it; the chosen one is garlanded. */
+/** Three little enamel plates below the ledge, each with its object painted on it; the chosen one has a yellow ring. */
 import { OBJECTS } from './objects';
 import { KINDS, MARGIN, type Kind, type Label } from './objects/types';
-
-/** A marigold collar: a ring of round petals. */
-function collar(): string {
-  let out = '';
-  for (let i = 0; i < 14; i++) {
-    const a = (i / 14) * Math.PI * 2;
-    out += `<circle cx="${(32 + Math.cos(a) * 27).toFixed(1)}" cy="${(32 + Math.sin(a) * 27).toFixed(1)}" r="5.4"/>`;
-  }
-  return `<svg class="collar" viewBox="-2 -2 68 68" aria-hidden="true">${out}</svg>`;
-}
 
 export function createPicker(host: HTMLElement, onPick: (kind: Kind) => void) {
   const buttons = KINDS.map((kind) => {
@@ -18,7 +8,7 @@ export function createPicker(host: HTMLElement, onPick: (kind: Kind) => void) {
     button.type = 'button';
     button.className = 'pick';
     button.dataset.kind = kind;
-    button.innerHTML = `${collar()}<canvas aria-hidden="true"></canvas>`;
+    button.innerHTML = '<canvas aria-hidden="true"></canvas>';
     button.addEventListener('click', () => onPick(kind));
     host.append(button);
     return button;

@@ -1,7 +1,7 @@
 /**
  * Sign-painter lettering on a canvas, for the player's own words: whole words only, never split into
- * letters, so Bangla joins and emoji stay whole. Two colours turning at one hard line, a keyline,
- * an ink edge and a solid drop shadow, like the painted titles.
+ * letters, so Bangla joins and emoji stay whole. One solid colour; on a busy or coloured ground
+ * an ink edge and a solid drop shadow too, like the painted titles.
  */
 import { INK } from './art/palette';
 
@@ -57,10 +57,9 @@ export function fit(
 
 export interface Lettered {
   font: string;
-  top: string;
-  bottom: string;
-  keyline?: string;
-  ink?: string;
+  color: string;
+  /** on a pale plain ground: the colour alone, no edge or shadow */
+  flat?: boolean;
   max?: number;
   lines?: number;
 }
@@ -75,15 +74,21 @@ export function letter(
   style: Lettered,
 ): void {
   if (!text.trim()) return;
-  const ink = style.ink ?? INK;
   const face = (size: number) => `${size}px ${style.font}`;
   const leading = isBangla(text) ? 1.18 : 1.04;
   ctx.save();
   ctx.font = face(100);
-  const inner = { w: box.w * 0.9, h: box.h * (isBangla(text) ? 0.74 : 0.82) };
+  const inner = { w: box.w * (style.flat ? 0.95 : 0.9), h: box.h * (isBangla(text) ? (style.flat ? 0.95 : 0.74) : 0.82) };
   const found = fit(text, inner, (line) => ctx.measureText(line).width, leading, style.lines ?? 3);
-  const size = Math.min(found.size, style.max ?? found.size);
   const { lines } = found;
+  let size = Math.min(found.size, style.max ?? found.size);
+  if (style.flat) {
+    // Bangla signs reach far above and below: what counts is where the ink really ends
+    const first = ctx.measureText(lines[0]!);
+    const last = ctx.measureText(lines[lines.length - 1]!);
+    const tall = (first.actualBoundingBoxAscent + last.actualBoundingBoxDescent) / 100 + leading * (lines.length - 1);
+    size = Math.min(size, (box.h * 0.8) / tall);
+  }
 
   const matrix = ctx.getTransform();
   const scale = Math.hypot(matrix.a, matrix.b) || 1;
@@ -111,41 +116,24 @@ export function letter(
   const first = box.y + (box.h - block) / 2 + sizes[0]!.actualBoundingBoxAscent;
   const cx = box.x + box.w / 2;
 
-  // the silhouette of everything, emoji too, becomes the ink edge and the shadow
-  const shade = layer();
-  shade.g.lineWidth = size * 0.17;
-  lines.forEach((line, i) => {
-    shade.g.strokeText(line, cx, first + i * step);
-    shade.g.fillText(line, cx, first + i * step);
-  });
-  shade.g.globalCompositeOperation = 'source-in';
-  shade.g.fillStyle = ink;
-  shade.g.fillRect(box.x - pad, box.y - pad, box.w + 2 * pad, box.h + 2 * pad);
-  const stamp = (canvas: HTMLCanvasElement, dx: number, dy: number) =>
-    ctx.drawImage(canvas, box.x - pad + dx, box.y - pad + dy, canvas.width / scale, canvas.height / scale);
-  const depth = size * 0.1;
-  for (let k = 4; k >= 0; k--) stamp(shade.canvas, (depth * k) / 4, (depth * k) / 4);
-
-  const paint = layer();
-  lines.forEach((line, i) => {
-    const y = first + i * step;
-    const turn = y - size * (isBangla(line) ? 0.3 : 0.34);
-    paint.g.strokeStyle = style.keyline ?? '#fff';
-    paint.g.lineWidth = size * 0.08;
-    paint.g.strokeText(line, cx, y);
-    for (const [color, from, to] of [
-      [style.top, y - size * 1.4, turn],
-      [style.bottom, turn, y + size * 0.8],
-    ] as const) {
-      paint.g.save();
-      paint.g.beginPath();
-      paint.g.rect(box.x - pad, from, box.w + 2 * pad, to - from);
-      paint.g.clip();
-      paint.g.fillStyle = color;
-      paint.g.fillText(line, cx, y);
-      paint.g.restore();
+  if (!style.flat) {
+    // the silhouette of everything, emoji too, becomes the ink edge and the shadow
+    const shade = layer();
+    shade.g.lineWidth = size * 0.17;
+    lines.forEach((line, i) => {
+      shade.g.strokeText(line, cx, first + i * step);
+      shade.g.fillText(line, cx, first + i * step);
+    });
+    shade.g.globalCompositeOperation = 'source-in';
+    shade.g.fillStyle = INK;
+    shade.g.fillRect(box.x - pad, box.y - pad, box.w + 2 * pad, box.h + 2 * pad);
+    const depth = size * 0.1;
+    for (let k = 4; k >= 0; k--) {
+      const off = (depth * k) / 4;
+      ctx.drawImage(shade.canvas, box.x - pad + off, box.y - pad + off, shade.canvas.width / scale, shade.canvas.height / scale);
     }
-  });
-  stamp(paint.canvas, 0, 0);
+  }
+  probe.fillStyle = style.color;
+  lines.forEach((line, i) => probe.fillText(line, cx, first + i * step));
   ctx.restore();
 }

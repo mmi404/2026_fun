@@ -22,7 +22,7 @@ async function paint() {
     import('/shared/random.ts'),
     load('art/palette'),
   ]);
-  const { BLUE, CREAM, INK, ORANGE, RED, SKY, YELLOW } = palette;
+  const { BLUE, BLUE_DEEP, CREAM, INK, ORANGE, RED, SKY, YELLOW } = palette;
   const font = 'Shrikhand, Galada, cursive';
   const bangla = 'Galada, Shrikhand, cursive';
   await Promise.all(
@@ -93,7 +93,7 @@ async function paint() {
     star(g, at, r * 0.86, 15, ORANGE);
     g.beginPath();
     g.arc(at.x, at.y, r * 0.7, 0, Math.PI * 2);
-    g.fillStyle = CREAM;
+    g.fillStyle = BLUE_DEEP;
     g.fill();
     g.lineWidth = 2.5;
     g.strokeStyle = INK;
@@ -102,9 +102,7 @@ async function paint() {
   const layout = (w, h, over) => ({
     w,
     h,
-    tin: 6,
-    band: 27,
-    edge: 33,
+    edge: 10,
     title: { y: 37, h: 100 },
     board: { y: 0, h: 0 },
     ...over,
@@ -136,7 +134,7 @@ async function paint() {
     bumper: { y: 251, h: 64 },
     bottle: { cx: 300, base: 224, h: 190 },
   });
-  og.g.drawImage(await panel(wide, 2), 0, 0);
+  og.g.drawImage(await panel(wide, 2, false), 0, 0);
   og.g.scale(2, 2);
   og.g.lineJoin = og.g.lineCap = 'round';
   burst(og.g, { x: 300, y: 176 }, 112);
@@ -144,21 +142,16 @@ async function paint() {
   whole(og.g, 'clock', 464, 228, 122, 0.1, 2);
   flying(og.g, { cx: 300, cy: 172, tall: 134, scale: 2 });
   crumbs(og.g, 300, 170, 1.1);
-  letter(og.g, 'Smash 2026', { x: 92, y: 26, w: 416, h: 84 }, { font, top: YELLOW, bottom: ORANGE, lines: 1 });
+  letter(og.g, 'Smash 2026', { x: 92, y: 26, w: 416, h: 84 }, { font, color: YELLOW, lines: 1 });
   og.g.beginPath();
   og.g.roundRect(78, 263, 444, 38, 9);
   og.g.fillStyle = CREAM;
   og.g.fill();
-  og.g.strokeStyle = INK;
-  og.g.lineWidth = 2.4;
-  og.g.stroke();
-  letter(og.g, 'ভাঙো ২০২৬ · তুমি কী ভাঙবে?', { x: 86, y: 263, w: 428, h: 38 }, { font: bangla, top: RED, bottom: BLUE, keyline: CREAM, lines: 1 });
+  letter(og.g, 'ভাঙো ২০২৬ · তুমি কী ভাঙবে?', { x: 86, y: 263, w: 428, h: 38 }, { font: bangla, color: RED, flat: true, lines: 1 });
 
   // the home table's object: a painted tin plate off the back of a rickshaw
   const plate = make(280, 210, 2);
   const small = layout(280, 210, {
-    band: 24,
-    edge: 30,
     field: { x0: 30, x1: 250, y0: 58, y1: 204 },
     floorY: 168,
     bumper: { y: 204, h: 6 },

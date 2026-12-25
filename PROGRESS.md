@@ -13,6 +13,7 @@
 | funeral | 6 of 6 | https://funeral.mmi404.com |
 
 ## Decisions
+- 2026-12-25: Smash made calmer after the owner tried it: plain background, no borders, bigger and wider bottle, larger words in solid colours instead of two-tone (see its DESIGN.md, "Focus rule").
 - 2026-12-25: the games stay free and without adverts; income is to come from branded versions. Each game carries one line, "Made by mmi404 · Want one for your brand?", to www.mmi404.com (owner's choice). Hidden on the serious pages (Trial, Funeral), while a bomb is ticking, and on screens 640 px high or less.
 - 2026-12-25: each game has its own address on mmi404.com (owner's choice).
 - 2026-12-24: one repo instead of five (owner's choice).

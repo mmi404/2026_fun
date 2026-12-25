@@ -12,6 +12,8 @@
 | 6 | code done, not deployed | | share picture, slow replay, preview picture, home table plate (code side; no deploy) |
 
 ## Decisions
+- 2026-12-25 (owner's first try on a phone): "the over congested bg is making it hard to feel what I am breaking, focus on the bottle and the text", then "the texts are too colorful also, better to keep solid colors", then "remove the over designed borders also". So: no peacocks, rays, pond, TV river scene, flower strip, tin edge, rivets, scallops or double-lined buttons; `src/art/motifs.ts` is gone; a wider bottle (half width 80, was 55) with one 144 x 126 label; a taller clock sign; every lettering is one solid colour (red and flat on pale labels, yellow or cream with an ink edge on red). Later notes about two-tone lettering, the pond, garlands and borders are history.
+- Found on the way: two pieces of the TV case were twisted polygons, whose centre lay outside them; fixed, with `src/objects/tv.test.ts`.
 - 2026-12-24: visual direction and parts fixed after design research (see DESIGN.md).
 
 - 2026-12-24 (Parts 1-2): palette and type unchanged; shading steps in `src/art/palette.ts` are mixed from the six colours. The bumper slogan is split lettering in Baloo Da 2, not Shrikhand/Galada, because at 320 px it cannot reach 28 px. The bumper replaces the bottom flower border.
@@ -19,7 +21,7 @@
 ## Problems and lessons
 Part 1
 - `src/layout.ts` places everything; the drawing (`src/art/backdrop.ts`), the CSS variables and the physics all read it. `src/art/motifs.ts` holds the flowers and birds as `<use>` stamps.
-- Lettering (`src/art/lettering.ts`): one `<text>` per word with a hard-stop gradient, so Bangla joins survive. Never split into letters. Galada and Shrikhand pad their boxes unevenly, so the drawing is cropped with canvas `measureText` ink boxes, not `getBBox`.
+- Lettering (`src/art/lettering.ts`): one `<text>` per word, so Bangla joins survive. Never split into letters. Galada and Shrikhand pad their boxes unevenly, so the drawing is cropped with canvas `measureText` ink boxes, not `getBBox`.
 - No SVG filters; texture is one CSS background tile.
 - Research: nothing found describes back-panel borders or lettering technique in detail, so those follow DESIGN.md and judgement. Owner or a Dhaka eye should check.
 

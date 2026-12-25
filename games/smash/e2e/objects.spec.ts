@@ -1,4 +1,4 @@
-/** The three things: chosen from the pond, broken each its own way, replayed, and twenty in a row. */
+/** The three things: chosen below the ledge, broken each its own way, replayed, and twenty in a row. */
 import { expect, test } from '@playwright/test';
 import { collectErrors, goAgain, KINDS, open, panel, run, smash, smashAndSettle } from './helpers';
 

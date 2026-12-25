@@ -8,9 +8,6 @@
   --ink: #1b1036;
   --cream: #fff4cf;
   --words: 'Baloo Da 2', cursive;
-
-  /* brush drag and enamel pitting */
-  --brush: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='b' x='0' y='0'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.3 .09' numOctaves='2' seed='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 2.2 0 0 0 -1.2'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23b)' opacity='.2'/%3E%3C/svg%3E");
 }
 
 * {
@@ -45,19 +42,11 @@ body {
   overflow: hidden;
   background: var(--red);
 }
-.backdrop,
-.gloss {
+.backdrop {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
-}
-/* brush texture and the shine of enamel over everything */
-.gloss {
-  pointer-events: none;
-  background:
-    linear-gradient(112deg, transparent 12%, rgb(255 255 255 / 0.13) 19%, rgb(255 255 255 / 0.02) 27%, transparent 28%, transparent 62%, rgb(255 255 255 / 0.09) 66%, transparent 74%),
-    var(--brush);
 }
 .sr {
   position: absolute;
@@ -149,7 +138,7 @@ body {
   padding: 1px 1px 0;
   border: 1.5px solid var(--ink);
   border-radius: 3px;
-  background: linear-gradient(var(--ink), #3a2a62 30% 70%, var(--ink));
+  background: var(--ink);
   color: var(--yellow);
   font-size: 15px;
   line-height: 16px;
@@ -181,7 +170,7 @@ button:focus-visible {
   outline: 3px dashed var(--cream);
   outline-offset: 2px;
 }
-/* a small oval tin plate, pinned on */
+/* a small oval plate */
 .lang {
   position: absolute;
   left: 5px;
@@ -191,15 +180,10 @@ button:focus-visible {
   border-radius: 50%;
   background: var(--pink);
   border: 2.5px solid var(--ink);
-  box-shadow:
-    inset 0 0 0 2.5px var(--yellow),
-    inset 0 0 0 3.5px var(--ink),
-    3px 3px 0 var(--ink);
   color: #fff;
   font-size: 17px;
   line-height: 1;
   padding-top: 2px;
-  text-shadow: 1.5px 1.5px 0 var(--ink);
 }
 .mute {
   position: absolute;
@@ -213,17 +197,9 @@ button:focus-visible {
   display: block;
   width: 100%;
   height: 100%;
-  overflow: visible;
-  filter: drop-shadow(3px 3px 0 var(--ink));
-}
-.petals {
-  fill: var(--yellow);
-  stroke: var(--ink);
-  stroke-width: 2.4;
-  stroke-linejoin: round;
 }
 .disc {
-  fill: var(--blue);
+  fill: var(--pink);
   stroke: var(--ink);
   stroke-width: 2;
 }
@@ -327,12 +303,8 @@ button:focus-visible {
   height: var(--board-h);
   padding: 3px 14px 0 10px;
   border: 2.5px solid var(--ink);
-  border-radius: 14px 5px;
+  border-radius: 10px;
   background: var(--yellow);
-  box-shadow:
-    inset 0 0 0 2.5px var(--cream),
-    inset 0 0 0 4px var(--pink),
-    3px 3px 0 var(--ink);
   font-size: 15px;
   white-space: nowrap;
 }
@@ -365,7 +337,7 @@ button:focus-visible {
   visibility: hidden;
 }
 
-/* the three things, each on its own little plate in the pond */
+/* the three things, each on its own little plate below the ledge */
 .picker {
   position: absolute;
   left: var(--edge);
@@ -385,8 +357,7 @@ button:focus-visible {
   min-height: 44px;
   border: 2.5px solid var(--ink);
   border-radius: 50%;
-  background: radial-gradient(circle, var(--cream) 58%, #ffe58a 59% 100%);
-  box-shadow: 2.5px 3px 0 var(--ink);
+  background: var(--cream);
 }
 .pick canvas {
   position: absolute;
@@ -394,27 +365,9 @@ button:focus-visible {
   width: 100%;
   height: 100%;
 }
-.collar {
-  position: absolute;
-  left: -13%;
-  top: -13%;
-  width: 126%;
-  height: 126%;
-  fill: #f47b16;
-  stroke: var(--ink);
-  stroke-width: 1.6;
-  visibility: hidden;
-  z-index: -1;
-}
-.picker .pick {
-  z-index: 0;
-}
 .pick[aria-pressed='true'] {
-  translate: 0 -2px;
-  background: radial-gradient(circle, #fff 58%, var(--yellow) 59% 100%);
-}
-.pick[aria-pressed='true'] .collar {
-  visibility: visible;
+  background: #fff;
+  box-shadow: 0 0 0 5px var(--yellow);
 }
 
 /* where the thing stood: go again, see it again, send it */
@@ -437,11 +390,8 @@ button:focus-visible {
   min-height: 46px;
   padding: 4px 14px 0;
   border: 2.5px solid var(--ink);
-  border-radius: 6px 16px;
-  box-shadow:
-    inset 0 0 0 3px var(--cream),
-    inset 0 0 0 4.5px var(--red),
-    3px 4px 0 var(--ink);
+  border-radius: 10px;
+  box-shadow: 0 4px 0 var(--ink);
   background: var(--yellow);
   font-size: 17px;
   line-height: 1;
@@ -455,16 +405,11 @@ button:focus-visible {
   font-size: 24px;
 }
 .after .replay {
-  background: var(--cream);
-  box-shadow:
-    inset 0 0 0 3px #fff,
-    inset 0 0 0 4.5px var(--blue),
-    3px 4px 0 var(--ink);
+  background: #fff;
 }
 .after .share {
   background: var(--pink);
   color: #fff;
-  text-shadow: 1.5px 1.5px 0 var(--ink);
 }
 .after .share:disabled {
   filter: saturate(0.35);
@@ -473,7 +418,7 @@ button:focus-visible {
   transform: translate(2px, 2px);
 }
 
-/* a rosette for a run */
+/* the count of a run */
 .combo {
   position: absolute;
   right: calc(var(--edge) + 2px);
@@ -486,10 +431,6 @@ button:focus-visible {
   border-radius: 50%;
   border: 2.5px solid var(--ink);
   background: var(--blue);
-  box-shadow:
-    0 0 0 3px var(--yellow),
-    0 0 0 5px var(--ink),
-    3px 4px 0 5px var(--ink);
   color: #fff;
   font-size: 19px;
   rotate: 9deg;
@@ -529,13 +470,9 @@ button:focus-visible {
   padding: 10px 14px 14px;
   overflow: auto;
   border: 3px solid var(--ink);
-  border-radius: 18px 6px;
+  border-radius: 16px;
   background: var(--cream);
   color: var(--ink);
-  box-shadow:
-    inset 0 0 0 3px var(--yellow),
-    inset 0 0 0 5px var(--red),
-    0 6px 0 var(--ink);
 }
 .sheet::backdrop {
   background: rgb(27 16 54 / 0.72);
@@ -603,9 +540,8 @@ button:focus-visible {
 .paint {
   flex: none;
   padding: 3px 12px 0;
-  border-radius: 6px 14px;
+  border-radius: 8px;
   background: var(--yellow);
-  box-shadow: 3px 3px 0 var(--ink);
   font-size: 16px;
 }
 .note {
@@ -639,21 +575,16 @@ button:focus-visible {
   gap: 7px;
   margin-top: 12px;
 }
-/* little number plates */
 .cat {
   padding: 3px 11px 0;
   border-radius: 8px;
   background: var(--green);
-  box-shadow: inset 0 0 0 2px var(--cream);
   color: #fff;
   font-size: 15px;
 }
 .cat[aria-pressed='true'] {
   background: var(--red);
-  box-shadow:
-    inset 0 0 0 2px var(--yellow),
-    0 0 0 3px var(--yellow),
-    0 0 0 5px var(--ink);
+  box-shadow: 0 0 0 4px var(--yellow);
 }
 .ideas {
   display: grid;
@@ -663,9 +594,8 @@ button:focus-visible {
 }
 .idea {
   padding: 5px 6px 3px;
-  border-radius: 5px 14px;
+  border-radius: 8px;
   background: #fff;
-  box-shadow: 2.5px 2.5px 0 var(--pink);
   font-size: 15px;
 }
 .tip {

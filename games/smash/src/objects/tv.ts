@@ -1,10 +1,10 @@
 /** A painted picture-tube television: the tube implodes, the picture shuts to a dot, the case splits. */
-import { BLUE, BLUE_DEEP, CREAM, GREEN, GREEN_DEEP, INK, LIME, ORANGE, PINK, PINK_LIGHT, RED, SKY, YELLOW } from '../art/palette';
+import { BLUE, BLUE_DEEP, CREAM, GREEN_DEEP, INK, ORANGE, PINK, PINK_LIGHT, RED, SKY, YELLOW } from '../art/palette';
 import type { Pt } from '../geom';
 import { shatter } from '../shatter';
 import { breakTv } from '../sounds';
 import { letter } from '../words';
-import { bar, blossom, box, disc, enamel, fill, leafAt, line, ring, trace, type Ctx } from './brush';
+import { bar, box, disc, enamel, fill, line, ring, trace, type Ctx } from './brush';
 import { lay, sheet, type Art, type Label, type Part, type Smashable } from './types';
 
 const HALF = 150;
@@ -21,39 +21,19 @@ const screenPath = (g: Ctx) => {
   g.roundRect(SCREEN.x, SCREEN.y, SCREEN.w, SCREEN.h, 22);
 };
 
-/** A river scene of the kind painted on the backs of rickshaws. */
-function scene(g: Ctx): void {
+/** The picture is a plain lit screen: the words are what is on. */
+function lit(g: Ctx): void {
   g.save();
   screenPath(g);
   g.clip();
-  const { x, y, w, h } = SCREEN;
-  const band = (color: string, top: number, height: number) => {
-    g.fillStyle = color;
-    g.fillRect(x, top, w, height);
-  };
-  band('#8FD8F4', y, h);
-  band(SKY, y, 30);
-  disc(g, -82, 128, 25, ORANGE, 2);
-  disc(g, -82, 128, 15, YELLOW, 0);
-  fill(g, GREEN, `M${x} 170Q-90 122 -40 158Q10 116 ${x + w} 156V182H${x}Z`, 2);
-  fill(g, LIME, `M${x} 180Q-70 154 -20 174Q30 156 ${x + w} 172V190H${x}Z`, 1.6);
-  band(BLUE, 182, y + h - 182);
-  for (let row = 0; row < 3; row++) for (let at = x + (row % 2) * 14; at < x + w; at += 34) line(g, '#fff', 2, `M${at} ${192 + row * 14}q7 -5 14 0`);
-  // a country boat
-  fill(g, RED, 'M-118 202Q-80 232 -30 204L-42 221Q-82 236 -106 220Z', 2);
-  fill(g, YELLOW, 'M-96 214Q-80 188 -58 214Z', 2);
-  // a palm leaning in from the right
-  line(g, INK, 10, 'M46 192Q40 150 26 122');
-  line(g, '#B4691F', 6, 'M46 192Q40 150 26 122');
-  for (const turn of [-2.9, -2.2, -1.4, -0.7, 0.1]) leafAt(g, 26, 122, 36, turn);
-  for (const [bx, by] of [[-20, 100], [2, 92], [-44, 92]] as const) line(g, INK, 2, `M${bx - 7} ${by - 3}q4 0 7 5q3 -5 7 -5`);
+  g.fillStyle = '#8FD8F4';
+  g.fillRect(SCREEN.x, SCREEN.y, SCREEN.w, SCREEN.h);
   g.restore();
 }
 
 /** The painter's lettering, on the glass itself: it stays when the picture goes. */
 function lettering(g: Ctx, { words, year, font }: Label): void {
-  const tall = words ? { x: SCREEN.x + 6, y: 92, w: SCREEN.w - 12, h: 126 } : { x: -108, y: 122, w: 152, h: 72 };
-  letter(g, words || year, tall, { font, top: YELLOW, bottom: RED, keyline: '#fff' });
+  letter(g, words || year, { x: SCREEN.x + 2, y: SCREEN.y + 6, w: SCREEN.w - 4, h: SCREEN.h - 12 }, { font, color: YELLOW });
 }
 
 /** Cabinet, bezel, speaker and the dark tube; no knobs, aerial or legs, which come off. */
@@ -66,18 +46,6 @@ function cabinet(g: Ctx): void {
   g.fillStyle = BLUE_DEEP;
   g.fillRect(72, 60, 76, 190);
   g.restore();
-  box(g, -141, 67, 282, 176, 13, 'transparent', 0);
-  g.strokeStyle = SKY;
-  g.lineWidth = 2;
-  g.stroke();
-  // hand-painted flowers along the top and bottom rails
-  for (let x = -126; x <= 130; x += 32) {
-    const top = (x + 126) % 64 === 0;
-    leafAt(g, x + 6, 69, 13, 0.25);
-    leafAt(g, x - 6, 69, 13, Math.PI - 0.25);
-    blossom(g, x, 69, 7.5, top ? PINK : YELLOW, top ? YELLOW : RED);
-    blossom(g, x, 241, 6.5, top ? YELLOW : PINK, top ? RED : YELLOW);
-  }
   box(g, SCREEN.x - 8, SCREEN.y - 1, SCREEN.w + 16, SCREEN.h + 2, 28, YELLOW, 2.4);
   screenPath(g);
   enamel(g, '#22314F', 3.4);
@@ -148,9 +116,9 @@ function planks(rand: () => number): Pt[][] {
   const p = (x: number, y: number) => ({ x, y });
   return [
     [p(-148, 78), p(-148, 72), p(-136, 60), ...top, p(-130, 78)],
-    [...top, p(136, 60), p(148, 72), p(148, 78), p(66, 78)].reverse(),
+    [...[...top].reverse(), p(136, 60), p(148, 72), p(148, 78), p(66, 78)],
     [p(-148, 232), p(-130, 232), ...low, p(-136, 250), p(-148, 238)],
-    [...low, p(66, 232), p(148, 232), p(148, 238), p(136, 250)],
+    [...[...low].reverse(), p(66, 232), p(148, 232), p(148, 238), p(136, 250)],
     [p(-148, 78), p(-130, 78), ...[...left].reverse(), ],
     [...left, p(-130, 232), p(-148, 232)],
     [p(66, 78), p(148, 78), ...[...right].reverse()],
@@ -161,7 +129,7 @@ function planks(rand: () => number): Pt[][] {
 function paint(scale: number, label: Label): Art {
   const layer = () => sheet(HALF, TALL, scale);
   const picture = layer();
-  scene(picture.ctx);
+  lit(picture.ctx);
   const words = layer();
   lettering(words.ctx, label);
   const broken = layer();

@@ -9,7 +9,7 @@ import { showMaker } from '../../../shared/maker';
 import { createSound } from '../../../shared/sound';
 import { backdrop } from './art/backdrop';
 import { lettering } from './art/lettering';
-import { BLUE, CREAM, INK, RED, SKY, YELLOW, ORANGE } from './art/palette';
+import { CREAM, RED, YELLOW } from './art/palette';
 import type { Category } from './counters';
 import { decor, REWARDS } from './decor';
 import { layout, type Layout } from './layout';
@@ -137,8 +137,8 @@ function crash(key: Key = 'crash'): void {
   shouted = key;
   lettering(
     crashArt,
-    [{ text: i18n.t(key), size: 100, top: CREAM, bottom: YELLOW }],
-    { font: titleFont(), keyline: RED, shadow: INK, split: i18n.lang === 'bn' ? 0.3 : 0.34 },
+    [{ text: i18n.t(key), size: 100, color: CREAM }],
+    { font: titleFont() },
     -7,
   );
 }
@@ -202,16 +202,16 @@ function paintWords(): void {
   lettering(
     titleArt,
     [
-      { text: i18n.t('line1'), size: 100, top: YELLOW, bottom: ORANGE },
-      { text: i18n.t('line2'), size: bn ? 88 : 80, top: CREAM, bottom: SKY },
+      { text: i18n.t('line1'), size: 100, color: YELLOW },
+      { text: i18n.t('line2'), size: bn ? 88 : 80, color: YELLOW },
     ],
-    { font, keyline: '#fff', shadow: INK, split: bn ? 0.3 : 0.34 },
+    { font },
     -3,
   );
   lettering(
     sloganArt,
-    [{ text: i18n.t('slogan'), size: 40, top: RED, bottom: BLUE }],
-    { font: "'Baloo Da 2', cursive", keyline: CREAM, shadow: YELLOW, split: 0.3, plain: true },
+    [{ text: i18n.t('slogan'), size: 40, color: RED }],
+    { font: "'Baloo Da 2', cursive", plain: true },
   );
 }
 
