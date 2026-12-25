@@ -1,90 +1,16 @@
 /**
- * The noise of breaking, computed ahead of the blow as plain samples: hundreds of ringing fragments
- * would be too many live voices for a phone. Small speakers play almost nothing below 200 Hz, so
- * every blow is driven hard enough to be felt through its overtones.
+ * The noise of breaking, computed ahead of the blow as plain samples (shared/tape.ts): hundreds of
+ * ringing fragments would be too many live voices for a phone.
  */
+import { between, hiss, knock, master, RATE, ring, shower, type Rand } from '../../../shared/tape';
 import type { Kind } from './objects/types';
 
-export const RATE = 44100;
+export { RATE } from '../../../shared/tape';
 export type Tool = 'hammer' | 'stamp';
-type Rand = () => number;
-
-/** White noise between two one-pole filters, dying away. */
-function hiss(tape: Float32Array, rand: Rand, at: number, amp: number, decay: number, from: number, to: number): void {
-  const start = Math.round(at * RATE);
-  const end = Math.min(tape.length, start + Math.round(decay * 6 * RATE));
-  const fade = Math.exp(-1 / (decay * RATE));
-  const a = 1 - Math.exp((-2 * Math.PI * to) / RATE);
-  const b = 1 - Math.exp((-2 * Math.PI * from) / RATE);
-  let low = 0;
-  let floor = 0;
-  let level = amp;
-  for (let n = start; n < end; n++) {
-    low += a * (rand() * 2 - 1 - low);
-    floor += b * (low - floor);
-    tape[n]! += (low - floor) * level;
-    level *= fade;
-  }
-}
-
-/** One struck tone. */
-function ring(tape: Float32Array, at: number, freq: number, amp: number, decay: number): void {
-  if (freq > RATE * 0.42) return;
-  const start = Math.round(at * RATE);
-  const end = Math.min(tape.length, start + Math.round(decay * 6 * RATE));
-  const w = (2 * Math.PI * freq) / RATE;
-  const r = Math.exp(-1 / (decay * RATE));
-  const turn = 2 * r * Math.cos(w);
-  const keep = r * r;
-  let before = 0;
-  let now = Math.sin(w) * r * amp;
-  for (let n = start; n < end; n++) {
-    tape[n]! += now;
-    const next = turn * now - keep * before;
-    before = now;
-    now = next;
-  }
-}
-
-/** A blow: a falling tone, driven so that it has a body on a small speaker too. */
-function knock(tape: Float32Array, at: number, from: number, to: number, amp: number, decay: number, drive: number): void {
-  const start = Math.round(at * RATE);
-  const end = Math.min(tape.length, start + Math.round(decay * 6 * RATE));
-  let phase = 0;
-  for (let n = start; n < end; n++) {
-    const t = (n - start) / RATE;
-    phase += (2 * Math.PI * (to + (from - to) * Math.exp(-t / (decay * 0.3)))) / RATE;
-    tape[n]! += Math.tanh(drive * Math.sin(phase) * Math.exp(-t / decay)) * amp;
-  }
-}
 
 /** A plate of glass ringing: its overtones are not in tune with each other. */
 function glass(tape: Float32Array, at: number, freq: number, amp: number, decay: number): void {
   for (const [ratio, level] of [[1, 1], [2.32, 0.7], [4.25, 0.4]] as const) ring(tape, at, freq * ratio, amp * level, decay / Math.sqrt(ratio));
-}
-
-const between = (rand: Rand, low: number, high: number) => low * (high / low) ** rand();
-
-/** Many pieces, most of them early. */
-function shower(rand: Rand, count: number, from: number, long: number, bias: number, piece: (at: number, late: number) => void): void {
-  for (let i = 0; i < count; i++) {
-    const late = rand() ** bias;
-    piece(from + late * long, late);
-  }
-}
-
-/** Driven a little, then brought to full level. */
-function master(tape: Float32Array, drive: number): Float32Array {
-  let peak = 0;
-  for (const v of tape) peak = Math.max(peak, Math.abs(v));
-  const gain = drive / (peak || 1);
-  const full = Math.tanh(drive);
-  const tail = Math.min(tape.length, Math.round(0.05 * RATE));
-  for (let n = 0; n < tape.length; n++) {
-    const left = tape.length - n;
-    tape[n] = ((Math.tanh(tape[n]! * gain) / full) * 0.98 * Math.min(1, left / tail));
-  }
-  return tape;
 }
 
 function bottle(rand: Rand): Float32Array {

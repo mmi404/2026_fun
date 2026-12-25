@@ -501,6 +501,8 @@ async function light(): Promise<void> {
 async function choose(choice: string): Promise<void> {
   const now = screen;
   if (now.k !== 'ask' || now.sending !== undefined) return;
+  // after a refresh this is the first tap, so the first chance to be heard
+  sound.unlock();
   const mine = era;
   now.sending = choice;
   now.missed = false;

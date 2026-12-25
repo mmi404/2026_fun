@@ -13,6 +13,7 @@
 | funeral | 6 of 6 | https://funeral.mmi404.com |
 
 ## Decisions
+- 2026-12-25: Pass the Bomb got a much stronger bang and fuse; the sound tools it shares with Smash are in `shared/tape.ts`, measured by `scripts/sound.mjs` (owner's request).
 - 2026-12-25: Pass the Bomb made plain like Smash: no border but the burning fuse, solid lettering, bigger tiger (owner's request).
 - 2026-12-25: Smash got a hammer and a stamp to strike with, and much stronger sound (owner's request).
 - 2026-12-25: Smash made calmer after the owner tried it: plain background, no borders, bigger and wider bottle, larger words in solid colours instead of two-tone (see its DESIGN.md, "Focus rule").

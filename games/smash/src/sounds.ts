@@ -1,4 +1,5 @@
 /** What is heard, all generated; no files. The breaking itself is worked out in crash.ts. */
+import { loud } from '../../../shared/tape';
 import { breaking, landing, RATE, type Tool } from './crash';
 import type { Kind } from './objects/types';
 
@@ -43,36 +44,6 @@ function ping(ctx: AudioContext, out: AudioNode, at: number, freq: number, peak:
   }
 }
 
-/** Everything that breaks goes through here: squeezed and lifted so that it is loud on a phone, in a small hard room. */
-const buses = new WeakMap<BaseAudioContext, AudioNode>();
-function bus(ctx: AudioContext, out: AudioNode): AudioNode {
-  const known = buses.get(ctx);
-  if (known) return known;
-  const press = ctx.createDynamicsCompressor();
-  press.threshold.value = -9;
-  press.knee.value = 8;
-  press.ratio.value = 3;
-  press.attack.value = 0.008;
-  press.release.value = 0.12;
-  const room = ctx.createConvolver();
-  const walls = ctx.createBuffer(1, Math.round(ctx.sampleRate * 0.5), ctx.sampleRate);
-  const data = walls.getChannelData(0);
-  for (let i = 0; i < data.length; i++) data[i] = (Math.random() * 2 - 1) * Math.exp((-i / data.length) * 7);
-  room.buffer = walls;
-  const send = ctx.createGain();
-  send.gain.value = 0.1;
-  // nothing leaves above full level, however much lands at once
-  const lid = ctx.createWaveShaper();
-  lid.curve = Float32Array.from({ length: 1025 }, (_, i) => Math.tanh(((i - 512) / 512) * 1.5) / Math.tanh(1.5));
-  const lift = ctx.createGain();
-  lift.gain.value = 1.38;
-  press.connect(lid);
-  press.connect(send).connect(room).connect(lid);
-  lid.connect(lift).connect(out);
-  buses.set(ctx, press);
-  return press;
-}
-
 /** Samples made ready while nothing moves: they take a phone a moment. */
 const tapes = new Map<string, Float32Array>();
 function tape(name: Kind | Tool): Float32Array {
@@ -98,7 +69,7 @@ export function boom(ctx: AudioContext, out: AudioNode, { kind, tool, power, spe
   const bright = ctx.createBiquadFilter();
   bright.type = 'lowpass';
   bright.frequency.value = 4500 + 15000 * power;
-  bright.connect(gain).connect(bus(ctx, out));
+  bright.connect(gain).connect(loud(ctx, out));
   const voices = ([[kind, 1], [tool, 0.9]] as const).map(([name, level]) => {
     const samples = tape(name);
     const buffer = ctx.createBuffer(1, samples.length, RATE);
@@ -142,7 +113,7 @@ export function whoosh(ctx: AudioContext, out: AudioNode): void {
 export function clink(ctx: AudioContext, out: AudioNode, hard: number): void {
   const now = ctx.currentTime + 0.003;
   const level = Math.min(0.3, hard / 3600);
-  const to = bus(ctx, out);
+  const to = loud(ctx, out);
   burstOfNoise(ctx, to, now, 'highpass', 2400, level, 0.02);
   ping(ctx, to, now, 1500 + Math.random() * 3800, level, 0.05 + Math.random() * 0.1);
 }

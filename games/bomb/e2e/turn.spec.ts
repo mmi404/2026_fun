@@ -284,3 +284,43 @@ test('the mute choice is kept, and every Bangla word has its own font', async ({
   await check();
   expect(errors).toEqual([]);
 });
+
+test('the fuse is heard while it burns and the bang when it goes off, neither when muted', async ({ browser }) => {
+  const server = api();
+  const { page, errors } = await phone(browser, server);
+  await page.addInitScript(() => {
+    const heard: { long: number; loop: boolean; over?: boolean }[] = [];
+    Object.assign(window, { heard });
+    const { start, stop } = AudioBufferSourceNode.prototype;
+    const notes = new WeakMap<AudioBufferSourceNode, (typeof heard)[number]>();
+    AudioBufferSourceNode.prototype.start = function (when?: number) {
+      const note = { long: +this.buffer!.duration.toFixed(1), loop: this.loop };
+      notes.set(this, note);
+      heard.push(note);
+      start.call(this, when);
+    };
+    AudioBufferSourceNode.prototype.stop = function (when?: number) {
+      if (when === undefined) notes.get(this)!.over = true;
+      stop.call(this, when);
+    };
+  });
+  const heard = () => page.evaluate(() => (window as unknown as { heard: unknown[] }).heard);
+  await page.goto('/bomb/?lang=en');
+  await tap(page, 'Light a bomb');
+  await expect(page.locator('.choice')).toHaveCount(3);
+  expect(await heard()).toEqual([{ long: 1.4, loop: true }]);
+  await pick(page, server, false);
+  await expect(page.locator('.boom')).toBeVisible();
+  // the fuse is out, and the bang rolls on
+  expect(await heard()).toEqual([{ long: 1.4, loop: true, over: true }, { long: 2.4, loop: false }]);
+
+  await tap(page, 'Start a new bomb');
+  await page.locator('.mute').click();
+  await tap(page, 'Light a bomb');
+  // the last bomb's answers are still in the page until this one is lit
+  await expect(page.locator('.label')).toHaveAttribute('data-screen', 'ask');
+  await pick(page, server, false);
+  await expect(page.locator('.boom')).toBeVisible();
+  expect(await heard()).toHaveLength(2);
+  expect(errors).toEqual([]);
+});

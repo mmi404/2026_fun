@@ -1,19 +1,29 @@
-/** The cracker's sounds, made with the shared sound plumbing: fuse hiss rising in pitch, a tick
-    that quickens, the bang, and relief. Silent until a tap, and while muted. */
+/** The cracker's sounds: a spitting fuse with a tick that quickens, the bang, and relief. The noises
+    are worked out in cracker.ts. Silent until a tap, and while muted. */
 import { createSound } from '../../../shared/sound';
+import { loud, RATE } from '../../../shared/tape';
+import { burst, sputter } from './cracker';
 
 export const sound = createSound();
 
-function noise(ctx: AudioContext, seconds: number): AudioBufferSourceNode {
-  const buffer = ctx.createBuffer(1, Math.ceil(ctx.sampleRate * seconds), ctx.sampleRate);
-  const data = buffer.getChannelData(0);
-  for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
+/** Made once each; the bang is made while the fuse burns, since it takes a phone a moment. */
+const tapes = new Map<typeof burst, Float32Array>();
+function tape(make: typeof burst): Float32Array {
+  let made = tapes.get(make);
+  if (!made) tapes.set(make, (made = make(Math.random)));
+  return made;
+}
+
+function player(ctx: AudioContext, make: typeof burst): AudioBufferSourceNode {
+  const samples = tape(make);
+  const buffer = ctx.createBuffer(1, samples.length, RATE);
+  buffer.getChannelData(0).set(samples);
   const source = ctx.createBufferSource();
   source.buffer = buffer;
   return source;
 }
 
-function tone(ctx: AudioContext, out: AudioNode, at: number, type: OscillatorType, from: number, to: number, long: number, level: number): OscillatorNode {
+function tone(ctx: AudioContext, out: AudioNode, at: number, type: OscillatorType, from: number, to: number, long: number, level: number): void {
   const osc = ctx.createOscillator();
   const gain = ctx.createGain();
   osc.type = type;
@@ -24,7 +34,6 @@ function tone(ctx: AudioContext, out: AudioNode, at: number, type: OscillatorTyp
   osc.connect(gain).connect(out);
   osc.start(at);
   osc.stop(at + long);
-  return osc;
 }
 
 /** Starts the fuse for the time left; the returned function puts it out. */
@@ -34,25 +43,27 @@ export function fuse(ms: number): () => void {
     const seconds = Math.max(0.1, ms / 1000);
     const start = ctx.currentTime;
     const bus = ctx.createGain();
-    bus.connect(out);
-    const hiss = noise(ctx, 1);
+    bus.connect(loud(ctx, out));
+    const hiss = player(ctx, sputter);
     hiss.loop = true;
-    const filter = ctx.createBiquadFilter();
-    filter.type = 'bandpass';
-    filter.frequency.setValueAtTime(1500, start);
-    filter.frequency.exponentialRampToValueAtTime(6500, start + seconds);
+    // brighter, faster and louder as the flame comes nearer
+    hiss.playbackRate.setValueAtTime(0.75, start);
+    hiss.playbackRate.exponentialRampToValueAtTime(1.45, start + seconds);
     const level = ctx.createGain();
-    level.gain.value = 0.12;
-    hiss.connect(filter).connect(level).connect(bus);
+    level.gain.setValueAtTime(0.11, start);
+    level.gain.exponentialRampToValueAtTime(0.25, start + seconds);
+    hiss.connect(level).connect(bus);
     hiss.start(start);
     hiss.stop(start + seconds);
     for (let at = 0; at < seconds; at += 0.16 + 0.7 * (1 - at / seconds) ** 1.3) {
-      tone(ctx, bus, start + at, 'square', 1100 + 500 * (at / seconds), 700, 0.04, 0.12);
+      const near = at / seconds;
+      tone(ctx, bus, start + at, 'square', 1300 + 700 * near, 800, 0.05, 0.2 + 0.12 * near);
     }
     stop = () => {
       bus.disconnect();
       hiss.stop();
     };
+    setTimeout(() => tape(burst), 300);
   });
   return () => {
     try {
@@ -65,23 +76,20 @@ export function fuse(ms: number): () => void {
 
 export function bang(): void {
   sound.play((ctx, out) => {
-    const at = ctx.currentTime;
-    const crack = noise(ctx, 1.1);
-    const filter = ctx.createBiquadFilter();
-    filter.type = 'lowpass';
-    filter.frequency.setValueAtTime(7000, at);
-    filter.frequency.exponentialRampToValueAtTime(180, at + 1);
-    const level = ctx.createGain();
-    level.gain.setValueAtTime(0.9, at);
-    level.gain.exponentialRampToValueAtTime(0.001, at + 1.05);
-    crack.connect(filter).connect(level).connect(out);
-    crack.start(at);
-    tone(ctx, out, at, 'sine', 140, 38, 0.7, 0.9);
+    const source = player(ctx, burst);
+    // no two the same
+    source.playbackRate.value = 0.94 + Math.random() * 0.12;
+    source.connect(loud(ctx, out));
+    source.start(ctx.currentTime + 0.005);
   });
 }
 
 export function relief(): void {
   sound.play((ctx, out) => {
-    [520, 660, 880].forEach((note, i) => tone(ctx, out, ctx.currentTime + i * 0.11, 'triangle', note, note, 0.22, 0.25));
+    const to = loud(ctx, out);
+    [520, 660, 880].forEach((note, i) => {
+      tone(ctx, to, ctx.currentTime + i * 0.11, 'triangle', note, note, 0.3, 0.3);
+      tone(ctx, to, ctx.currentTime + i * 0.11, 'sine', note * 2, note * 2, 0.2, 0.1);
+    });
   });
 }
