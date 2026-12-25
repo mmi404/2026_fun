@@ -1,4 +1,4 @@
-/** The brand name, the biggest thing on the label, on two lines. In English the upper line arches;
+/** The brand name, the biggest thing on the label, on two lines in one solid colour. In English the upper line arches;
     Bangla stays straight so that its head-line stays unbroken. A line that is too long is condensed
     to fit, as a label printer would. */
 import type { Lang } from '../../../../shared/i18n';
@@ -29,30 +29,17 @@ export function twoLines(name: string): [string, string] {
 
 export function drawBrand(host: HTMLElement, label: Label, lang: Lang): void {
   const [en, bn] = label.brand;
-  const [ink, shadow] = label.scheme === 'black' ? ['black', 'red'] : ['red', 'black'];
-  // the second line takes the other ink on a "twin" label
-  const second = label.scheme === 'twin' ? [shadow, ink] : [ink, shadow];
   const [upper, lower] = twoLines(lang === 'en' ? en.toUpperCase() : bn);
-  const mark = lang === 'en' ? 'BRAND' : 'মার্কা';
-  const plates = (inks: string[], text: (dx: number, dy: number, attrs: string) => string) =>
-    text(3.5, 3.5, `class="name under" fill="var(--${inks[1]})"`) + text(0, 0, `class="name over" fill="var(--${inks[0]})"`);
-  const top = plates([ink!, shadow!], (dx, dy, attrs) =>
+  const middle = WIDTH / 2;
+  const top =
     lang === 'en'
-      ? `<text ${attrs} transform="translate(${dx} ${dy})"><textPath href="#arch" startOffset="50%">${upper}</textPath></text>`
-      : `<text ${attrs} x="${WIDTH / 2 + dx}" y="${54 + dy}">${upper}</text>`,
-  );
-  const bottom = plates(second as string[], (dx, dy, attrs) => `<text ${attrs} x="${WIDTH / 2 + dx}" y="${119 + dy}">${lower}</text>`);
-  const ribbon = 'M86 130H234L222 145L234 160H86L98 145Z';
+      ? `<text class="name"><textPath href="#arch" startOffset="50%">${upper}</textPath></text>`
+      : `<text class="name" x="${middle}" y="54">${upper}</text>`;
   host.setAttribute('aria-label', brandName(label, lang));
-  host.innerHTML = `<svg viewBox="0 0 ${WIDTH} 162" aria-hidden="true" focusable="false">
+  host.innerHTML = `<svg viewBox="0 0 ${WIDTH} 154" aria-hidden="true" focusable="false" fill="var(--${label.ink})">
     <path id="arch" d="M6 72Q160 34 314 72" fill="none"/>
-    ${top}${bottom}
-    <path d="${ribbon}" fill="var(--${ink})"/>
-    <path d="${ribbon}" fill="none" stroke="var(--black)" stroke-width="2" transform="translate(1.5 -1)"/>
-    <text class="mark" x="160" y="146">${mark}</text>
-    <g fill="var(--${shadow})">
-      <path d="M22 145l8-10 8 10-8 10z M48 145l7-8 7 8-7 8z M298 145l-8-10-8 10 8 10z M272 145l-7-8-7 8 7 8z M66 145l5-5 5 5-5 5z M254 145l-5-5-5 5 5 5z"/>
-    </g>
+    ${top}<text class="name" x="${middle}" y="119">${lower}</text>
+    <text class="mark" x="${middle}" y="143">${lang === 'en' ? 'BRAND' : 'মার্কা'}</text>
   </svg>`;
   // condense only the lines that would not fit
   for (const text of host.querySelectorAll<SVGTextElement>('.name')) {

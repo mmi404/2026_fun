@@ -12,6 +12,7 @@
 | 6 | code done, not deployed | | share picture, preview, home object, counters, brake; `e2e/launch.spec.ts` runs on the real Worker |
 
 ## Decisions
+- 2026-12-25 (owner): simplified like Smash: "over-designed borders", many-coloured text and busy backgrounds removed. Gone: printed border and its words, registration number, name repeated in the other script, "One piece, very loud", ribbon, rays, flowers, halftone, paper flecks. The border is now a plain fuse shown only while a question is up. The brand name is on the front page, the bang and the picture only. Older notes below about those parts are history.
 - 2026-12-24: visual direction and parts fixed after design research (see DESIGN.md).
 - 2026-12-24 (Part 1): mascot is a proud, worried tiger. The brand name is set on two lines, repeated below in the other language, as bilingual labels do. No colours or fonts changed. "Condensed" is done by squeezing long lines (SVG `textLength`): the installed Anek Bangla files have no width axis.
 - 2026-12-24 (Part 2): chain cap 30 hands; 0.2 s less per hand, floor 6 s; 1.5 s network allowance; unlit links expire after 24 h; you cannot light the link you just passed.
@@ -44,7 +45,7 @@
 All read as a game when seen cold; the first two groups are checked by `src/launch.test.ts`.
 - Link messages (also copied to the clipboard with the link): "I survived the Pass the Bomb game. Your turn to play!" / "New game: catch the cracker! One silly question, a few seconds." / "I proved I am sensible in this game. Now you try." / "Have a go at our cracker game. Do not let it pop!" / "পাস দ্য বোম গেমে আমি বেঁচে গেছি। এবার তোমার পালা!" / "নতুন গেম: পটকা ধরো! একটা আজব প্রশ্ন, কয়েক সেকেন্ড সময়।" / "এই গেমে আমি বুঝদার প্রমাণিত। এবার তোমার পরীক্ষা।" / "আমাদের পটকার গেমটা খেলে দেখো। হাতে ফাটতে দিয়ো না!"
 - With a picture: "The cracker got me in the Pass the Bomb game!" / "I made it through my turn in the Pass the Bomb game." / "পাস দ্য বোম গেমে পটকা আমার হাতেই ফাটল!" / "পাস দ্য বোম গেমে আমার দানটা উতরে গেলাম।" (plus the site address if set). File `pass-the-bomb-game.jpg`.
-- On a picture: a top banner "PASS THE BOMB · A GAME" / "পাস দ্য বোম · একটা গেম", a foot line "A festival cracker game. Nothing really goes off." / "পটকার গেম। সত্যি সত্যি কিছু ফাটে না।", the headline, brand name, numbers, the border words, and on a bang one of the `QUIPS` (`src/strings.ts`; re-read, all plainly jokes inside the labelled picture).
+- On a picture: a top banner "PASS THE BOMB · A GAME" / "পাস দ্য বোম · একটা গেম", a foot line "A festival cracker game. Nothing really goes off." / "পটকার গেম। সত্যি সত্যি কিছু ফাটে না।", the headline, brand name, numbers, and on a bang one of the `QUIPS` (`src/strings.ts`; re-read, all plainly jokes inside the labelled picture).
 - Preview and tab: `social.json`, the preview picture ("A CRACKER GAME", "পাস দ্য বোম গেম"), page title.
 - The address itself contains `/bomb/`; the message beside it says game.
 

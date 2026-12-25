@@ -48,19 +48,15 @@ export const BRANDS: ReadonlyArray<readonly [en: string, bn: string]> = [
   ['Borrowed Pen', 'ধার করা কলম'],
 ];
 
-/** Which inks lead on this label. */
-export const SCHEMES = ['red', 'black', 'twin'] as const;
-export const RAY_COUNTS = [16, 20, 24, 28] as const;
+/** The one colour the name is printed in. */
+export const INKS = ['red', 'black'] as const;
 export const POSES = ['chest', 'mouth', 'overhead'] as const;
 
 export interface Label {
   seed: number;
   brand: (typeof BRANDS)[number];
-  scheme: (typeof SCHEMES)[number];
-  rays: (typeof RAY_COUNTS)[number];
+  ink: (typeof INKS)[number];
   pose: (typeof POSES)[number];
-  /** The "registration number" printed at the top. */
-  reg: number;
 }
 
 /** The same seed (later: the bomb's id) always prints the same label. */
@@ -71,9 +67,7 @@ export function makeLabel(seed: string | number): Label {
   return {
     seed: n,
     brand: pick(BRANDS),
-    scheme: pick(SCHEMES),
-    rays: pick(RAY_COUNTS),
+    ink: pick(INKS),
     pose: pick(POSES),
-    reg: 100 + Math.floor(random() * 900),
   };
 }

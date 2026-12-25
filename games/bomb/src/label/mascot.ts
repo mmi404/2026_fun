@@ -1,5 +1,5 @@
-/** The label's artwork: sun rays, a proud and slightly worried tiger, and his festival cracker.
-    Flat fills of the four inks; the black "plate" is printed a little out of register. */
+/** The label's artwork: a proud and slightly worried tiger before a plain sun, and his festival cracker.
+    Flat fills of the four inks with one black outline: no dots, rays or ornaments. */
 import type { Label } from '../brand';
 
 const star = (cx: number, cy: number, r: number, points: number, inner = 0.45, turn = -Math.PI / 2) =>
@@ -12,40 +12,8 @@ const star = (cx: number, cy: number, r: number, points: number, inner = 0.45, t
 /** A left-hand shape plus its mirror image: the label is strictly symmetric. */
 const twin = (shape: string) => `${shape}<g transform="scale(-1 1)">${shape}</g>`;
 
-/** Fills first, then the same outlines in black, shifted: cheap printing. */
 const plate = (fill: string, d: string, line = 3.5) =>
-  `<path d="${d}" fill="var(--${fill})"/><path d="${d}" fill="none" stroke="var(--black)" stroke-width="${line}" stroke-linejoin="round" transform="translate(1.6 -1.1)"/>`;
-
-function rays(count: number, ink: 'red' | 'black'): string {
-  const r = 150;
-  const step = (2 * Math.PI) / count;
-  let out = '';
-  for (let i = 0; i < count; i++) {
-    const a = i * step - Math.PI / 2;
-    const x = (at: number, radius = r) => `${(Math.cos(at) * radius).toFixed(1)} ${(Math.sin(at) * radius).toFixed(1)}`;
-    out += `<path d="M0 0L${x(a - step * 0.25)}A${r} ${r} 0 0 1 ${x(a + step * 0.25)}Z" fill="var(--${ink})"/>`;
-  }
-  return out;
-}
-
-/** Small printed flowers filling the four corners round the sun. */
-function corners({ scheme }: Label): string {
-  const [petals, heart] = scheme === 'black' ? ['black', 'red'] : ['red', 'black'];
-  return [-1, 1]
-    .flatMap((x) => [-1, 1].map((y) => [x * 146, y * 140] as const))
-    .map(([x, y]) => `<polygon points="${star(x, y, 22, 8, 0.6)}" fill="var(--${petals})"/><polygon points="${star(x + 1.5, y - 1, 11, 8, 0.6)}" fill="var(--yellow)"/><circle cx="${x}" cy="${y}" r="4.5" fill="var(--${heart})"/>`)
-    .join('');
-}
-
-function sun({ scheme, rays: count }: Label): string {
-  const ray = scheme === 'black' ? 'black' : 'red';
-  return `
-    <circle r="150" fill="var(--paper)"/>
-    ${rays(count, ray)}
-    ${scheme === 'twin' ? `<circle r="150" fill="url(#dots-yellow)"/>` : ''}
-    <circle r="150" fill="none" stroke="var(--black)" stroke-width="7" transform="translate(1.8 -1.2)"/>
-    <circle r="157" fill="none" stroke="var(--red)" stroke-width="3"/>`;
-}
+  `<path d="${d}" fill="var(--${fill})" stroke="var(--black)" stroke-width="${line}" stroke-linejoin="round"/>`;
 
 /** A long cracker lying along the x axis, centred on 0,0, fuse leaving the right end. */
 export function cracker(length: number, fuse: string, tip: [number, number]): string {
@@ -55,16 +23,12 @@ export function cracker(length: number, fuse: string, tip: [number, number]): st
   const band = (x: number, w: number) => plate('paper', `M${x} ${-h}h${w}v${h * 2}h${-w}Z`, 2.5);
   return `
     <path d="M${half} 0${fuse}" fill="none" stroke="var(--black)" stroke-width="5" stroke-linecap="round"/>
-    <path d="M${half} 0${fuse}" fill="none" stroke="var(--paper)" stroke-width="2" stroke-dasharray="3 5"/>
     ${plate('red', body, 4)}
     ${band(-half + 9, 11)}${band(half - 20, 11)}
-    <path d="M${-half + 26} ${-h + 6}H${half - 26}M${-half + 26} ${h - 6}H${half - 26}" stroke="var(--yellow)" stroke-width="2.5" fill="none"/>
     <text class="cracker-name" text-anchor="middle" dominant-baseline="central" y="1">2026</text>
-    <polygon points="${star(-48, 0, 8, 5)}" fill="var(--yellow)"/><polygon points="${star(48, 0, 8, 5)}" fill="var(--yellow)"/>
     <g transform="translate(${tip[0]} ${tip[1]})"><g class="flicker">
-      <polygon points="${star(0, 0, 25, 9)}" fill="var(--red)" stroke="var(--black)" stroke-width="2"/>
-      <polygon points="${star(0, 0, 14, 8)}" fill="var(--yellow)"/>
-      <circle r="4" fill="var(--paper)"/>
+      <polygon points="${star(0, 0, 25, 9)}" fill="var(--red)"/>
+      <polygon points="${star(0, 0, 13, 8)}" fill="var(--paper)"/>
     </g></g>`;
 }
 
@@ -115,7 +79,6 @@ export function head(mood: Mood = 'worried'): string {
   return `
     ${twin(ear)}
     ${plate('yellow', face, 4)}
-    <path d="M0 -68C40 -68 68 -46 70 -12C40 -44 -40 -44 -70 -12C-68 -46 -40 -68 0 -68Z" fill="url(#dots-red)"/>
     ${twin(stripes)}
     ${stripe('M0 -38L-7 -60L0 -66L7 -60Z')}${twin(stripe('M-10 -40L-30 -61L-20 -63Z'))}
     ${eyes}
@@ -170,11 +133,8 @@ export function medallion(label: Label, mood: Mood = 'worried'): string {
   return `<svg viewBox="-172 -164 344 328" aria-hidden="true" focusable="false">
     <defs>
       <clipPath id="inside"><circle r="147"/></clipPath>
-      <pattern id="dots-red" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><circle cx="3.5" cy="3.5" r="2" fill="var(--red)"/></pattern>
-      <pattern id="dots-yellow" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(15)"><circle cx="4" cy="4" r="2.6" fill="var(--yellow)"/></pattern>
     </defs>
-    ${corners(label)}
-    ${sun(mood === 'flipped' ? { ...label, scheme: 'black' } : label)}
+    <circle r="150" fill="var(--${mood === 'flipped' ? 'red' : 'paper'})" stroke="var(--black)" stroke-width="5"/>
     <g clip-path="url(#inside)"><g transform="translate(0 ${lift})">${chest()}</g></g>
     ${pose()}
   </svg>`;

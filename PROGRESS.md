@@ -13,6 +13,7 @@
 | funeral | 6 of 6 | https://funeral.mmi404.com |
 
 ## Decisions
+- 2026-12-25: Pass the Bomb made plain like Smash: no border but the burning fuse, solid lettering, bigger tiger (owner's request).
 - 2026-12-25: Smash got a hammer and a stamp to strike with, and much stronger sound (owner's request).
 - 2026-12-25: Smash made calmer after the owner tried it: plain background, no borders, bigger and wider bottle, larger words in solid colours instead of two-tone (see its DESIGN.md, "Focus rule").
 - 2026-12-25: the games stay free and without adverts; income is to come from branded versions. Each game carries one line, "Made by mmi404 · Want one for your brand?", to www.mmi404.com (owner's choice). Hidden on the serious pages (Trial, Funeral), while a bomb is ticking, and on screens 640 px high or less.

@@ -1,8 +1,8 @@
-# Design: a matchbox label with a lit fuse
+# Design: a matchbox tiger with a lit fuse
 
 **Reference:** Indian matchbox and firecracker labels, often printed in Sivakasi. Museum examples: a red key on yellow with a black border on all four sides; two black parrots before a yellow sun with red rays.
 
-**Idea:** the whole screen is one matchbox label. The mascot on it holds the cracker. The label's black border is the fuse: it burns away around the screen as your ten seconds go.
+**Idea:** a matchbox-label tiger is left holding a lit cracker. The fuse runs round the edge of the screen and burns away as your ten seconds go.
 
 | Role | Colour |
 |---|---|
@@ -11,11 +11,12 @@
 | Print black | `#17120F` |
 | Raw paper | `#F3E6C8` |
 
-Only these inks. Any other shade comes from dots or overprinting. Colours sit slightly out of line, like cheap printing.
+Only these inks, flat.
 
-**Type:** Bowlby One / Anek Bangla 800 for the brand name and countdown; Anek Bangla for questions and answers in both languages.
-
-**Layout:** strict symmetry: brand name on top, mascot in a sun-ray circle, answers as two or three stamped panels below. Each bomb gets its own brand ("Late Assignment Brand").
-**Motion:** stepped, like printed frames, not smooth. The explosion floods the label red. **Sound:** fuse hiss that rises in pitch, bang.
-**Share card:** "It blew up on me" label naming the brand and how many hands it passed through.
+**Focus rule** (the owner's choice, 2026-12-25, after the same change to Smash; it replaces the printed label of the first version): plain yellow ground; no borders, double lines, ribbons, flowers, rays, dots, flecks or off-register printing; every text one solid colour with no shadow; buttons have one plain outline. The only thing round the screen is the fuse, and only while it burns.
+**Type:** Bowlby One / Anek Bangla 800 for the brand name, headlines and countdown; Anek Bangla 800 for everything else in both languages.
+**Layout:** symmetrical: brand name on top (front page only), tiger on a plain disc as large as the space allows, words, then answers or buttons. Each bomb has its own brand ("Late Assignment Brand"), printed in red or black.
+**Turned rule:** solid red banner, slapped on crooked; tiger upside down on a red disc.
+**Motion:** stepped, not smooth. The explosion floods the screen red. **Sound:** fuse hiss that rises in pitch, bang.
+**Share card:** headline, tiger, brand, how many hands it passed through; same plain look, "a game" in a black bar on top.
 **Avoid:** cartoon black ball bomb, military or news imagery. It is a festival cracker, never a weapon. Avoid gradients.

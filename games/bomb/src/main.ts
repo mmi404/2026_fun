@@ -6,7 +6,7 @@ import '@fontsource/anek-bangla/latin-400.css';
 import '@fontsource/anek-bangla/latin-800.css';
 import '@fontsource/bowlby-one/latin-400.css';
 import './style.css';
-import { createI18n, type Lang } from '../../../shared/i18n';
+import { createI18n } from '../../../shared/i18n';
 import { showMaker } from '../../../shared/maker';
 import { stableHash } from '../../../shared/random';
 import { siteAddress } from '../../../shared/site';
@@ -113,21 +113,7 @@ function setBurn(progress: number): void {
   drawEdge();
 }
 
-/** The brand on top, and again underneath in the other script. */
-function drawName(): void {
-  drawBrand(el('.brand'), label, i18n.lang);
-  const other: Lang = i18n.lang === 'en' ? 'bn' : 'en';
-  const twin = el('.twin-name');
-  twin.lang = other;
-  twin.textContent = other === 'en' ? brandName(label, other).toUpperCase() : brandName(label, other);
-  const tag = el('.tag');
-  tag.textContent = i18n.lang === 'en' ? brandName(label, 'en').toUpperCase() : brandName(label, 'bn');
-  // a long name is set smaller, as much as it needs to stay on its one line
-  tag.style.fontSize = '';
-  if (tag.scrollWidth > tag.clientWidth) {
-    tag.style.fontSize = `${(parseFloat(getComputedStyle(tag).fontSize) * tag.clientWidth * 0.97) / tag.scrollWidth}px`;
-  }
-}
+const drawName = () => drawBrand(el('.brand'), label, i18n.lang);
 
 let drawn = '';
 function drawTiger(mood: Mood): void {
@@ -159,6 +145,7 @@ function buttons(host: HTMLElement, list: Do[]): void {
 
 function card(grade: string, pitch: string, actions: Do[], extra: { slip?: string; said?: string } = {}): void {
   el('.grade').textContent = grade;
+  el('.grade').hidden = !grade;
   el('.pitch').textContent = pitch;
   for (const [selector, text] of [['.slip', extra.slip], ['.said', extra.said]] as const) {
     el(selector).textContent = text ?? '';
@@ -284,12 +271,8 @@ function render(): void {
   mute.setAttribute('aria-label', i18n.t('mute'));
   mute.setAttribute('aria-pressed', String(sound.muted));
 
-  const reg = el('.reg');
-  reg.hidden = now.k === 'ask';
-  reg.textContent = practice ? t('practice') : i18n.lang === 'en' ? `REGD. No. ${label.reg}` : `রেজি. নং ${digits(label.reg, 'bn')}`;
-  const trade = document.createElement('b');
-  trade.setAttribute('aria-hidden', 'true');
-  reg.append(trade);
+  el('.practice').textContent = t('practice');
+  el('.practice').hidden = !practice || now.k === 'ask';
   el('.count').hidden = now.k !== 'ask';
   el('.count').setAttribute('aria-label', t('seconds'));
   drawName();
@@ -302,13 +285,13 @@ function render(): void {
 
   switch (now.k) {
     case 'home':
-      card(t('grade'), t('pitch'), [{ text: t('lightNew'), run: () => void lightNew(), main: true }]);
+      card('', t('pitch'), [{ text: t('lightNew'), run: () => void lightNew(), main: true }]);
       break;
     case 'ready':
       card(t('readyHead'), t('readyPitch'), [{ text: t('lightIt'), run: () => void light(), main: true }], { slip: t('readyWarn') });
       break;
     case 'striking':
-      card(t('grade'), '', [{ text: t('striking'), main: true }]);
+      card('', '', [{ text: t('striking'), main: true }]);
       break;
     case 'ask': {
       ask.querySelector('.kicker')!.textContent = t('flipKicker');
@@ -412,7 +395,7 @@ function burning(reply: Reply, waited: number): void {
   remember(here!.turn, { s: 'lit' });
   putOut = fuse(shown);
   tick();
-  // stepped, like printed frames
+  // stepped, like a real fuse spitting
   ticker = window.setInterval(tick, 125);
 }
 

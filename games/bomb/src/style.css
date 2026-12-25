@@ -1,4 +1,4 @@
-/* DESIGN.md: four inks only. Every other tone is halftone dots or one ink over another. */
+/* DESIGN.md: four flat inks, plain ground, every text one solid colour, no borders but the burning fuse. */
 :root {
   --yellow: #f6c21c;
   --red: #b81d16;
@@ -6,9 +6,9 @@
   --paper: #f3e6c8;
   --big: 'Bowlby One', 'Anek Bangla', sans-serif;
   --read: 'Anek Bangla', sans-serif;
-  --band: 20px;
-  /* raw paper showing through the ink: small flecks, printed once as a tile */
-  --flecks: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='260'%3E%3Cfilter id='f' x='0' y='0' width='100%25' height='100%25' color-interpolation-filters='sRGB'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.55' numOctaves='3' seed='8' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .953 0 0 0 0 .902 0 0 0 0 .784 14 0 0 0 -8.9'/%3E%3C/filter%3E%3Crect width='260' height='260' filter='url(%23f)'/%3E%3C/svg%3E");
+  /* clear of the fuse */
+  --side: 22px;
+  --strip: 0px;
 }
 
 * {
@@ -17,7 +17,7 @@
   padding: 0;
 }
 html {
-  background: var(--paper);
+  background: var(--yellow);
 }
 body {
   min-height: 100dvh;
@@ -28,86 +28,54 @@ body {
   font-family: var(--read);
   font-synthesis: none;
 }
+[hidden] {
+  display: none !important;
+}
 
-/* one label, the whole screen; a sliver of uncut paper round it */
 .label {
   position: relative;
   width: min(100vw, 460px, 66dvh);
   min-width: min(100vw, 400px);
   height: calc(100dvh - var(--strip));
   max-height: 900px;
-  padding: 3px;
-  background: var(--paper);
-}
-.label::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: var(--flecks);
-  pointer-events: none;
-  opacity: 0.6;
 }
 .print {
   /* the slapped-on banner starts bigger than the label */
   overflow: clip;
-  position: relative;
   height: 100%;
   display: flex;
   flex-direction: column;
   align-items: center;
+  gap: 8px;
   text-align: center;
-  padding: calc(var(--band) + 5px) calc(var(--band) + 5px);
-  background: var(--yellow);
+  padding: var(--side);
 }
-/* the thin red rule inside the border, double on the inside */
-.print::before {
-  content: '';
-  position: absolute;
-  inset: calc(var(--band) + 3px);
-  border: 2.5px solid var(--red);
-  outline: 1px solid var(--black);
-  outline-offset: -6px;
-  pointer-events: none;
-}
-.print > * {
-  position: relative;
-}
+
+/* the fuse: there only while it burns */
 .border {
   position: absolute;
-  inset: 3px;
-  width: calc(100% - 6px);
-  height: calc(100% - 6px);
+  inset: 0;
+  width: 100%;
+  height: 100%;
   overflow: visible;
   pointer-events: none;
 }
-.edge {
-  fill: var(--yellow);
-  text-anchor: middle;
-  dominant-baseline: central;
-  font: 800 12px var(--read);
-  letter-spacing: 0.06em;
+.label:not(.asking) .border {
+  visibility: hidden;
 }
-.edge .latin {
-  font: 400 11px var(--big);
-}
-.edge-star {
-  fill: var(--yellow);
-}
+
 .masthead {
   width: 100%;
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 4px 6px 0;
 }
 .stamp {
   width: 44px;
   height: 44px;
   border-radius: 50%;
-  border: 2.5px solid var(--black);
-  outline: 1.5px solid var(--red);
-  outline-offset: -6px;
-  background: var(--yellow);
+  border: 3px solid var(--black);
+  background: none;
   color: var(--black);
   font: 800 14px var(--read);
   cursor: pointer;
@@ -128,68 +96,43 @@ body {
 .mute[aria-pressed='true'] .cross {
   display: inline;
 }
-[hidden] {
-  display: none !important;
-}
 .top {
   flex: 1;
   min-width: 0;
 }
+.practice {
+  font: 800 15px/1.4 var(--read);
+}
 .count {
-  width: 48px;
-  height: 48px;
+  width: 60px;
+  height: 60px;
   margin-inline: auto;
   border-radius: 50%;
   background: var(--black);
   color: var(--yellow);
-  border: 3px double var(--yellow);
-  box-shadow: 0 0 0 2px var(--black);
-  font: 400 24px/40px var(--big);
+  font: 400 32px/60px var(--big);
 }
 :root[lang='bn'] .count {
-  font: 800 24px/42px var(--read);
+  font: 800 34px/64px var(--read);
 }
 .count.last {
   background: var(--red);
-}
-/* the brand on one line, where there is no room for the big name */
-.tag {
-  align-self: stretch;
-  margin: 2px 6px 0;
-  border-block: 2.5px solid var(--red);
-  font: 400 15px/1.5 var(--big);
-  color: var(--red);
-  white-space: nowrap;
-}
-:root[lang='bn'] .tag {
-  font: 800 17px/1.45 var(--read);
-}
-.reg {
-  font: 800 13px/1.35 var(--read);
-  color: var(--red);
-  letter-spacing: 0.08em;
-}
-.reg b {
-  display: block;
-  height: 11px;
-  margin-top: 2px;
-  background: var(--black);
-  /* three printed stars */
-  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Cpath d='M5 0l1.3 3.4L10 3.7 7.1 6l1 3.6L5 7.6 1.9 9.6l1-3.6L0 3.7l3.7-.3z'/%3E%3C/svg%3E") center / 14px 11px repeat-x;
-  width: 42px;
-  margin-inline: auto;
+  color: var(--paper);
 }
 
+/* the name, on the front of the label only */
 .brand {
   width: 100%;
   font-size: 0;
-  margin-top: 2px;
 }
 .brand svg {
   width: 100%;
   height: auto;
   display: block;
   overflow: visible;
+}
+.label:not([data-screen='home']) .brand {
+  display: none;
 }
 .name {
   font: 400 52px var(--big);
@@ -199,22 +142,19 @@ body {
   font: 800 60px var(--read);
 }
 .mark {
-  fill: var(--yellow);
   font: 400 17px var(--big);
   text-anchor: middle;
   dominant-baseline: central;
   letter-spacing: 0.22em;
 }
 :root[lang='bn'] .mark {
-  font: 800 20px var(--read);
-  letter-spacing: 0.04em;
+  font: 800 21px var(--read);
+  letter-spacing: 0;
 }
-
 .medallion {
   flex: 1 1 0;
   min-height: 0;
   width: 100%;
-  margin: 8px 0 4px;
 }
 .medallion svg {
   display: block;
@@ -224,10 +164,10 @@ body {
 }
 .cracker-name {
   fill: var(--paper);
-  font: 400 15px var(--big);
-  letter-spacing: 0.08em;
+  font: 400 23px var(--big);
+  letter-spacing: 0.06em;
 }
-/* stepped, like printed frames */
+/* stepped, like a spitting fuse */
 .flicker {
   animation: flicker 0.45s steps(1) infinite;
 }
@@ -236,74 +176,42 @@ body {
   33% { transform: rotate(21deg) scale(0.86); }
   66% { transform: rotate(-17deg) scale(1.08); }
 }
-@media (prefers-reduced-motion: reduce) {
-  .flicker {
-    animation: none;
-  }
-}
-
-/* the name again in the other script, as bilingual labels do */
-.twin-name {
-  font: 800 19px/1.65 var(--read);
-  color: var(--black);
-  border-block: 2.5px solid var(--red);
-  padding: 1px 14px 0;
-  margin-bottom: 4px;
-  white-space: nowrap;
-}
-.twin-name[lang='en'] {
-  font: 400 15px/1.5 var(--big);
-}
 
 .counter {
   width: 100%;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 6px;
-  padding: 0 6px 4px;
+  gap: 8px;
 }
 .grade {
-  align-self: stretch;
-  background: var(--red);
-  color: var(--yellow);
-  font: 400 14px/1.2 var(--big);
-  padding: 5px 4px 4px;
-  border-block: 3px double var(--yellow);
-  box-shadow: 0 0 0 2px var(--black);
+  font: 400 27px/1.2 var(--big);
   text-wrap: balance;
 }
 :root[lang='bn'] .grade {
-  font: 800 16px/1.3 var(--read);
+  font: 800 30px/1.3 var(--read);
 }
 .pitch {
-  font: 400 15px/1.3 var(--read);
+  font: 800 17px/1.45 var(--read);
   text-wrap: balance;
 }
-/* headlines that must be read first are printed larger */
-[data-screen='ready'] .grade,
-[data-screen='passed'] .grade,
-[data-screen='hand'] .grade,
-[data-screen='note'] .grade,
-[data-screen='down'] .grade,
-[data-screen='complete'] .grade {
-  font-size: 21px;
-  padding-block: 7px 6px;
-}
 [data-screen='ready'] .pitch {
-  font: 800 21px/1.6 var(--read);
+  font-size: 20px;
+  line-height: 1.55;
 }
 .slip {
   align-self: stretch;
-  font: 800 14px/1.35 var(--read);
-  padding: 5px 8px;
-  border: 2px dashed var(--black);
+  font: 800 15px/1.4 var(--read);
+  padding: 8px 10px;
   background: var(--paper);
   text-wrap: balance;
 }
+[data-screen='ready'] .slip {
+  background: none;
+  padding-block: 0;
+}
 .said {
-  font: 800 13px/1.35 var(--read);
-  color: var(--black);
+  font: 800 14px/1.4 var(--read);
   user-select: all;
   overflow-wrap: anywhere;
 }
@@ -311,8 +219,7 @@ body {
   align-self: stretch;
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 10px 9px;
-  padding-right: 3px;
+  gap: 9px;
 }
 .actions > :only-child,
 .actions > .primary {
@@ -327,46 +234,39 @@ body {
   background: var(--paper);
   color: var(--black);
   border: 3px solid var(--black);
-  outline: 1.5px solid var(--red);
-  outline-offset: -7px;
-  box-shadow: 3px 3px 0 var(--red);
+  border-radius: 6px;
   font: 800 17px/1.25 var(--read);
-  padding: 8px 10px;
+  padding: 7px 10px;
   cursor: pointer;
 }
 .panel:active {
-  translate: 2px 2px;
-  box-shadow: 1px 1px 0 var(--red);
+  background: var(--black);
+  color: var(--yellow);
 }
 .panel:disabled {
   cursor: default;
 }
 .panel.primary {
   background: var(--red);
-  color: var(--yellow);
-  outline-color: var(--yellow);
-  box-shadow: 3px 3px 0 var(--black);
-  min-height: 54px;
-  font-size: 21px;
+  color: var(--paper);
+  min-height: 58px;
+  font-size: 23px;
 }
 :root[lang='en'] .panel.primary {
-  font: 400 19px/1.2 var(--big);
+  font: 400 21px/1.2 var(--big);
 }
+
 .ask {
   width: 100%;
   display: flex;
   flex-direction: column;
-  gap: 7px;
-  padding: 0 7px 3px;
+  gap: 9px;
 }
 .rule {
-  background: var(--black);
-  color: var(--yellow);
-  font: 800 13px/1.5 var(--read);
-  padding: 2px 4px;
+  font: 800 15px/1.4 var(--read);
 }
 .q {
-  font: 800 19px/1.3 var(--read);
+  font: 800 22px/1.3 var(--read);
   text-wrap: balance;
   min-height: 2.6em;
   display: flex;
@@ -376,45 +276,31 @@ body {
 .choices {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 9px;
 }
 .panel.choice {
-  font-size: 17px;
-  min-height: 44px;
-  padding: 6px 10px;
+  font-size: 18px;
+  min-height: 48px;
+  padding: 5px 8px;
 }
 .panel.choice.chosen {
   background: var(--black);
   color: var(--yellow);
 }
 .missed {
-  font: 800 14px/1.3 var(--read);
-  color: var(--paper);
-  background: var(--red);
-  padding: 3px 6px;
+  font: 800 15px/1.4 var(--read);
 }
 
-/* The turned rule: the banner flips to red, grows, and is slapped on crooked like a rubber stamp. */
+/* The turned rule: a solid red banner, grown and slapped on crooked. */
 .flipped .rule {
   background: var(--red);
-  border: 3px solid var(--black);
-  outline: 3px solid var(--yellow);
-  outline-offset: -8px;
-  box-shadow: 4px 4px 0 var(--black);
-  padding: 7px 8px 8px;
-  margin: 0 1px 2px;
+  color: var(--paper);
+  padding: 8px;
   rotate: -2.5deg;
   animation: slap 0.3s steps(3) both;
 }
-.flipped .kicker {
-  display: inline-block;
-  background: var(--yellow);
-  color: var(--black);
-  padding: 0 10px;
-  font: 400 13px/1.5 var(--big);
-}
-:root[lang='bn'] .flipped .kicker {
-  font: 800 15px/1.45 var(--read);
+.kicker {
+  font: 800 15px/1.4 var(--read);
 }
 .flipped .rule-text {
   font: 400 21px/1.35 var(--big);
@@ -427,24 +313,9 @@ body {
   font-weight: inherit;
   white-space: nowrap;
   font-size: 1.35em;
-  color: var(--paper);
-  text-decoration: underline 3px var(--yellow);
-  text-underline-offset: 3px;
 }
 @keyframes slap {
   from { scale: 1.7; opacity: 0; }
-}
-
-/* with a question on the label, the name and the tiger make room */
-.asking .twin-name,
-[data-screen]:not([data-screen='home'], [data-screen='ready']) .twin-name {
-  display: none;
-}
-.asking.flipped .brand {
-  display: none;
-}
-.asking.flipped .tag {
-  display: block !important;
 }
 
 /* ---- the explosion: the whole screen floods red ---- */
@@ -455,44 +326,32 @@ body {
   display: flex;
   flex-direction: column;
   align-items: center;
+  /* the picture takes what room there is, and the words stay close under it */
+  justify-content: center;
   text-align: center;
-  gap: 8px;
-  padding: max(14px, env(safe-area-inset-top)) 18px max(18px, env(safe-area-inset-bottom));
+  gap: 10px;
+  padding: max(16px, env(safe-area-inset-top)) var(--side) max(20px, env(safe-area-inset-bottom));
   background: var(--red);
-  color: var(--yellow);
+  color: var(--paper);
   overflow: auto;
-}
-.boom::after {
-  content: '';
-  position: fixed;
-  inset: 0;
-  background: var(--flecks);
-  opacity: 0.35;
-  pointer-events: none;
 }
 .boom > * {
   width: min(100%, 400px);
   flex: none;
 }
-/* the picture takes what room there is, and the words stay close under it */
-.boom {
-  justify-content: center;
-}
 .bang {
-  font: 400 clamp(48px, 17vw, 74px)/1.05 var(--big);
-  text-shadow: 4px 4px 0 var(--black);
+  font: 400 clamp(48px, 18vw, 78px)/1.05 var(--big);
+  color: var(--yellow);
   rotate: -4deg;
 }
 .bang.long {
   font-size: clamp(34px, 11vw, 52px);
 }
 :root[lang='bn'] .bang {
-  font: 800 clamp(56px, 19vw, 82px)/1.3 var(--read);
+  font: 800 clamp(56px, 20vw, 86px)/1.3 var(--read);
 }
 .cause {
-  font: 800 17px/1.3 var(--read);
-  background: var(--black);
-  padding: 4px 8px;
+  font: 800 20px/1.3 var(--read);
   text-wrap: balance;
 }
 .boom .art {
@@ -507,31 +366,21 @@ body {
 }
 .quip {
   font: 800 20px/1.3 var(--read);
-  color: var(--paper);
   text-wrap: balance;
 }
-/* what happened, on a printed slip */
 .chain {
   display: flex;
   justify-content: center;
-  background: var(--paper);
-  color: var(--black);
-  border: 3px solid var(--black);
-  padding: 5px 0;
 }
 .chain div {
   flex: 1;
   padding: 0 6px;
 }
-.chain div + div {
-  border-left: 2px dashed var(--black);
-}
 .chain dt {
-  font: 800 12px/1.3 var(--read);
-  color: var(--red);
+  font: 800 14px/1.3 var(--read);
 }
 .chain dd {
-  font: 800 19px/1.3 var(--read);
+  font: 800 25px/1.3 var(--read);
 }
 .boom-tag {
   font: 800 14px/1.4 var(--read);
@@ -540,19 +389,19 @@ body {
   display: flex;
   flex-direction: column;
   gap: 10px;
-  padding-right: 3px;
 }
 .boom .panel.primary {
   background: var(--yellow);
   color: var(--black);
-  outline-color: var(--red);
 }
 .boom .bang { animation: slap 0.3s steps(3) both; }
 .boom .art svg { animation: burst 0.36s steps(3) both; }
 @keyframes burst {
   from { scale: 0.4; rotate: -14deg; }
 }
+
 @media (prefers-reduced-motion: reduce) {
+  .flicker,
   .flipped .rule,
   .boom .bang,
   .boom .art svg {
@@ -564,52 +413,42 @@ button:focus-visible {
   outline: 3px solid var(--red);
   outline-offset: 2px;
 }
+.boom button:focus-visible {
+  outline-color: var(--paper);
+}
 
 /* short phones: the words give up room before the tiger does */
 @media (max-height: 640px) {
-  .masthead { padding-top: 0; }
-  .brand { margin-top: 0; padding: 0 44px; }
-  .medallion { margin: 4px 0 2px; }
-  [data-screen='home'] .pitch, .twin-name { display: none; }
-
-  /* away from the front of the label the big name becomes one clear line */
-  [data-screen]:not([data-screen='home']) .brand { display: none; }
-  [data-screen]:not([data-screen='home']) .tag { display: block !important; }
-  .asking .medallion { margin: 2px 0 0; }
-  .ask { gap: 5px; }
-  .choices { gap: 6px; }
-  .q { font-size: 17px; }
-  .grade { font-size: 13px; }
-  [data-screen='ready'] .grade,
-  [data-screen='passed'] .grade,
-  [data-screen='hand'] .grade,
-  [data-screen='note'] .grade,
-  [data-screen='down'] .grade { font-size: 17px; padding-block: 4px 3px; }
-  [data-screen='ready'] .pitch { font-size: 18px; }
+  .print { gap: 5px; }
+  .brand { padding: 0 28px; }
+  .count { width: 48px; height: 48px; font-size: 25px; line-height: 48px; }
+  :root[lang='bn'] .count { font-size: 27px; line-height: 51px; }
+  .ask, .choices, .counter { gap: 6px; }
+  .q { font-size: 18px; }
+  .rule { font-size: 13px; }
+  .panel.choice { font-size: 17px; min-height: 44px; }
+  .grade { font-size: 21px; }
+  :root[lang='bn'] .grade { font-size: 24px; }
+  .pitch { font-size: 15px; }
+  [data-screen='ready'] .pitch { font-size: 17px; }
   [data-screen='passed'] .pitch { display: none; }
-  .counter { gap: 4px; }
-  .actions { gap: 8px; }
-  .panel.primary { min-height: 46px; }
+  .actions { gap: 7px; }
+  .panel.primary { min-height: 48px; }
   .actions .panel:not(.primary) { font-size: 15px; }
-  .slip { font-size: 13px; padding-block: 3px; }
-  .flipped .rule { padding: 3px 6px 4px; }
+  .slip { font-size: 13px; padding-block: 5px; }
+  .flipped .rule { padding: 4px 6px; }
+  .kicker { font-size: 13px; }
   .flipped .rule-text { font-size: 16px; line-height: 1.3; }
   :root[lang='bn'] .flipped .rule-text { font-size: 17px; line-height: 1.35; }
-  /* the tiger's new face matters more than the brand's name */
-  .asking.flipped .tag { display: none !important; }
-  .flipped .kicker { font-size: 12px; line-height: 1.35; }
-  :root[lang='bn'] .flipped .kicker { font-size: 13px; }
   .bang { font-size: 46px; }
   :root[lang='bn'] .bang { font-size: 52px; }
   .boom { gap: 5px; padding-block: 8px 12px; }
   .boom .art { min-height: 120px; }
-  .quip { font-size: 17px; }
+  .cause, .quip { font-size: 17px; }
+  .chain dd { font-size: 20px; }
 }
 
-/* The printer's line, on the uncut paper under the label. Left out on short screens, where the game needs the room. */
-:root {
-  --strip: 0px;
-}
+/* The printer's line under the label. Left out on short screens, where the game needs the room. */
 .maker {
   display: none;
 }
@@ -629,7 +468,6 @@ button:focus-visible {
     align-items: center;
     white-space: nowrap;
     text-decoration: none;
-    background: var(--paper);
     color: var(--black);
     font-size: 12px;
   }

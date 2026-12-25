@@ -1,6 +1,6 @@
 import { TAUNTS } from './strings';
 import { describe, expect, it } from 'vitest';
-import { BRANDS, POSES, RAY_COUNTS, SCHEMES, makeLabel } from './brand';
+import { BRANDS, INKS, POSES, makeLabel } from './brand';
 
 describe('brand names', () => {
   it('has at least 40 pairs, unique in both languages', () => {
@@ -23,11 +23,10 @@ describe('brand names', () => {
     expect(makeLabel(7)).toEqual(makeLabel(7));
   });
 
-  it('varies names, inks, rays and poses across seeds', () => {
+  it('varies names, inks and poses across seeds', () => {
     const labels = Array.from({ length: 600 }, (_, i) => makeLabel(i));
     expect(new Set(labels.map((l) => l.brand)).size).toBe(BRANDS.length);
-    expect(new Set(labels.map((l) => l.scheme)).size).toBe(SCHEMES.length);
-    expect(new Set(labels.map((l) => l.rays)).size).toBe(RAY_COUNTS.length);
+    expect(new Set(labels.map((l) => l.ink)).size).toBe(INKS.length);
     expect(new Set(labels.map((l) => l.pose)).size).toBe(POSES.length);
   });
 });

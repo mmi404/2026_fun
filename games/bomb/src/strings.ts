@@ -11,7 +11,6 @@ const EN = {
   mascotSinged: 'The tiger, singed and frazzled, fur on end and eyes crossed',
   seconds: 'Seconds left',
 
-  grade: 'ONE PIECE · VERY LOUD',
   pitch: 'Light it, answer one silly thing, throw it at a friend.',
   lightNew: 'Light a bomb',
 
@@ -105,7 +104,6 @@ const BN: Record<Key, string> = {
   mascotSinged: 'ঝলসানো বাঘ, লোম খাড়া, চোখ উল্টে আছে',
   seconds: 'আর কত সেকেন্ড',
 
-  grade: 'এক পিস · বিকট শব্দ',
   pitch: 'সলতে ধরাও, একটা আজব প্রশ্ন সামলাও, তারপর বন্ধুর ঘাড়ে চাপাও।',
   lightNew: 'একটা বোম ধরাও',
 
@@ -257,11 +255,3 @@ export function span(ms: number, lang: Lang): string {
     lang,
   );
 }
-
-/** Printed along the black border: the same on both pages, as on a real bilingual label. */
-export const BORDER_TEXT = {
-  top: 'SUPERIOR QUALITY',
-  right: 'আসল মাল · সাবধানে ধরবেন',
-  bottom: 'উৎকৃষ্ট মানের পটকা',
-  left: 'MADE IN 2026 · ২০২৬ সালে তৈরি',
-} as const;

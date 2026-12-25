@@ -39,16 +39,17 @@ for (const { lang, light, brand } of cases) {
       const { root } = await cdp.send('DOM.getDocument', { depth: -1 });
       const { nodeIds } = await cdp.send('DOM.querySelectorAll', {
         nodeId: root.nodeId,
-        selector: '.print p, .print button, .reg b, .edge, .name textPath, text.name, .mark, .cracker-name',
+        selector: '.print p, .print button, .maker, .name textPath, text.name, .mark, .cracker-name',
       });
-      expect(nodeIds.length).toBeGreaterThan(10);
+      // language, name, mark, cracker, pitch, button, maker
+      expect(nodeIds.length).toBeGreaterThanOrEqual(7);
       let used = 0;
       for (const nodeId of nodeIds) {
         const { fonts } = await cdp.send('CSS.getPlatformFontsForNode', { nodeId });
         used += fonts.length;
         expect(fonts.filter((f) => !f.isCustomFont)).toEqual([]);
       }
-      expect(used).toBeGreaterThan(10);
+      expect(used).toBeGreaterThanOrEqual(7);
     });
 
     for (const size of SIZES) test(`every brand name fits its line at ${size.width} px`, async ({ page }) => {
@@ -61,12 +62,6 @@ for (const { lang, light, brand } of cases) {
         for (let i = 0; i < test.brands; i++) {
           test.showBrand(i);
           const host = document.querySelector('.brand')!.getBoundingClientRect();
-          const twin = document.querySelector<HTMLElement>('.twin-name')!;
-          if (twin.offsetParent) {
-            const r = twin.getBoundingClientRect();
-            const inner = document.querySelector('.print')!.getBoundingClientRect();
-            if (r.left < inner.left + 22 || r.right > inner.right - 22) out.push(`${i} twin ${twin.textContent}`);
-          }
           for (const text of document.querySelectorAll('.brand text')) {
             const r = text.getBoundingClientRect();
             if (r.left < host.left - 3 || r.right > host.right + 3) out.push(`${i} ${text.textContent}`);
@@ -80,14 +75,6 @@ for (const { lang, light, brand } of cases) {
               if (set / natural < 0.64) out.push(`${i} squeezed ${(set / natural).toFixed(2)} ${text.textContent}`);
             }
           }
-        }
-        // the one-line brand, shown while a question is up on a short phone
-        (window as unknown as { bombTest: { showQuestion(i: number): void } }).bombTest.showQuestion(0);
-        const tag = document.querySelector<HTMLElement>('.tag')!;
-        for (let i = 0; i < test.brands && tag.offsetParent; i++) {
-          test.showBrand(i);
-          if (tag.scrollWidth > tag.clientWidth + 1) out.push(`${i} line ${tag.textContent}`);
-          if (parseFloat(getComputedStyle(tag).fontSize) < 12) out.push(`${i} tiny ${tag.textContent}`);
         }
         return out;
       });
@@ -120,8 +107,6 @@ for (const { lang, light, brand } of cases) {
               }
             }
             if (document.querySelector('.medallion')!.getBoundingClientRect().height < (flip ? 110 : 130)) out.push(`${i} no room for the tiger`);
-            const tag = document.querySelector<HTMLElement>('.tag')!;
-            if (tag.offsetParent && tag.scrollWidth > tag.clientWidth + 1) out.push(`${i} brand line`);
             if (document.documentElement.scrollHeight > innerHeight) out.push(`${i} scrolls`);
           }
           return out;
@@ -159,6 +144,14 @@ test('the border burns away clockwise', async ({ page }) => {
   const errors = collectErrors(page);
   await page.goto('/bomb/?label=1&burn=0.3&test');
   const border = page.locator('.border');
+  // no border at all until there is a question to answer
+  await expect(border).toBeHidden();
+  await page.evaluate(() => {
+    const test = (window as unknown as { bombTest: { burn(p: number): void; showQuestion(i: number): void } }).bombTest;
+    test.showQuestion(0);
+    test.burn(0.3);
+  });
+  await expect(border).toBeVisible();
   await expect(border).toHaveAttribute('data-burn', '0.3');
   const flame = async () => (await page.locator('.border .flame').boundingBox())!;
   const at30 = await flame();
