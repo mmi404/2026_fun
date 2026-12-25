@@ -20,14 +20,19 @@ export function siteUrl(fromBuild?: string, fallback: string = SITE_URL): string
   }
 }
 
+declare const __OWN_SITE__: boolean | undefined;
+
+/** Each game is its own website (scripts/build-site.mjs), so its page is the front page. */
+export const gamePath = (path: string): string => (typeof __OWN_SITE__ === 'boolean' && __OWN_SITE__ ? '' : path);
+
 const built = typeof __SITE_URL__ === 'string' ? __SITE_URL__ : '';
 
 /** A test build's own address, which must never be printed on a picture. */
 const local = (host: string): boolean =>
   /^(localhost|[^:]*\.localhost|127\.[\d.]+|0\.0\.0\.0|10\.[\d.]+|192\.168\.[\d.]+|172\.(1[6-9]|2\d|3[01])\.[\d.]+|\[::1\])(:\d+)?$/i.test(host);
 
-/** The address printed on share pictures: host and path without "https://", or nothing. */
+/** The address printed on share pictures: host and, where games share a site, path; no "https://". Or nothing. */
 export function siteAddress(path = '', host: string = location.host, url: string = siteUrl(built)): string {
   const address = url ? url.replace(/^https?:\/\//, '') : host;
-  return address && !local(address.split('/')[0]!) ? address + path : '';
+  return address && !local(address.split('/')[0]!) ? address + gamePath(path) : '';
 }

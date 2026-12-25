@@ -1,5 +1,5 @@
-// The one Worker for the whole series. Pages and files are static assets (free and unlimited);
-// only /api/* runs code. See docs/SERVER.md and docs/DEPLOY.md.
+// The whole series on one local address, for tests and `npm run dev:server`. Not what is published:
+// each game is its own website, and wrangler.api.jsonc is the Worker behind them. See docs/DEPLOY.md.
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "fun2026",

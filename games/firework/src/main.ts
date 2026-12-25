@@ -5,7 +5,7 @@ import '@fontsource/shippori-mincho/latin-700.css';
 import './style.css';
 import { createI18n } from '../../../shared/i18n';
 import { createSound } from '../../../shared/sound';
-import { siteAddress, siteUrl } from '../../../shared/site';
+import { siteAddress, gamePath, siteUrl } from '../../../shared/site';
 import { bookShut, composeCard } from './card/compose';
 import { inkColor, inkCount } from './colour';
 import { type Kept, keepOrder, keepSky, keptOrder, keptSky, playerToken, rehearse } from './keep';
@@ -343,7 +343,7 @@ function reminder(kept: Kept): Reminder {
     zone: kept.zone,
     title: `${rehearsal ? `${i18n.t('rehearsal')}: ` : ''}${fill('eventTitle', { place: placeOf(kept.zone, i18n.lang) })}`,
     note: i18n.t('eventNote'),
-    url: SITE && `${SITE}/firework/`,
+    url: SITE && `${SITE}${gamePath('/firework')}/`,
   };
 }
 
@@ -353,7 +353,7 @@ async function sharePicture(): Promise<void> {
   const lang = i18n.lang;
   const after = midnightOf(kept.zone) <= now();
   const key = !after ? 'shareText' : bookShut(now()) ? 'shareTextClosed' : 'shareTextAfter';
-  const text = `${fill(key, { place: placeOf(kept.zone, lang) })} ${SITE || location.origin}/firework/`;
+  const text = `${fill(key, { place: placeOf(kept.zone, lang) })} ${SITE || location.origin}${gamePath('/firework')}/`;
   const words = {
     label: i18n.t('sheetLabel'),
     printing: i18n.t('printing'),

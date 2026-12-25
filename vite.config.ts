@@ -23,6 +23,13 @@ const GAMES = readdirSync(resolve(import.meta.dirname, 'games')).filter(
   (name) => existsSync(resolve(import.meta.dirname, 'games', name, 'index.html')) && (!liveOnly || LIVE.includes(name)),
 );
 
+/** SITE=trial builds that one game as a website of its own (scripts/build-site.mjs). */
+const own = process.env.SITE;
+if (own) {
+  if (!GAMES.includes(own)) throw new Error(`No game called ${own}`);
+  GAMES.splice(0, GAMES.length, own);
+}
+
 /** Chat preview tags for a page that has a social.json, and a smaller page. Built pages only. */
 function pageHead(): Plugin {
   return {
@@ -37,8 +44,9 @@ function pageHead(): Plugin {
         // a game still being built has none; a live one must (scripts/launch.test.ts)
         if (!existsSync(file)) return slimHtml(html);
         const social = JSON.parse(readFileSync(file, 'utf8')) as Social;
-        const tags = socialTags(social, game ? `/${game}/` : '/', siteUrl(process.env.SITE_URL));
-        return slimHtml(html).replace('</head>', () => `${tags}</head>`);
+        const tags = socialTags(social, game && !own ? `/${game}/` : '/', siteUrl(process.env.SITE_URL));
+        const icon = own ? html.replace('<link rel="icon" href="data:," />', '<link rel="icon" href="/favicon.svg" type="image/svg+xml" />\n<link rel="license" href="/licenses.txt" />') : html;
+        return slimHtml(icon).replace('</head>', () => `${tags}</head>`);
       },
     },
   };
@@ -66,7 +74,8 @@ function gamePages(): Plugin {
       });
     },
     async closeBundle() {
-      for (const game of GAMES) {
+      if (own) await rename(resolve(dist, 'games', own, 'index.html'), resolve(dist, 'index.html'));
+      else for (const game of GAMES) {
         await mkdir(resolve(dist, game), { recursive: true });
         await rename(resolve(dist, 'games', game, 'index.html'), resolve(dist, game, 'index.html'));
       }
@@ -78,7 +87,7 @@ function gamePages(): Plugin {
 export default defineConfig({
   appType: 'mpa',
   plugins: [fonts, pageHead(), gamePages()],
-  define: { __SITE_URL__: JSON.stringify(process.env.SITE_URL ?? '') },
+  define: { __SITE_URL__: JSON.stringify(process.env.SITE_URL ?? ''), __OWN_SITE__: Boolean(own) },
   build: {
     // Keep fonts as files so a page only downloads the ones it actually uses.
     assetsInlineLimit: 0,
@@ -86,7 +95,7 @@ export default defineConfig({
     modulePreload: { polyfill: false },
     rollupOptions: {
       input: {
-        home: resolve(import.meta.dirname, 'index.html'),
+        ...(own ? {} : { home: resolve(import.meta.dirname, 'index.html') }),
         ...Object.fromEntries(
           GAMES.map((g) => [g, resolve(import.meta.dirname, `games/${g}/index.html`)]),
         ),

@@ -1,0 +1,22 @@
+// The hidden Worker behind the five websites. It has no address of its own: each site
+// (sites/<game>/_worker.js) passes it that game's /api requests. See docs/DEPLOY.md.
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "fun2026-api",
+  "main": "server/index.ts",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": false,
+  "preview_urls": false,
+  "minify": true,
+  "durable_objects": {
+    "bindings": [{ "name": "TALLY", "class_name": "Tally" }, { "name": "BOMB", "class_name": "BombObject" }, { "name": "SKY", "class_name": "FireworkSky" }, { "name": "WREATH", "class_name": "Wreath" }]
+  },
+  // append only, the same list as wrangler.jsonc
+  "migrations": [
+    { "tag": "v1", "new_sqlite_classes": ["Tally"] },
+    { "tag": "v2", "new_sqlite_classes": ["BombObject"] },
+    { "tag": "v3", "new_sqlite_classes": ["FireworkSky"] },
+    { "tag": "v4", "new_sqlite_classes": ["Wreath"] }
+  ],
+  "send_metrics": false
+}

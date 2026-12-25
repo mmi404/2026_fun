@@ -6,10 +6,11 @@
     "dev": "vite",
     "dev:server": "vite build && node scripts/dev-server.mjs",
     "build": "tsc --noEmit && tsc -p server && vite build",
+    "sites": "node scripts/build-site.mjs all",
     "preview": "vite preview",
     "test": "vitest run",
     "e2e": "playwright test --trace off",
-    "deploy": "wrangler deploy"
+    "deploy": "wrangler deploy -c wrangler.api.jsonc"
   },
   "devDependencies": {
     "@cloudflare/workers-types": "^5.20261217.1",
